@@ -91,7 +91,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
   footer a:hover { color: #e0e0e0; }
 }
 /* The field guide under the hero: the page's own type (Source Serif for titles, the system sans
-   for text) with the Moma site's bordered tables and LaTeX figures. */
+   for text) with the protocol site's bordered tables and LaTeX figures. */
 :root { color-scheme: light dark; }
 .guide { max-width: 46rem; margin: 0 auto; padding: 0 16px 5rem; font-size: 1.0625rem; line-height: 1.6; }
 .guide h2, .guide h3, .guide h4, .toc-title, .toc > ol > li > a {
@@ -201,7 +201,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 </li>
 </ol>
 </aside>
-<article class="guide" data-api="https://moma-black.vercel.app">
+<article class="guide" data-api="https://protocol.frida.chat">
 
 
 <div class="toc" role="navigation" aria-label="Contents">
@@ -235,7 +235,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <p>Agentic commerce has been easy to dismiss because, so far, it has just been a faster way to pay sticker price. An agent that finds a $275 jacket and pays $275 saves a few clicks and nothing else: same product, same price, same wait. For the merchant, it is the same margin with one more integration to maintain. Nobody changes how they buy or sell just to skip a checkout form. The unlock was always the one thing those protocols left fixed: the price.</p>
 
-<p>Frida Protocol is the step between finding and paying: a short, private, signed negotiation between the buyer’s agent and the merchant’s agent. The merchant’s agent prices from its own stock at that moment. The buyer’s agent bargains within limits the person set, and never sends them. It is an open extension to A2A, the agent-to-agent protocol, so any agent that speaks A2A can adopt it without joining a new network.<sup><a href="#note-a2a">2</a></sup> On the wire it is called <code>moma-trade/1</code>, after Moma, the network that runs the live demo in <a href="#try">chapter V</a>. Once negotiating costs almost nothing, retail can behave like what it always wanted to be: a continuous, private market for physical goods.</p>
+<p>Frida Protocol is the step between finding and paying: a short, private, signed negotiation between the buyer’s agent and the merchant’s agent. The merchant’s agent prices from its own stock at that moment. The buyer’s agent bargains within limits the person set, and never sends them. It is an open extension to A2A, the agent-to-agent protocol, so any agent that speaks A2A can adopt it without joining a new network.<sup><a href="#note-a2a">2</a></sup> On the wire it is called <code>frida-protocol/1</code>. Once negotiating costs almost nothing, retail can behave like what it always wanted to be: a continuous, private market for physical goods.</p>
 
 <figure class="wide">
 <img src="figures/stack.png" width="2400" height="976" alt="Four stages left to right: Discover (UCP catalog, price read from a feed), Negotiate (Frida Protocol, price agreed and signed), Check out (UCP, ACP, price carried over), Pay (AP2, a mandate up to a limit). Underneath, A2A connects the agents; Frida Protocol is an A2A extension.">
@@ -249,7 +249,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <div class="wide scroll">
 <table border="1">
 <thead>
-<tr><th>Dimension</th><th>Traditional web e-commerce</th><th>Static agentic protocols (UCP, ACP)</th><th>Frida Protocol (moma-trade/1 over A2A)</th></tr>
+<tr><th>Dimension</th><th>Traditional web e-commerce</th><th>Static agentic protocols (UCP, ACP)</th><th>Frida Protocol (frida-protocol/1 over A2A)</th></tr>
 </thead>
 <tbody>
 <tr><th>Price model</th><td>Fixed public list price, plus public promo codes</td><td>Fixed public list price fetched from a feed</td><td>Dynamic, private clearing price negotiated per request</td></tr>
@@ -488,7 +488,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tr><th>Claim scarcity or urgency that isn’t true</th><td>A faster yes</td><td>Reasons come from a closed list and must be truthful; buyer agents rank on the offer and witnessed facts, not on reasons</td><td>Truthfulness of reasons isn’t checked by machine</td></tr>
 <tr><th>Inflate the list price to fake a discount</th><td>A bigger-looking cut</td><td>Buyer agents compare final delivered prices across merchants, not discounts; anchoring works on people, not on software</td><td>Nothing stops a high list price</td></tr>
 <tr><th>Go back on an offer</th><td>A better deal later</td><td>Offers are signed and expire; prices never rise within a negotiation; accepting an offer twice returns the same order</td><td>Stock can still sell out before an accept</td></tr>
-<tr><th>Lie about fit, delivery or returns</th><td>Sales now</td><td>Passports are signed by a witness from settled orders, not written by the merchant</td><td>Today the only witness is Moma</td></tr>
+<tr><th>Lie about fit, delivery or returns</th><td>Sales now</td><td>Passports are signed by a witness from settled orders, not written by the merchant</td><td>Today the only witness is Frida</td></tr>
 <tr><th>Accept, then not pay</th><td>A held unit</td><td>Holds go only to trusted buyers; a request can carry a witness’s funds attestation, and an accept an AP2 mandate</td><td>None known</td></tr>
 </tbody>
 </table>
@@ -500,7 +500,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <p>Frida Protocol makes the game repeated. After each settled order a witness signs what it saw into the merchant’s passport: on-time delivery, whether the fit was as described, returns and refund time. It does the same for buyers: orders and return rate. Any agent can check a passport against the witness’s published key before risking a dollar. Game theorists know the result as the folk theorem: with a visible history and enough future at stake, honest dealing can hold as an equilibrium.<sup><a href="#note-folk">14</a></sup> A merchant’s witnessed on-time record counts in how buyer agents rank its offers, and a buyer’s low return rate earns it better prices.</p>
 
-<p>Today Moma is the only witness, and a reputation system with one judge is a gatekeeper. A mature network needs several, such as payment processors, carriers and independent auditors, each signing what it saw under its own published key.</p>
+<p>Today Frida is the only witness, and a reputation system with one judge is a gatekeeper. A mature network needs several, such as payment processors, carriers and independent auditors, each signing what it saw under its own published key.</p>
 <hr>
 
 <h2 id="wire">The wire: A2A</h2>
@@ -512,12 +512,12 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <div class="scroll">
 <table border="1">
 <tbody>
-<tr><th>Extension URI</th><td><code>https://moma-black.vercel.app/ext/moma-trade/v1</code></td></tr>
-<tr><th>Media type</th><td><code>application/vnd.moma-trade.v1+json</code></td></tr>
+<tr><th>Extension URI</th><td><code>https://protocol.frida.chat/ext/frida-protocol/v1</code></td></tr>
+<tr><th>Media type</th><td><code>application/vnd.frida-protocol.v1+json</code></td></tr>
 <tr><th>Transport</th><td>A2A 1.0, JSON-RPC binding (<code>SendMessage</code>)</td></tr>
-<tr><th>Schema</th><td><a href="https://moma-black.vercel.app/ext/moma-trade/v1/schema.json">JSON Schema</a> (draft 2020-12)</td></tr>
-<tr><th>Specification</th><td><a href="https://moma-black.vercel.app/protocol">moma-trade/1, version 1.0.1</a></td></tr>
-<tr><th>Reference SDK</th><td><code>moma-trade</code> 1.0.1, Apache-2.0, no dependencies, Web Crypto only</td></tr>
+<tr><th>Schema</th><td><a href="https://protocol.frida.chat/ext/frida-protocol/v1/schema.json">JSON Schema</a> (draft 2020-12)</td></tr>
+<tr><th>Specification</th><td><a href="https://protocol.frida.chat/protocol">frida-protocol/1, version 1.0.1</a></td></tr>
+<tr><th>Reference SDK</th><td><code>frida-protocol</code> 1.0.1, Apache-2.0, no dependencies, Web Crypto only</td></tr>
 </tbody>
 </table>
 </div>
@@ -528,16 +528,16 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <pre><code>"capabilities": {
   "extensions": [{
-    "uri": "https://moma-black.vercel.app/ext/moma-trade/v1",
+    "uri": "https://protocol.frida.chat/ext/frida-protocol/v1",
     "required": true,
     "params": {
-      "merchant_id": "https://moma-black.vercel.app/demo/merchants/harbor-and-pine",
-      "jwks_uri": "https://moma-black.vercel.app/demo/merchants/harbor-and-pine/.well-known/jwks.json",
+      "merchant_id": "https://protocol.frida.chat/demo/merchants/harbor-and-pine",
+      "jwks_uri": "https://protocol.frida.chat/demo/merchants/harbor-and-pine/.well-known/jwks.json",
       "currencies": ["USD"],
       "max_rounds": 4,
       "settlement": ["sandbox"],
       "ships_to": ["US"],
-      "witnesses": ["https://moma-black.vercel.app"]
+      "witnesses": ["https://protocol.frida.chat"]
     }
   }]
 }</code></pre>
@@ -629,7 +629,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tr><th>Responsibility</th><th>The language model (edge translator)</th><th>The merchant agent’s code (source of truth)</th></tr>
 </thead>
 <tbody>
-<tr><th>Reads the shopper’s text</th><td><b>Yes</b>: parses prose into one typed move: a counter at a price, an acceptance, or a withdrawal</td><td><b>No</b>: only accepts validated <code>moma-trade/1</code> messages</td></tr>
+<tr><th>Reads the shopper’s text</th><td><b>Yes</b>: parses prose into one typed move: a counter at a price, an acceptance, or a withdrawal</td><td><b>No</b>: only accepts validated <code>frida-protocol/1</code> messages</td></tr>
 <tr><th>Computes the price</th><td><b>No</b></td><td><b>Yes</b>: prices from live stock, cost, and round number; never crosses the floor</td></tr>
 <tr><th>Signs offers and orders</th><td><b>No</b>: never holds the private key</td><td><b>Yes</b>: signs canonical JSON with its ES256 key</td></tr>
 <tr><th>Mints a checkout</th><td><b>No</b></td><td><b>Yes</b>: only from an accepted, validly signed offer, and at most once</td></tr>
@@ -659,8 +659,8 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tr><th>Mode</th><th>How it works</th><th>What it unlocks today</th></tr>
 </thead>
 <tbody>
-<tr><th>Text the store<br><small>shopper ↔ merchant agent</small></th><td>You message a single store directly in plain language; its conversational wrapper translates your texts into <code>moma-trade/1</code> calls against its own merchant agent.</td><td><b>Solves the cold-start problem.</b> A single store can put “Haggle via text” on slow-moving product pages today and clear aging stock with human shoppers, while the exact same A2A endpoint serves external buyer agents (try it in <a href="#try-haggle">5.2</a>).</td></tr>
-<tr><th>Text your own agent<br><small>shopper ↔ buyer agent</small></th><td>You tell your assistant what you want and your private ceiling in one message; it runs parallel <code>moma-trade/1</code> negotiations across every matching store, keeping your limit off the wire, and reports the winner.</td><td><b>Market-wide leverage in one text.</b> You get the ease of a single chat thread with simultaneous multi-merchant competition underneath (try it in <a href="#try-buyer">5.1</a>).</td></tr>
+<tr><th>Text the store<br><small>shopper ↔ merchant agent</small></th><td>You message a single store directly in plain language; its conversational wrapper translates your texts into <code>frida-protocol/1</code> calls against its own merchant agent.</td><td><b>Solves the cold-start problem.</b> A single store can put “Haggle via text” on slow-moving product pages today and clear aging stock with human shoppers, while the exact same A2A endpoint serves external buyer agents (try it in <a href="#try-haggle">5.2</a>).</td></tr>
+<tr><th>Text your own agent<br><small>shopper ↔ buyer agent</small></th><td>You tell your assistant what you want and your private ceiling in one message; it runs parallel <code>frida-protocol/1</code> negotiations across every matching store, keeping your limit off the wire, and reports the winner.</td><td><b>Market-wide leverage in one text.</b> You get the ease of a single chat thread with simultaneous multi-merchant competition underneath (try it in <a href="#try-buyer">5.1</a>).</td></tr>
 <tr><th>Tag team<br><small>buyer agent → shopper</small></th><td>Your agent handles the opening rounds across stores at machine speed, then hands the thread to you when a merchant hits its soft floor so you can make the closing call.</td><td><b>Price and perks work today.</b> Non-cash trade-offs, such as accepting <i>final sale</i> or a slower shipping window for an extra $12 off, are on the 1.1 roadmap.</td></tr>
 </tbody>
 </table>
@@ -718,7 +718,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <p>Now step out from behind your buyer agent and bargain directly with the shopkeeper in your own words, the way Poke’s early users haggled over their subscription (<a href="#words">4.8</a>).</p>
 
-<p>Here, a thin conversational layer sits directly in front of Harbor &amp; Pine’s merchant agent, or whichever store you pick. Each message you send is parsed into a single <code>moma-trade/1</code> move (<code>counter</code>, <code>accept</code>, or <code>withdraw</code>), evaluated by the merchant’s deterministic pricing engine against live stock and its private floor ($182 for the shell), and returned as an ES256-signed offer. Every dollar amount in the store’s reply is verified against that signed payload before it reaches your screen. Try flattering it, inventing an urgent excuse, or injecting a <code>$1</code> override: the tone will adapt, the floor will not.</p>
+<p>Here, a thin conversational layer sits directly in front of Harbor &amp; Pine’s merchant agent, or whichever store you pick. Each message you send is parsed into a single <code>frida-protocol/1</code> move (<code>counter</code>, <code>accept</code>, or <code>withdraw</code>), evaluated by the merchant’s deterministic pricing engine against live stock and its private floor ($182 for the shell), and returned as an ES256-signed offer. Every dollar amount in the store’s reply is verified against that signed payload before it reaches your screen. Try flattering it, inventing an urgent excuse, or injecting a <code>$1</code> override: the tone will adapt, the floor will not.</p>
 
 <fieldset data-haggle>
 <legend>Haggle with a store</legend>

@@ -1,5 +1,5 @@
 // The live demo on the Frida Protocol page: negotiate as a buyer and run a merchant, against the
-// demo network's API (moma-black.vercel.app/demo/api, which allows this origin). Plain HTML built
+// demo network's API (protocol.frida.chat/demo/api, which allows this origin). Plain HTML built
 // with DOM APIs only (no innerHTML on data). Charts are SVG in the outline style of the figures.
 (() => {
   'use strict';
@@ -17,7 +17,7 @@
   // The network this page drives. A local copy can point at a local server: ?api=http://127.0.0.1:3000
   const guide = $('[data-api]');
   const override = new URLSearchParams(location.search).get('api');
-  const API = override && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(override) ? override : guide ? guide.getAttribute('data-api') : 'https://moma-black.vercel.app';
+  const API = override && /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(override) ? override : guide ? guide.getAttribute('data-api') : 'https://protocol.frida.chat';
 
   function el(tag, attrs, ...kids) {
     const e = document.createElement(tag);
