@@ -121,6 +121,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 .guide textarea, .guide select, .guide input { max-width: 100%; box-sizing: border-box; }
 .guide textarea { font: inherit; font-size: 0.9375rem; }
 .guide .scroll { overflow-x: auto; }
+.guide .notes { font-size: 0.875rem; line-height: 1.5; overflow-wrap: anywhere; }
 .guide [data-board] table { margin: 0 auto; }
 .guide .formula { margin: 1.5rem 0; text-align: center; font-family: "Source Serif 4", Georgia, serif; font-size: 1.1875rem; }
 @media (min-width: 66rem) { .guide .wide { margin-left: -7rem; margin-right: -7rem; } }
@@ -230,11 +231,11 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="missing-step"><span class="n">1.1</span> The missing step</h3>
 
-<p>The first agent-commerce protocols solved finding things and paying for them. UCP, from Google and Shopify, lets an agent search catalogs and check out. ACP, from OpenAI and Stripe, lets it buy inside a chat. AP2 lets a person authorise what their agent may spend. All three read the price as a fixed field: an assistant finds a $275 jacket and pays $275.</p>
+<p>The first agent-commerce protocols solved finding things and paying for them. UCP, from Google and Shopify, lets an agent search catalogs and check out. ACP, from OpenAI and Stripe, lets it buy inside a chat. AP2 lets a person authorise what their agent may spend.<sup><a href="#note-protocols">1</a></sup> All three read the price as a fixed field: an assistant finds a $275 jacket and pays $275.</p>
 
 <p>Agentic commerce has been easy to dismiss because, so far, it has just been a faster way to pay sticker price. An agent that finds a $275 jacket and pays $275 saves a few clicks and nothing else: same product, same price, same wait. For the merchant, it is the same margin with one more integration to maintain. Nobody changes how they buy or sell just to skip a checkout form. The unlock was always the one thing those protocols left fixed: the price.</p>
 
-<p>Frida Protocol is the step between finding and paying: a short, private, signed negotiation between the buyer’s agent and the merchant’s agent. The merchant’s agent prices from its own stock at that moment. The buyer’s agent bargains within limits the person set, and never sends them. It is an open extension to A2A, the agent-to-agent protocol, so any agent that speaks A2A can adopt it without joining a new network. On the wire it is called <code>moma-trade/1</code>, after Moma, the network that runs the live demo in <a href="#try">chapter V</a>. Once negotiating costs almost nothing, retail can behave like what it always wanted to be: a continuous, private market for physical goods.</p>
+<p>Frida Protocol is the step between finding and paying: a short, private, signed negotiation between the buyer’s agent and the merchant’s agent. The merchant’s agent prices from its own stock at that moment. The buyer’s agent bargains within limits the person set, and never sends them. It is an open extension to A2A, the agent-to-agent protocol, so any agent that speaks A2A can adopt it without joining a new network.<sup><a href="#note-a2a">2</a></sup> On the wire it is called <code>moma-trade/1</code>, after Moma, the network that runs the live demo in <a href="#try">chapter V</a>. Once negotiating costs almost nothing, retail can behave like what it always wanted to be: a continuous, private market for physical goods.</p>
 
 <figure class="wide">
 <img src="figures/stack.png" width="2400" height="976" alt="Four stages left to right: Discover (UCP catalog, price read from a feed), Negotiate (Frida Protocol, price agreed and signed), Check out (UCP, ACP, price carried over), Pay (AP2, a mandate up to a limit). Underneath, A2A connects the agents; Frida Protocol is an A2A extension.">
@@ -268,7 +269,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="price-tags"><span class="n">2.1</span> Why price tags exist</h3>
 
-<p>The price tag is younger than it looks. Department stores such as Wanamaker’s in Philadelphia and Le Bon Marché in Paris made fixed prices the norm in the second half of the nineteenth century. Before them, most retail was bargained, and prices moved with the hour of the day, the freshness of the goods and the cash the merchant needed that week.</p>
+<p>The price tag is younger than it looks. Department stores such as Wanamaker’s in Philadelphia and Le Bon Marché in Paris made fixed prices the norm in the second half of the nineteenth century.<sup><a href="#note-bonmarche">3</a></sup> Before them, most retail was bargained, and prices moved with the hour of the day, the freshness of the goods and the cash the merchant needed that week.</p>
 
 <p>The fixed price won because bargaining is expensive for people. It takes time, information and nerve, and nobody wants to negotiate a jacket, a bag of coffee and a dinner reservation in the same afternoon. Commerce gave up precision in exchange for peace of mind.</p>
 
@@ -280,7 +281,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <ul>
 <li><b>Trades that never happen.</b> Buyers who would pay more than the merchant’s floor today, but less than its list price, leave empty-handed. Each of those trades would leave both sides better off, and none of them happens. Economists call this deadweight loss (Figure 2).</li>
-<li><b>Markdowns that teach waiting.</b> When the merchant finally runs a public sale, say from $275 to $199, it hands $76 to every buyer who would have paid list, and it teaches all of them to wait for the next one. Economists know the pattern from the Coase conjecture: a seller that can’t commit to its price ends up competing with its own future discounts.<sup><a href="#note-coase">1</a></sup></li>
+<li><b>Markdowns that teach waiting.</b> When the merchant finally runs a public sale, say from $275 to $199, it hands $76 to every buyer who would have paid list, and it teaches all of them to wait for the next one. Economists know the pattern from the Coase conjecture: a seller that can’t commit to its price ends up competing with its own future discounts.<sup><a href="#note-coase">4</a></sup></li>
 <li><b>Paying for attention up front.</b> Because a storefront can’t clear stock privately, the merchant buys attention instead, and pays for each click before it knows whether anyone will buy (<a href="#ad-tax">2.4</a>).</li>
 </ul>
 
@@ -355,8 +356,8 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 </thead>
 <tbody>
 <tr><th>Finding buyers</th><td>Paid search and ads, because people can’t compare hundreds of stores</td><td>A buyer’s agent asks every merchant agent that sells the item; being asked is free</td></tr>
-<tr><th>Changing a price</th><td>Slow and costly (economists call these menu costs), so prices stick</td><td>Free: prices follow stock, deliveries, payroll and demand as they change</td></tr>
-<tr><th>Overstock</th><td>Builds until a clearance sale, and the swings ripple back up the supply chain (the bullwhip effect)</td><td>Clears early and quietly, a few units at a time, with less left over to destroy</td></tr>
+<tr><th>Changing a price</th><td>Slow and costly (economists call these menu costs), so prices stick<sup><a href="#note-menu">5</a></sup></td><td>Free: prices follow stock, deliveries, payroll and demand as they change</td></tr>
+<tr><th>Overstock</th><td>Builds until a clearance sale, and the swings ripple back up the supply chain (the bullwhip effect)<sup><a href="#note-bullwhip">6</a></sup></td><td>Clears early and quietly, a few units at a time, with less left over to destroy</td></tr>
 <tr><th>Price statistics</th><td>Posted prices are a fair guide to what people pay</td><td>Posted prices say less; measuring inflation needs the prices actually paid</td></tr>
 <tr><th>Personal data</th><td>Personalised pricing can mean charging people more for who they seem to be</td><td>The price follows the merchant’s stock; the one buyer signal is a record the buyer chooses to show</td></tr>
 <tr><th>Marketplaces</th><td>Independent shops rent a marketplace’s search bar, checkout and trust</td><td>The buyer’s agent searches, UCP, ACP and AP2 check out, and passports carry trust to any shop</td></tr>
@@ -377,7 +378,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <p>Two numbers decide every negotiation: the most the buyer will pay, its limit, and the least the merchant will take, its floor. A deal is possible only when the limit is above the floor. Everything between them is the zone of agreement, and the price decides how that gain is shared. In Frida Protocol each side knows only its own number.</p>
 
-<p>That makes it a hard game. Myerson and Satterthwaite proved in 1983 that when a buyer and a seller each hold a private value and bargain over money alone, no trading rule can be efficient, voluntary, honest and self-funding all at once: some deals that would benefit both sides always fall through.<sup><a href="#note-ms">2</a></sup> Frida Protocol doesn’t repeal the theorem. It narrows the loss with four mechanisms: privacy enforced on the wire (<a href="#budget">3.2</a>), bounded patience curves (<a href="#patience">3.3</a>), competition across merchants (<a href="#competition">3.4</a>) and perks that make the pie bigger (<a href="#bigger-pie">3.5</a>).</p>
+<p>That makes it a hard game. Myerson and Satterthwaite proved in 1983 that when a buyer and a seller each hold a private value and bargain over money alone, no trading rule can be efficient, voluntary, honest and self-funding all at once: some deals that would benefit both sides always fall through.<sup><a href="#note-ms">7</a></sup> Frida Protocol doesn’t repeal the theorem. It narrows the loss with four mechanisms: privacy enforced on the wire (<a href="#budget">3.2</a>), bounded patience curves (<a href="#patience">3.3</a>), competition across merchants (<a href="#competition">3.4</a>) and perks that make the pie bigger (<a href="#bigger-pie">3.5</a>).</p>
 
 <p>The worked example in this chapter is the protocol’s reference negotiation. You ask your agent for a navy waterproof shell in Medium by Thursday, hoping to pay about $220 and no more than $240.</p>
 
@@ -415,7 +416,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="budget"><span class="n">3.2</span> Why the budget never leaves</h3>
 
-<p>If the merchant could see the limit, the game would collapse into an ultimatum. Its best reply, in game-theory terms its subgame-perfect move, would be to ask $239.99 and mark the offer final. The buyer’s agent, facing a price within its limit, would accept, and the merchant would take almost all of the $58. So the most valuable thing a buyer’s agent can do is keep its limit to itself, and the hardest place to keep a secret is a conversation with a persuasive counterparty, possibly another language model trying to draw it out. Telling an agent “don’t reveal the budget” is not a defence.</p>
+<p>If the merchant could see the limit, the game would collapse into an ultimatum.<sup><a href="#note-ultimatum">8</a></sup> Its best reply, in game-theory terms its subgame-perfect move, would be to ask $239.99 and mark the offer final. The buyer’s agent, facing a price within its limit, would accept, and the merchant would take almost all of the $58. So the most valuable thing a buyer’s agent can do is keep its limit to itself, and the hardest place to keep a secret is a conversation with a persuasive counterparty, possibly another language model trying to draw it out. Telling an agent “don’t reveal the budget” is not a defence.</p>
 
 <p>Frida Protocol doesn’t rely on the agent’s discretion. A request has no field for a budget, and merchant agents reject any message that carries one (<code>budget</code>, <code>max_price</code>, <code>limit</code>, <code>ceiling</code> or <code>reservation_price</code>) with JSON-RPC error -32602, so there is nowhere on the wire for the number to go. Text inside messages is stripped of control characters and treated as data, never as instructions. Each merchant also sees a different buyer id, so merchants can’t pool what they learn.</p>
 
@@ -426,7 +427,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="patience"><span class="n">3.3</span> Patience is inventory</h3>
 
-<p>When offers go back and forth, the side that can afford to wait gets the better price. Ariel Rubinstein proved this for alternating offers in 1982: in bargaining, power comes from patience.<sup><a href="#note-rubinstein">3</a></sup> In retail, patience is inventory. Each merchant agent concedes on a time-dependent curve, of the kind Faratin, Sierra and Jennings described for autonomous agents.<sup><a href="#note-faratin">4</a></sup> Over at most four rounds, its price in round <i>r</i> is</p>
+<p>When offers go back and forth, the side that can afford to wait gets the better price. Ariel Rubinstein proved this for alternating offers in 1982: in bargaining, power comes from patience.<sup><a href="#note-rubinstein">9</a></sup> In retail, patience is inventory. Each merchant agent concedes on a time-dependent curve, of the kind Faratin, Sierra and Jennings described for autonomous agents.<sup><a href="#note-faratin">10</a></sup> Over at most four rounds, its price in round <i>r</i> is</p>
 
 <p class="formula">price(<i>r</i>) = floor + (opening − floor) × (1 − (<i>r</i> ÷ 4)<sup>1/β</sup>)</p>
 
@@ -443,13 +444,13 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="competition"><span class="n">3.4</span> Competition does the rest</h3>
 
-<p>A buyer’s agent never negotiates with just one merchant. It sends the same request to every merchant agent that sells the item and bargains with all of them at once, so each offer is the buyer’s alternative to all the others. Negotiators call this the best alternative to a negotiated agreement, and it is the strongest card at the table.<sup><a href="#note-batna">5</a></sup> In the reference negotiation, Northline holds firm at $265, Common Thread opens at $249 and concedes slowly, and Harbor &amp; Pine opens at $238. Your agent spends its rounds where there is room to move: it echoes Harbor &amp; Pine’s signed opening offer and counters at $205.</p>
+<p>A buyer’s agent never negotiates with just one merchant. It sends the same request to every merchant agent that sells the item and bargains with all of them at once, so each offer is the buyer’s alternative to all the others. Negotiators call this the best alternative to a negotiated agreement, and it is the strongest card at the table.<sup><a href="#note-batna">11</a></sup> In the reference negotiation, Northline holds firm at $265, Common Thread opens at $249 and concedes slowly, and Harbor &amp; Pine opens at $238. Your agent spends its rounds where there is room to move: it echoes Harbor &amp; Pine’s signed opening offer and counters at $205.</p>
 
 <p>The result works like a sealed-bid reverse auction with hidden reserve prices: each seller bids from its own costs and stock, no seller sees the others’ bids, and the buyer never names its reserve. Merchants with slack compete on price; merchants without it don’t have to. The more sellers compete, the less the inefficiency that Myerson and Satterthwaite identified matters.</p>
 
 <h3 id="bigger-pie"><span class="n">3.5</span> A bigger pie</h3>
 
-<p>At $205, Harbor &amp; Pine is squeezed: any further cut comes straight off its margin. Here the negotiation stops being only about splitting a fixed pie. Negotiation researchers call the alternative integrative bargaining: when two sides value something differently, trading it makes the pie bigger before it is split.</p>
+<p>At $205, Harbor &amp; Pine is squeezed: any further cut comes straight off its margin. Here the negotiation stops being only about splitting a fixed pie. Negotiation researchers call the alternative integrative bargaining: when two sides value something differently, trading it makes the pie bigger before it is split.<sup><a href="#note-integrative">12</a></sup></p>
 
 <p>Delivery speed is such a thing. You need the shell by Thursday, so a 2-day courier is worth $16 to you. Harbor &amp; Pine has negotiated carrier rates, so it costs $6. Adding it creates $10 that a price cut can’t. The reference strategy keeps 70% of that for the merchant and gives 30% to you, by pricing the courier into its counter-offer:</p>
 
@@ -483,7 +484,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tbody>
 <tr><th>Get the buyer’s limit, or trick its agent into saying it</th><td>The whole gain (3.2)</td><td>No budget field; budget-like fields rejected; message text is data, never instructions</td><td>None known</td></tr>
 <tr><th>Sweet-talk or prompt-inject a store’s chat into naming a bogus price</th><td>A $275 coat for $1, or anything below the merchant’s floor</td><td>Strict privilege separation (<a href="#words">4.8</a>): the language model only translates prose into a typed bid; deterministic code computes and signs every price, and an output check blocks any reply quoting an unsigned dollar figure</td><td>A clever prompt might produce awkward phrasing, never an unauthorized price or checkout link</td></tr>
-<tr><th>Probe the floor with many fresh buyer ids</th><td>The floor, to undercut it or wait it out</td><td>Unverified buyers (fewer than 3 witnessed orders) get no holds, only public reason codes, and a curve that stops short of the floor: 40% of the way back to the opening price, plus noise of up to 2% of list. For the shell, that is $204.40 to $209.90 instead of $182.</td><td>With the default settings, averaging a handful of probes can still estimate the floor. Merchants should set their own private parameters and vary them; anonymous rate tokens, in the style of Privacy Pass, are planned to slow bot farms without tracking anyone.</td></tr>
+<tr><th>Probe the floor with many fresh buyer ids</th><td>The floor, to undercut it or wait it out</td><td>Unverified buyers (fewer than 3 witnessed orders) get no holds, only public reason codes, and a curve that stops short of the floor: 40% of the way back to the opening price, plus noise of up to 2% of list. For the shell, that is $204.40 to $209.90 instead of $182.</td><td>With the default settings, averaging a handful of probes can still estimate the floor. Merchants should set their own private parameters and vary them; anonymous rate tokens, in the style of Privacy Pass, are planned to slow bot farms without tracking anyone.<sup><a href="#note-privacypass">13</a></sup></td></tr>
 <tr><th>Claim scarcity or urgency that isn’t true</th><td>A faster yes</td><td>Reasons come from a closed list and must be truthful; buyer agents rank on the offer and witnessed facts, not on reasons</td><td>Truthfulness of reasons isn’t checked by machine</td></tr>
 <tr><th>Inflate the list price to fake a discount</th><td>A bigger-looking cut</td><td>Buyer agents compare final delivered prices across merchants, not discounts; anchoring works on people, not on software</td><td>Nothing stops a high list price</td></tr>
 <tr><th>Go back on an offer</th><td>A better deal later</td><td>Offers are signed and expire; prices never rise within a negotiation; accepting an offer twice returns the same order</td><td>Stock can still sell out before an accept</td></tr>
@@ -497,7 +498,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <p>A single sale is a one-shot game, and one-shot games reward cheating. An anonymous merchant gains from describing the fit generously or shipping late; an anonymous buyer gains from treating free returns as a rental closet. There is no next time.</p>
 
-<p>Frida Protocol makes the game repeated. After each settled order a witness signs what it saw into the merchant’s passport: on-time delivery, whether the fit was as described, returns and refund time. It does the same for buyers: orders and return rate. Any agent can check a passport against the witness’s published key before risking a dollar. Game theorists know the result as the folk theorem: with a visible history and enough future at stake, honest dealing can hold as an equilibrium. A merchant’s witnessed on-time record counts in how buyer agents rank its offers, and a buyer’s low return rate earns it better prices.</p>
+<p>Frida Protocol makes the game repeated. After each settled order a witness signs what it saw into the merchant’s passport: on-time delivery, whether the fit was as described, returns and refund time. It does the same for buyers: orders and return rate. Any agent can check a passport against the witness’s published key before risking a dollar. Game theorists know the result as the folk theorem: with a visible history and enough future at stake, honest dealing can hold as an equilibrium.<sup><a href="#note-folk">14</a></sup> A merchant’s witnessed on-time record counts in how buyer agents rank its offers, and a buyer’s low return rate earns it better prices.</p>
 
 <p>Today Moma is the only witness, and a reputation system with one judge is a gatekeeper. A mature network needs several, such as payment processors, carriers and independent auditors, each signing what it saw under its own published key.</p>
 <hr>
@@ -572,7 +573,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="stateless"><span class="n">4.4</span> The offer is the state</h3>
 
-<p>Merchant agents keep no negotiation state. Every offer is signed (ES256, a detached JWS over canonical JSON) and carries everything needed to continue: item, price, perks, round, expiry and the negotiation id. The buyer’s agent sends the last offer back with its counter or accept. The merchant checks its own signature, recomputes its private quote from live stock, and answers. Any instance can take any round, so a negotiation survives serverless functions, deploys and load balancers with no session store. A buyer can’t edit an offer either: change one byte and the signature fails.</p>
+<p>Merchant agents keep no negotiation state. Every offer is signed (ES256, a detached JWS over canonical JSON) and carries everything needed to continue: item, price, perks, round, expiry and the negotiation id.<sup><a href="#note-jws">15</a></sup> The buyer’s agent sends the last offer back with its counter or accept. The merchant checks its own signature, recomputes its private quote from live stock, and answers. Any instance can take any round, so a negotiation survives serverless functions, deploys and load balancers with no session store. A buyer can’t edit an offer either: change one byte and the signature fails.</p>
 
 <figure class="wide">
 <img src="figures/stateless.png" width="2400" height="1395" alt="The buyer agent asks merchant instance A, which quotes from live stock and signs a $238 offer. The buyer keeps the signed offer and sends a $205 counter with it to instance B, which never saw round one. B verifies its own signature, re-quotes and signs $218 plus a 2-day courier.">
@@ -618,7 +619,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="words"><span class="n">4.8</span> Words in front, code underneath</h3>
 
-<p>Protocols run on structured messages, but people like to haggle in their own words, and they will do it with software. Early users of Poke, the AI assistant from The Interaction Company of California that works over text messages, haggled with the agent itself over their monthly subscription, which landed between $10 and $30 a month, the company told TechCrunch.<sup><a href="#note-poke">6</a></sup> Frida Protocol does not force shoppers into sliders or forms. A language model can sit in front of either side: fronting a store’s merchant agent so a shopper can bargain by text, or fronting a person’s own agent so they can describe what they want in a single sentence. What makes that safe is a hard boundary around where the language model’s authority ends.</p>
+<p>Protocols run on structured messages, but people like to haggle in their own words, and they will do it with software. Early users of Poke, the AI assistant from The Interaction Company of California that works over text messages, haggled with the agent itself over their monthly subscription, which landed between $10 and $30 a month, the company told TechCrunch.<sup><a href="#note-poke">16</a></sup> Frida Protocol does not force shoppers into sliders or forms. A language model can sit in front of either side: fronting a store’s merchant agent so a shopper can bargain by text, or fronting a person’s own agent so they can describe what they want in a single sentence. What makes that safe is a hard boundary around where the language model’s authority ends.</p>
 
 <p>Language models are persuasive speakers and terrible accountants. If a merchant simply wired a chatbot to its checkout and wrote <i>“never sell below $182”</i> in the system prompt, shoppers would talk it into selling a $275 coat for $1 within minutes. In Frida Protocol, the language model has <b>zero authority over money</b>. It acts strictly as an untrusted translator at the edge, turning messy human text into one typed protocol move (<code>request</code>, <code>counter</code>, <code>accept</code>, or <code>withdraw</code>) and rendering the merchant’s signed response back into natural prose. Every calculation, margin floor, signature, and checkout link happens in deterministic code underneath.</p>
 
@@ -768,14 +769,24 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <hr>
 
-<p><small>Notes</small></p>
-<ol>
-<li id="note-coase"><small>Coase, R. H. (1972). Durability and monopoly. <i>Journal of Law and Economics</i> 15(1), 143–149.</small></li>
-<li id="note-ms"><small>Myerson, R. B. and Satterthwaite, M. A. (1983). Efficient mechanisms for bilateral trading. <i>Journal of Economic Theory</i> 29(2), 265–281.</small></li>
-<li id="note-rubinstein"><small>Rubinstein, A. (1982). Perfect equilibrium in a bargaining model. <i>Econometrica</i> 50(1), 97–109.</small></li>
-<li id="note-faratin"><small>Faratin, P., Sierra, C. and Jennings, N. R. (1998). Negotiation decision functions for autonomous agents. <i>Robotics and Autonomous Systems</i> 24(3–4), 159–182.</small></li>
-<li id="note-batna"><small>Fisher, R. and Ury, W. (1981). <i>Getting to Yes: Negotiating Agreement Without Giving In</i>. Houghton Mifflin.</small></li>
-<li id="note-poke"><small>Perez, S. (2026). <a href="https://techcrunch.com/2026/04/08/poke-makes-ai-agents-as-easy-as-sending-a-text/">Poke makes using AI agents as easy as sending a text</a>. <i>TechCrunch</i>, April 8, 2026. The $10 to $30 range is as Poke reported it.</small></li>
+<h4 id="notes">Notes</h4>
+<ol class="notes">
+<li id="note-protocols">Universal Commerce Protocol (UCP), accessed November 30, 2026, <a href="https://ucp.dev/">https://ucp.dev/</a>; Agentic Commerce Protocol, accessed November 30, 2026, <a href="https://www.agenticcommerce.dev/">https://www.agenticcommerce.dev/</a>; Agent Payments Protocol (AP2), accessed November 30, 2026, <a href="https://ap2-protocol.org/">https://ap2-protocol.org/</a>.</li>
+<li id="note-a2a">“A2A Protocol Specification,” A2A Protocol, accessed November 30, 2026, <a href="https://a2a-protocol.org/latest/specification/">https://a2a-protocol.org/latest/specification/</a>.</li>
+<li id="note-bonmarche">Michael B. Miller, <i>The Bon Marché: Bourgeois Culture and the Department Store, 1869–1920</i> (Princeton, NJ: Princeton University Press, 1981).</li>
+<li id="note-coase">R. H. Coase, “Durability and Monopoly,” <i>Journal of Law and Economics</i> 15, no. 1 (1972): 143–49, <a href="https://doi.org/10.1086/466731">https://doi.org/10.1086/466731</a>.</li>
+<li id="note-menu">N. Gregory Mankiw, “Small Menu Costs and Large Business Cycles: A Macroeconomic Model of Monopoly,” <i>Quarterly Journal of Economics</i> 100, no. 2 (1985): 529–37, <a href="https://doi.org/10.2307/1885395">https://doi.org/10.2307/1885395</a>.</li>
+<li id="note-bullwhip">Hau L. Lee, V. Padmanabhan, and Seungjin Whang, “Information Distortion in a Supply Chain: The Bullwhip Effect,” <i>Management Science</i> 43, no. 4 (1997): 546–58, <a href="https://doi.org/10.1287/mnsc.43.4.546">https://doi.org/10.1287/mnsc.43.4.546</a>.</li>
+<li id="note-ms">Roger B. Myerson and Mark A. Satterthwaite, “Efficient Mechanisms for Bilateral Trading,” <i>Journal of Economic Theory</i> 29, no. 2 (1983): 265–81, <a href="https://doi.org/10.1016/0022-0531(83)90048-0">https://doi.org/10.1016/0022-0531(83)90048-0</a>.</li>
+<li id="note-ultimatum">Werner Güth, Rolf Schmittberger, and Bernd Schwarze, “An Experimental Analysis of Ultimatum Bargaining,” <i>Journal of Economic Behavior &amp; Organization</i> 3, no. 4 (1982): 367–88, <a href="https://doi.org/10.1016/0167-2681(82)90011-7">https://doi.org/10.1016/0167-2681(82)90011-7</a>.</li>
+<li id="note-rubinstein">Ariel Rubinstein, “Perfect Equilibrium in a Bargaining Model,” <i>Econometrica</i> 50, no. 1 (1982): 97–109, <a href="https://doi.org/10.2307/1912531">https://doi.org/10.2307/1912531</a>.</li>
+<li id="note-faratin">Peyman Faratin, Carles Sierra, and Nick R. Jennings, “Negotiation Decision Functions for Autonomous Agents,” <i>Robotics and Autonomous Systems</i> 24, nos. 3–4 (1998): 159–82, <a href="https://doi.org/10.1016/S0921-8890(98)00029-3">https://doi.org/10.1016/S0921-8890(98)00029-3</a>.</li>
+<li id="note-batna">Roger Fisher and William Ury, <i>Getting to Yes: Negotiating Agreement Without Giving In</i> (Boston: Houghton Mifflin, 1981).</li>
+<li id="note-integrative">Richard E. Walton and Robert B. McKersie, <i>A Behavioral Theory of Labor Negotiations: An Analysis of a Social Interaction System</i> (New York: McGraw-Hill, 1965).</li>
+<li id="note-privacypass">Alex Davidson, Jana Iyengar, and Christopher A. Wood, <i>The Privacy Pass Architecture</i>, RFC 9576 (Internet Engineering Task Force, June 2024), <a href="https://doi.org/10.17487/RFC9576">https://doi.org/10.17487/RFC9576</a>.</li>
+<li id="note-folk">Drew Fudenberg and Eric Maskin, “The Folk Theorem in Repeated Games with Discounting or with Incomplete Information,” <i>Econometrica</i> 54, no. 3 (1986): 533–54, <a href="https://doi.org/10.2307/1911307">https://doi.org/10.2307/1911307</a>.</li>
+<li id="note-jws">Michael B. Jones, John Bradley, and Nat Sakimura, <i>JSON Web Signature (JWS)</i>, RFC 7515 (Internet Engineering Task Force, May 2015), <a href="https://doi.org/10.17487/RFC7515">https://doi.org/10.17487/RFC7515</a>; Michael B. Jones, <i>JSON Web Algorithms (JWA)</i>, RFC 7518 (Internet Engineering Task Force, May 2015), <a href="https://doi.org/10.17487/RFC7518">https://doi.org/10.17487/RFC7518</a>.</li>
+<li id="note-poke">Sarah Perez, “Poke Makes Using AI Agents as Easy as Sending a Text,” <i>TechCrunch</i>, April 8, 2026, <a href="https://techcrunch.com/2026/04/08/poke-makes-ai-agents-as-easy-as-sending-a-text/">https://techcrunch.com/2026/04/08/poke-makes-ai-agents-as-easy-as-sending-a-text/</a>. The $10 to $30 range is the company’s own figure.</li>
 </ol>
 
 </article>
