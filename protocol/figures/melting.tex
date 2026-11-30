@@ -1,0 +1,39 @@
+% Graph: inventory loses value on a clock; the reference policy's opening price follows it.
+% Numbers from inventoryPolicy() in the reference SDK (packages/moma-trade/src/policy.ts).
+\documentclass[border=10pt]{standalone}
+\input{style}
+\usepackage{pgfplots}
+\usepgfplotslibrary{groupplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
+\begin{document}
+\begin{tikzpicture}
+\begin{groupplot}[
+  group style={group size=2 by 1, horizontal sep=3.6cm},
+  width=10.5cm, height=8.4cm,
+  axis line style={draw=rim}, tick style={draw=rim}, major tick length=3pt,
+  tick label style={font=\small, text=mute}, label style={font=\small, text=mute},
+  title style={font=\bfseries, text=ink, yshift=4pt},
+  axis x line*=bottom, axis y line*=left, clip=false, yticklabel={\$\pgfmathprintnumber{\tick}}]
+  % a: a shell that ages
+  \nextgroupplot[title={A shell, 34 on hand}, xmin=0, xmax=120, ymin=170, ymax=290,
+    xtick={0,45,60,90,120}, ytick={182,221,238,249,262,275}, xlabel={days in stock}]
+  \addplot[mute, densely dotted, line width=0.8pt, domain=0:120, samples=2] {275} node[pos=1, above left, font=\small, text=mute] {list, public};
+  \addplot[mute, line width=0.7pt, domain=0:120, samples=2] {182} node[pos=1, above left, font=\small, text=mute] {floor: 36\% margin};
+  \addplot[ink, line width=1.5pt, const plot] coordinates {(0,262) (45,249) (60,238) (90,221) (120,221)};
+  \node[anchor=south west, font=\small, text=mute] at (axis cs:1,263) {76 days of cover};
+  \node[anchor=south west, font=\small, text=mute] at (axis cs:91,222) {90+ days};
+  \draw[ink, line width=0.6pt] (axis cs:63,237.2) -- (axis cs:72,212);
+  \node[anchor=north west, font=\small\bfseries, text=ink] at (axis cs:64,212) {today: day 62, opens \$238};
+  % b: a table that expires
+  \nextgroupplot[title={A table for two tonight}, xmin=0, xmax=6, ymin=80, ymax=146, x dir=reverse,
+    xtick={6,5,4,3,2,1,0}, ytick={88.4,104,120,136}, yticklabels={\$88.40,\$104,\$120,\$136}, xlabel={hours before seating}]
+  \addplot[mute, line width=0.7pt, domain=0:6, samples=2] {88.4};
+  \node[anchor=south west, font=\small, text=mute] at (axis cs:5.95,88.6) {floor: 35\% off at most};
+  \addplot[ink, line width=1.5pt] coordinates {(6,136) (3,136) (0,88.4)};
+  \node[anchor=south, font=\small, text=mute] at (axis cs:4.5,136.5) {firm: still time to sell};
+  \draw[ink, line width=1.2pt] (axis cs:1,104) circle[radius=5pt];
+  \node[anchor=east, font=\small\bfseries, text=ink] at (axis cs:1.22,101.5) {an hour out: \$104};
+  \node[anchor=north east, font=\small, text=mute, align=left] at (axis cs:2.9,133) {three hours out,\\it starts to fall};
+\end{groupplot}
+\end{tikzpicture}
+\end{document}

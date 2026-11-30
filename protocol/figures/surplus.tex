@@ -1,0 +1,37 @@
+% Graph: what a fixed price leaves on the table, and what a public markdown gives away (illustrative).
+\documentclass[border=10pt]{standalone}
+\input{style}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=15cm, height=9.5cm,
+  xmin=0, xmax=62, ymin=140, ymax=312,
+  xtick={0,10,20,30,40,47.2,60}, xticklabels={0,10,20,30,40,47,60},
+  ytick={150,182,199,240,275,300}, yticklabel={\$\pgfmathprintnumber{\tick}},
+  xlabel={buyers, most eager first}, ylabel={the most each would pay},
+  axis line style={draw=rim}, tick style={draw=rim}, major tick length=3pt,
+  tick label style={font=\small, text=mute}, label style={font=\small, text=mute},
+  axis x line*=bottom, axis y line*=left, clip=false]
+  % demand: buyers' limits, sorted
+  \addplot[ink, line width=1.4pt, domain=0:60, samples=2] {300-2.5*x} node[pos=0.97, above right, font=\small, text=ink] {buyers' limits};
+  % price levels
+  \addplot[mute, densely dotted, line width=0.8pt, domain=0:60, samples=2] {275} node[right, font=\small, text=mute] {list \$275, public};
+  \addplot[mute, dash pattern=on 4pt off 3pt, line width=0.7pt, domain=0:60, samples=2] {199} node[right, font=\small, text=mute] {markdown \$199, public};
+  \addplot[mute, line width=0.7pt, domain=0:60, samples=2] {182} node[right, font=\small, text=mute] {floor today \$182, private};
+  % lost at a fixed price: worth more than the floor to these buyers, never sold
+  \draw[ink, line width=1.3pt] (axis cs:10,275) -- (axis cs:47.2,182) -- (axis cs:10,182) -- cycle;
+  \node[anchor=west, font=\small\bfseries, text=ink] at (axis cs:11.4,190.6) {lost at a fixed \$275};
+  \node[anchor=west, font=\small, text=mute] at (axis cs:11.4,167.5) {37 buyers would pay more than the floor, less than list};
+  % given away by a public markdown
+  \draw[arrow, line width=0.9pt, dash pattern=on 3pt off 2.5pt] (axis cs:0,199) rectangle (axis cs:10,275);
+  \node[font=\small, text=mute, align=center] at (axis cs:5,236) {given\\away};
+  % sold at list
+  \draw[arrow, line width=0.6pt] (axis cs:0,146) -- (axis cs:10,146);
+  \draw[arrow, line width=0.6pt] (axis cs:0,143.5) -- (axis cs:0,148.5);
+  \draw[arrow, line width=0.6pt] (axis cs:10,143.5) -- (axis cs:10,148.5);
+  \node[anchor=south, font=\small, text=mute] at (axis cs:5,146) {sold at list};
+\end{axis}
+\end{tikzpicture}
+\end{document}

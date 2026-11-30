@@ -1,0 +1,26 @@
+% Figure: where Frida Protocol sits among the agent-commerce protocols.
+\documentclass[border=10pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+  % four stages, left to right
+  \lane{0}{5.2}{0}{-4.9}{Discover}{UCP catalog}
+  \lane{6.2}{11.4}{0}{-4.9}{Negotiate}{Frida Protocol}
+  \lane{12.4}{17.6}{0}{-4.9}{Check out}{UCP, ACP}
+  \lane{18.6}{23.8}{0}{-4.9}{Pay}{AP2}
+  \node[card, text width=4.1cm] (d) at (2.6,-3.05) {\card{Which products exist}{price: read from a feed}};
+  \node[card, text width=4.1cm, draw=ink, line width=1.1pt] (n) at (8.8,-3.05) {\card{What this buyer pays, now}{price: agreed and signed}};
+  \node[card, text width=4.1cm] (c) at (15.0,-3.05) {\card{The cart and the order}{price: carried over}};
+  \node[card, text width=4.1cm] (p) at (21.2,-3.05) {\card{Whether the agent may pay}{mandate: up to a limit}};
+  \draw[flow] (d.east) -- (n.west) node[lbl, above, midway] {offers};
+  \draw[key] (n.east) -- (c.west) node[klbl, above, midway] {order};
+  \draw[flow] (c.east) -- (p.west) node[lbl, above, midway] {charge};
+  % transport underneath
+  \lane{0}{23.8}{-6.0}{-8.3}{A2A}{how the agents reach each other: Agent Cards, JSON-RPC, tasks}
+  \draw[soft] (8.8,-4.9) -- (8.8,-6.0) node[lbl, right, midway] {an A2A extension};
+  \node[note] at (2.6,-9.0) {Google, Shopify};
+  \node[note] at (8.8,-9.0) {the missing step};
+  \node[note] at (15.0,-9.0) {Google, Shopify; OpenAI, Stripe};
+  \node[note] at (21.2,-9.0) {Google, FIDO Alliance};
+\end{tikzpicture}
+\end{document}

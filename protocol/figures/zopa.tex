@@ -1,0 +1,57 @@
+% Figure: two private numbers. The zone of agreement, and who keeps what under three rules.
+\documentclass[border=10pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=0.19cm, y=1cm]
+  % price axis: x = dollars - 170
+  \draw[rim, line width=0.7pt] (0,0) -- (115,0);
+  \foreach \p in {170,180,...,280} {
+    \draw[rim, line width=0.7pt] ({\p-170},0) -- ({\p-170},-0.15);
+    \node[font=\small, text=mute, anchor=north] at ({\p-170},-0.2) {\$\p};}
+  % the four numbers that matter
+  \newcommand{\level}[4]{% x, label, sublabel, height
+    \draw[#4] ({#1-170},0) -- ({#1-170},1.55);
+    \node[font=\small\bfseries, text=ink, anchor=south] at ({#1-170},2.05) {#2};
+    \node[font=\small, text=mute, anchor=south] at ({#1-170},1.6) {#3};}
+  \level{182}{floor \$182}{merchant only}{ink, line width=1.1pt}
+  \level{240}{limit \$240}{your agent only}{ink, line width=1.1pt}
+  \level{275}{list \$275}{everyone}{mute, densely dotted, line width=0.8pt}
+  \draw[arrow, dash pattern=on 3pt off 2.5pt, line width=0.7pt] (12,0.7) -- (70,0.7);
+  \node[font=\small, text=mute, fill=white, inner sep=3pt] at (41,0.7) {zone of agreement: neither side sees both ends};
+  % three rules, three outcomes
+  \newcommand{\row}[3]{% y, title, subtitle
+    \draw[lane] (-30,#1+0.75) rectangle (115,#1-0.95);
+    \node[font=\bfseries, text=ink, anchor=west] at (-28.6,#1+0.12) {#2};
+    \node[font=\small, text=mute, anchor=west] at (-28.6,#1-0.42) {#3};}
+  \newcommand{\gap}[5]{% y, from, to, label, style
+    \draw[#5] ({#2-170},#1) -- ({#3-170},#1);
+    \draw[#5] ({#2-170},#1-0.16) -- ({#2-170},#1+0.16);
+    \draw[#5] ({#3-170},#1-0.16) -- ({#3-170},#1+0.16);
+    \node[font=\small, text=mute, anchor=north] at ({(#2+#3)/2-170},#1-0.12) {#4};}
+  % 1: the merchant sees your limit
+  \row{-2.2}{It sees your limit}{a budget field on the wire}
+  \gap{-2.0}{182}{240}{merchant keeps \$58}{ink, line width=1.1pt}
+  \node[font=\small\bfseries, text=ink, anchor=west] at (74,-2.0) {\$240: you keep nothing};
+  % 2: fixed price
+  \row{-4.4}{A fixed price}{catalog protocols today}
+  \node[circle, draw=mute, line width=1pt, minimum size=9pt, inner sep=0pt] at (105,-4.2) {};
+  \node[font=\small, text=mute, anchor=east] at (103,-4.2) {\$275 is over your limit: no sale, the coat keeps aging};
+  % 3: Frida Protocol. Net of the courier, the two shares overlap: the $10 it creates.
+  \draw[lane] (-30,-5.75) rectangle (115,-7.95);
+  \node[font=\bfseries, text=ink, anchor=west] at (-28.6,-6.6) {Frida Protocol};
+  \node[font=\small, text=mute, anchor=west] at (-28.6,-7.14) {limit withheld, haggle, perk};
+  \draw[ink, line width=1.1pt] (12,-6.45) -- (42,-6.45);
+  \draw[ink, line width=1.1pt] (12,-6.61) -- (12,-6.29);
+  \draw[ink, line width=1.1pt] (42,-6.61) -- (42,-6.29);
+  \node[font=\small, text=mute, anchor=south] at (27,-6.33) {merchant keeps \$30};
+  \draw[arrow, line width=1pt] (32,-7.15) -- (70,-7.15);
+  \draw[arrow, line width=1pt] (32,-7.31) -- (32,-6.99);
+  \draw[arrow, line width=1pt] (70,-7.31) -- (70,-6.99);
+  \node[font=\small, text=mute, anchor=north] at (51,-7.27) {you keep \$38};
+  \draw[mute, densely dotted, line width=0.7pt] (32,-6.99) -- (32,-6.45);
+  \draw[mute, densely dotted, line width=0.7pt] (42,-6.61) -- (42,-7.15);
+  \node[font=\small\bfseries, text=ink, anchor=west] at (74,-6.42) {\$218, plus a courier worth \$16};
+  \node[font=\small, text=mute, anchor=west] at (74,-6.88) {that costs the merchant \$6};
+  \node[font=\small, text=mute, anchor=west] at (74,-7.34) {the overlap is the \$10 it creates};
+\end{tikzpicture}
+\end{document}

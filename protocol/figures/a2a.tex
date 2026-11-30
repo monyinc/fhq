@@ -1,0 +1,41 @@
+% Figure: one negotiation as A2A sees it. Discovery, extension activation, SendMessage calls on one
+% task, and the task state each merchant reply puts it in. Arrows run between the sides of cards.
+\documentclass[border=10pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+  \lane{0}{6.6}{0}{-14.3}{Buyer agent}{A2A client}
+  \lane{15.4}{22.0}{0}{-14.3}{Merchant agent}{A2A server}
+  \lane{24.6}{30.2}{0}{-14.3}{The task}{one negotiation, one task}
+  \tikzset{c/.style={card, text width=5.0cm, minimum height=1.1cm}, s/.style={card, text width=4.4cm, minimum height=1.1cm}}
+  % \msg{from node}{to node}{label above}{label below}{style}{label style}
+  \newcommand{\msg}[6]{\draw[#5] (#1) -- (#2) node[#6, above, midway] {#3} node[lbl, below, midway] {#4};}
+  % discovery
+  \node[c] (b1) at (3.3,-2.6) {\card{Discover}{read the Agent Card}};
+  \node[c] (m1) at (18.7,-2.6) {\card{Agent Card, signed}{extension required}};
+  \msg{b1.east}{m1.west}{\texttt{GET /.well-known/agent-card.json}}{\texttt{jwks\_uri}, currencies, max rounds, settlement}{flow}{lbl}
+  % request -> offer
+  \node[c] (b2) at (3.3,-5.0) {\card{Ask}{\texttt{request}, no budget}};
+  \node[c] (m2) at (18.7,-5.0) {\card{Price it}{signed \texttt{offer}}};
+  \node[s] (t2) at (27.4,-5.0) {\card{\texttt{INPUT\_REQUIRED}}{your move}};
+  \msg{b2.east}{m2.west}{\texttt{SendMessage}, data part}{headers \texttt{A2A-Extensions}, \texttt{A2A-Version: 1.0}}{flow}{lbl}
+  \draw[flow] (m2.east) -- (t2.west);
+  % counter -> offer
+  \node[c] (b3) at (3.3,-7.6) {\card{Counter}{the last offer echoed}};
+  \node[c] (m3) at (18.7,-7.6) {\card{Answer it}{signed \texttt{offer}, maybe \texttt{final}}};
+  \node[s] (t3) at (27.4,-7.6) {\card{\texttt{INPUT\_REQUIRED}}{your move}};
+  \msg{b3.east}{m3.west}{\texttt{SendMessage}, same task}{\texttt{in\_reply\_to}: the signed offer}{flow}{lbl}
+  \draw[flow] (m3.east) -- (t3.west);
+  % accept -> order
+  \node[c] (b4) at (3.3,-10.2) {\card{Accept}{with an AP2 mandate}};
+  \node[c, draw=ink, line width=1.1pt] (m4) at (18.7,-10.2) {\card{Signed \texttt{order}}{also a task artifact}};
+  \node[s, draw=ink, line width=1.1pt] (t4) at (27.4,-10.2) {\card{\texttt{COMPLETED}}{settlement hand-off}};
+  \msg{b4.east}{m4.west}{\texttt{SendMessage}: \texttt{accept}}{}{key}{klbl}
+  \draw[key] (m4.east) -- (t4.west);
+  % the other endings
+  \node[s] (t5) at (27.4,-12.5) {\card{\texttt{REJECTED}, \texttt{CANCELED}}{\texttt{decline}; \texttt{withdraw}}};
+  \node[c] (m5) at (18.7,-12.5) {\card{Or it ends early}{\texttt{decline}, or you \texttt{withdraw}}};
+  \draw[flow] (m5.east) -- (t5.west);
+  \node[note] at (11.0,-12.5) {each reply returns the task, checked against \texttt{jwks\_uri}};
+\end{tikzpicture}
+\end{document}

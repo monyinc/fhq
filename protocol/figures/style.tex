@@ -1,0 +1,29 @@
+% Shared look for the Frida Protocol figures (same as Moma's): outlined lanes and cards, no fills,
+% SF Pro, grey secondary text, thin grey arrows and one black arrow for the path that matters. XeTeX (tectonic).
+\usepackage{fontspec}
+\frenchspacing
+\setmainfont{SF-Pro-Text-Regular.otf}[Path=/Library/Fonts/, BoldFont=SF-Pro-Text-Medium.otf]
+\setmonofont{Menlo}[Scale=0.88]
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,calc,positioning}
+\definecolor{ink}{HTML}{1D1D1F}
+\definecolor{mute}{HTML}{86868B}
+\definecolor{rim}{HTML}{D2D2D7}
+\definecolor{edge}{HTML}{A1A1A6}
+\definecolor{arrow}{HTML}{8E8E93}
+\tikzset{
+  lane/.style={draw=rim, line width=0.7pt, rounded corners=16pt, fill=none},
+  card/.style={draw=edge, line width=0.7pt, rounded corners=10pt, fill=none, align=center, inner sep=6pt, minimum height=1.35cm, text=ink},
+  flow/.style={-{Stealth[length=2.3mm,width=1.9mm]}, draw=arrow, line width=0.75pt},
+  key/.style={-{Stealth[length=2.8mm,width=2.4mm]}, draw=ink, line width=1.4pt},
+  soft/.style={flow, dash pattern=on 3pt off 2.5pt},
+  lbl/.style={font=\small, text=mute, inner sep=2.5pt},
+  klbl/.style={font=\small\bfseries, text=ink, inner sep=2.5pt},
+  note/.style={font=\small, text=mute, align=center},
+}
+% \lane{x0}{x1}{top}{bottom}{title}{subtitle}
+\newcommand{\lane}[6]{%
+  \draw[lane] (#1,#3) rectangle (#2,#4);
+  \node[font=\bfseries, text=ink, anchor=base] at ({(#1+#2)/2},#3-0.86) {#5};
+  \node[font=\small, text=mute, anchor=base] at ({(#1+#2)/2},#3-1.36) {#6};}
+\newcommand{\card}[2]{{\bfseries #1}\\[1pt]{\small\color{mute}#2}}

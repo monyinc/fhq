@@ -1,0 +1,39 @@
+% Graph: a private order book for one coat. Standing limit orders, counted at or above each price;
+% the label over each bar is what sweeping there would clear (capped by the 18 on hand).
+\documentclass[border=10pt]{standalone}
+\input{style}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[
+  width=15cm, height=9cm,
+  xmin=191, xmax=250, ymin=0, ymax=36, x dir=reverse,
+  xtick={200,210,220,225,230,235,240,245}, xticklabel={\$\pgfmathprintnumber{\tick}},
+  ytick={0,5,10,15,18,20,25,30},
+  xlabel={sweep the book at}, ylabel={standing orders that fill},
+  axis line style={draw=rim}, tick style={draw=rim}, major tick length=3pt,
+  tick label style={font=\small, text=mute}, label style={font=\small, text=mute},
+  axis x line*=bottom, axis y line*=left, clip=false]
+  \addplot[ybar, bar width=0.5cm, draw=edge, line width=0.8pt, fill=none] coordinates {(245,2) (240,5) (235,8) (230,12) (220,23) (210,27) (200,30)};
+  \addplot[ybar, bar width=0.5cm, draw=ink, line width=1.6pt, fill=none] coordinates {(225,18)};
+  % stock on hand caps the fills
+  \addplot[mute, dash pattern=on 4pt off 3pt, line width=0.7pt, domain=191:250, samples=2] {18};
+  \node[anchor=south west, font=\small, text=mute] at (axis cs:249.5,18.2) {18 on hand};
+  % floor
+  \draw[mute, line width=0.7pt] (axis cs:193.75,0) -- (axis cs:193.75,33);
+  \node[anchor=south, font=\small, text=mute] at (axis cs:193.75,33) {floor \$193.75};
+  % revenue at each sweep price
+  \node[anchor=south, font=\footnotesize, text=mute] at (axis cs:245,2.4) {\$490};
+  \node[anchor=south, font=\footnotesize, text=mute] at (axis cs:240,5.4) {\$1{,}200};
+  \node[anchor=south, font=\footnotesize, text=mute] at (axis cs:235,8.4) {\$1{,}880};
+  \node[anchor=south, font=\footnotesize, text=mute] at (axis cs:230,12.4) {\$2{,}760};
+  \node[anchor=south, font=\footnotesize, text=mute] at (axis cs:220,23.4) {\$3{,}960};
+  \node[anchor=south, font=\footnotesize, text=mute] at (axis cs:210,27.4) {\$3{,}780};
+  \node[anchor=south, font=\footnotesize, text=mute] at (axis cs:200,30.4) {\$3{,}600};
+  \node[anchor=south, font=\footnotesize\bfseries, text=ink] at (axis cs:225,18.6) {\$4{,}050};
+  \node[anchor=south west, font=\small\bfseries, text=ink] at (axis cs:249.5,29.6) {sweep at \$225};
+  \node[anchor=north west, font=\small, text=mute, align=left] at (axis cs:249.5,29.6) {18 orders fill: \$4{,}050 of stock, sold privately.\\The list price stays \$295.};
+\end{axis}
+\end{tikzpicture}
+\end{document}
