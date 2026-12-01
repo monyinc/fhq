@@ -761,7 +761,19 @@
       if (s.warehouseCongested) q.set('space', '1');
       if (s.packingBacklog) q.set('backlog', '1');
       if (s.marginFloor) q.set('margin', String(s.marginFloor));
+      const pricing = Object.entries(s.pricing || {}).map(([sku, p]) => sku + ':' + p).join(',');
+      if (pricing) q.set('pricing', pricing);
       return q.toString();
+    };
+    // A pricing strategy per item (balanced unless chosen); stays in this browser like the rest.
+    const STRATEGIES = [['balanced', 'Balanced'], ['protect_margin', 'Protect margin'], ['clear', 'Clear old stock'], ['cash', 'Raise cash'], ['full_price', 'Full price']];
+    const setStrategy = (sku, value) => {
+      const pricing = Object.assign({}, settings().pricing);
+      if (value === 'balanced') delete pricing[sku];
+      else pricing[sku] = value;
+      scenario[slug] = Object.assign({}, settings(), { pricing });
+      store.set('frida.scenario', scenario);
+      load();
     };
     const marginOut = knobs.elements.namedItem('marginOut');
     const margin = knobs.elements.namedItem('marginFloor');
@@ -783,14 +795,17 @@
     }
 
     function renderInventory() {
-      const head = el('tr', {}, ['Item', 'On hand', 'Sold a day', 'Days of cover', 'Age or time left', 'Cost', 'Floor', 'Opens at', 'Price by round', 'Why', 'Book'].map((t) => el('th', { scope: 'col' }, t)));
+      const head = el('tr', {}, ['Item', 'Strategy', 'On hand', 'Sold a day', 'Days of cover', 'Age or time left', 'Cost', 'Floor', 'Opens at', 'Price by round', 'Why', 'Book'].map((t) => el('th', { scope: 'col' }, t)));
       const rows = data.skus.map((s) => {
         const attrs = Object.entries(s.attributes).filter(([k]) => k !== 'starts').map(([k, v]) => k + ' ' + v).join(', ');
         const life = s.hours_left != null ? (s.hours_left < 48 ? Math.max(0, s.hours_left).toFixed(1) + ' h left' : Math.round(s.hours_left / 24) + ' days left') : s.age_days + ' days old';
         const choose = el('a', { href: '#book' }, s.title);
         choose.addEventListener('click', (ev) => { ev.preventDefault(); selected = s.sku; renderInventory(); loadBook(); bookEl.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }); });
+        const strategy = el('select', { 'aria-label': 'Pricing strategy for ' + s.title + (attrs ? ', ' + attrs : ''), onchange: (ev) => setStrategy(s.sku, ev.currentTarget.value) },
+          STRATEGIES.map(([value, label]) => el('option', { value, selected: value === (s.pricing || 'balanced') }, label)));
         return el('tr', {},
           el('td', {}, s.sku === selected ? el('b', {}, choose) : choose, attrs ? [el('br'), el('small', {}, attrs)] : null),
+          el('td', {}, strategy),
           el('td', {}, String(s.on_hand)),
           el('td', {}, s.velocity == null ? '–' : String(s.velocity)),
           el('td', {}, s.days_of_cover == null ? '–' : String(Math.round(s.days_of_cover))),
@@ -805,7 +820,7 @@
       inventory.textContent = '';
       inventory.append(
         el('table', { border: '1' }, el('thead', {}, head), el('tbody', {}, rows)),
-        el('p', {}, el('small', {}, 'Cost and floor never leave the agent. “Price by round” is where its price would be in each of four rounds: black for any buyer, grey dashed for a buyer whose witnessed passport shows few returns. Click an item to see its book.')));
+        el('p', {}, el('small', {}, 'Strategy is how the agent prices each item: Balanced reads the signals above; Protect margin negotiates only older or overstocked stock; Clear old stock opens older stock lower and gives ground faster; Raise cash gives more room to sell sooner; Full price never discounts. Cost and floor never leave the agent. “Price by round” is where its price would be in each of four rounds: black for any buyer, grey dashed for a buyer whose witnessed passport shows few returns. Click an item to see its book.')));
     }
 
     function renderFeed() {
