@@ -356,6 +356,7 @@
     const board = Board(document);
     const unit = (o) => o.lines[0].unit_price.amount;
     let pending = null; // what you asked for, waiting for a limit
+    let last = null; // the last thing Frida shopped for, so "how about $24?" can raise its limit
     let run = null; // the last negotiation, while its deals are open
     let busy = false;
     const enable = (on) => controls.forEach((c) => { c.disabled = !on; });
@@ -382,7 +383,20 @@
       frida(lines.join('\n'), r.merchants.length + ' store' + (r.merchants.length === 1 ? '' : 's') + ', ' + r.transcript.length + ' messages over A2A, ' + r.ms + ' ms. None of them saw your limit.');
       if (!r.deals.length) {
         run = null;
+        // The cheapest best-and-final over the limit: one click tries again at that price.
+        const finals = r.merchants
+          .map((m) => r.transcript.filter((e) => e.url === m.slug && e.message.type === 'offer').map((e) => e.message).pop())
+          .filter(Boolean)
+          .map(total)
+          .filter((c) => c > r.input.limit_cents);
         frida('Nobody came in under ' + usd(r.input.limit_cents) + '. Raise your limit, or leave a standing order below and let the stores come to you.');
+        if (finals.length) {
+          const raise = Math.ceil(Math.min(...finals) / 100) * 100;
+          t.choices([
+            ['Raise my limit to ' + usd(raise), (label) => handle(label)],
+            ['No thanks', (label) => { t.say('You', label); decline(); }],
+          ]);
+        }
         return;
       }
       const best = r.deals[0];
@@ -394,6 +408,7 @@
     }
 
     async function negotiate(p) {
+      last = p;
       const known = (p.understood || []).filter((u) => !/^your limit/.test(u));
       known.push('your limit: ' + usd(p.limit_cents) + ' (private: never sent to stores)');
       frida('Got it.\n' + known.map((u) => '· ' + u).join('\n') + '\nAsking every store that sells it.');
@@ -459,9 +474,13 @@
       const dots = t.typing('Frida');
       try {
         let p;
+        // A price on its own ("$24", "how about $24?", "raise my limit to $24") answers the
+        // question Frida asked, or raises the limit on the last thing she shopped for.
         const amount = /\$?\s*(\d{1,6}(?:\.\d{1,2})?)/.exec(text);
-        if (pending && amount && text.replace(/[\s$.,\d]|dollars?|bucks|max(imum)?|tops|at most|up to|limit/gi, '').length < 12) {
-          p = { ...pending, limit_cents: Math.round(Number(amount[1]) * 100) };
+        const rest = amount ? text.replace(/[\s$.,?!\d]|\b(dollars?|bucks|max(imum)?|tops|at most|up to|limit|how about|what about|raise|make it|try|then|my|to|ok(ay)?)\b/gi, '').length : Infinity;
+        const base = pending && rest < 12 ? pending : last && rest === 0 ? last : null;
+        if (base) {
+          p = { ...base, limit_cents: Math.round(Number(amount[1]) * 100) };
           pending = null;
         } else {
           p = await api('/demo/api/parse', { text });
