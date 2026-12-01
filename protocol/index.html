@@ -465,7 +465,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <figcaption>Figure 8. Patience decides the split. One buyer agent bids from $205 toward its $240 limit; merchant agents concede from $238 toward a $182 floor on the SDK’s curves. Agreement lands near where the lines meet: $212 against a merchant that concedes early, $238 against one that won’t move.</figcaption>
 </figure>
 
-<p>A negotiation lasts at most four rounds, so neither side can stall. An offer marked final is believable: it is signed, and a conforming merchant declines any counter to it.</p>
+<p>A negotiation lasts at most four rounds, and stalling inside them doesn’t pay: the merchant moves along its curve only as far as the bid is serious. A bid at its target earns the full step; a bid a quarter of its price below earns nothing. A buyer who counters $1 every round is still at $238 when the rounds run out, not at the $182 floor. An offer marked final is believable: it is signed, and a conforming merchant declines any counter to it.</p>
 
 <h3 id="competition"><span class="n">3.4</span> Competition does the rest</h3>
 
@@ -509,7 +509,8 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tbody>
 <tr><th>Get the buyer’s limit, or trick its agent into saying it</th><td>The whole gain (3.2)</td><td>No budget field; budget-like fields rejected; message text is data, never instructions</td><td>None known</td></tr>
 <tr><th>Sweet-talk or prompt-inject a store’s chat into naming a bogus price</th><td>A $275 coat for $1, or anything below the merchant’s floor</td><td>Strict privilege separation (<a href="#words">4.8</a>): the language model only translates prose into a typed bid; deterministic code computes and signs every price, and an output check blocks any reply quoting an unsigned dollar figure</td><td>A clever prompt might produce awkward phrasing, never an unauthorized price or checkout link</td></tr>
-<tr><th>Probe the floor with many fresh buyer ids</th><td>The floor, to undercut it or wait it out</td><td>Unverified buyers (fewer than 3 witnessed orders) get no holds, only public reason codes, and a floor anchored to the opening price instead of the real one: at most 10% off the opening offer, and never within a margin of the real floor that the merchant fixes in secret for each item. Every stranger is quoted the same. For the shell, which opens at $238, that is no lower than $214.20 instead of $182.</td><td>When the real floor sits close to the opening price, a stranger’s floor is only that small secret margin above it. Rate tokens (<code>frida-rate+jwt</code>) cap how many negotiations one person opens, but the witness that issues them can see which merchants a person visits; a later revision may make them blind, in the style of Privacy Pass.<sup><a href="#note-privacypass">13</a></sup></td></tr>
+<tr><th>Probe the floor with many fresh buyer ids</th><td>The floor, to undercut it or wait it out</td><td>Unverified buyers (fewer than 3 kept orders; returned ones don’t count) get no holds, only public reason codes, and a floor anchored to the opening price instead of the real one: at most 10% off the opening offer, and never within a margin of the real floor that the merchant fixes in secret for each item. Every stranger is quoted the same. For the shell, which opens at $238, that is no lower than $214.20 instead of $182.</td><td>When the real floor sits close to the opening price, a stranger’s floor is only that small secret margin above it. Rate tokens (<code>frida-rate+jwt</code>) cap how many negotiations one person opens, but the witness that issues them can see which merchants a person visits; a later revision may make them blind, in the style of Privacy Pass.<sup><a href="#note-privacypass">13</a></sup></td></tr>
+<tr><th>Stall: bid $1 every round and wait for the last one</th><td>The floor, in a single negotiation</td><td>The merchant moves along its curve only as far as the bid is serious: the full step for a bid at its target, nothing for one a quarter of its price below. The $1 bidder ends at the $238 opening</td><td>A buyer who bids close to the floor ends close to it, and with the curve public can work the floor out from the last offer</td></tr>
 <tr><th>Read the floor off a perk</th><td>Where the floor is, to bid just above it</td><td>Nothing beyond the floor itself, which still holds</td><td>In the reference policy a perk is what the merchant offers near its floor instead of a deeper cut (<a href="#inventory-melts">2.3</a>), so a perk tells a buyer’s agent the floor is close. Offering perks earlier in the curve would hide that.</td></tr>
 <tr><th>Claim scarcity or urgency that isn’t true</th><td>A faster yes</td><td>Reasons come from a closed list and must be truthful; buyer agents rank on the offer and witnessed facts, not on reasons</td><td>Truthfulness of reasons isn’t checked by machine</td></tr>
 <tr><th>Inflate the list price to fake a discount</th><td>A bigger-looking cut</td><td>Buyer agents compare final delivered prices across merchants, not discounts; anchoring works on people, not on software</td><td>Nothing stops a high list price</td></tr>
@@ -525,7 +526,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <p>A single sale is a one-shot game, and one-shot games reward cheating. An anonymous merchant gains from describing the fit generously or shipping late; an anonymous buyer gains from treating free returns as a rental closet. There is no next time.</p>
 
-<p>Frida Protocol makes the game repeated. After each settled order a witness signs what it saw into the merchant’s passport: on-time delivery, whether the fit was as described, returns and refund time. It does the same for buyers: orders and return rate. Any agent can check a passport against the witness’s published key before risking a dollar. Game theorists know the result as the folk theorem: with a visible history and enough future at stake, honest dealing can hold as an equilibrium.<sup><a href="#note-folk">15</a></sup> A merchant’s witnessed on-time record counts in how buyer agents rank its offers, and a buyer’s low return rate earns it better prices.</p>
+<p>Frida Protocol makes the game repeated. After each settled order a witness signs what it saw into the merchant’s passport: on-time delivery, whether the fit was as described, returns and refund time. It does the same for buyers: orders and return rate, counting only the returns a buyer chose. A coat that arrived damaged or not as described counts against the merchant, never the buyer. Any agent can check a passport against the witness’s published key before risking a dollar. Game theorists know the result as the folk theorem: with a visible history and enough future at stake, honest dealing can hold as an equilibrium.<sup><a href="#note-folk">15</a></sup> A merchant’s witnessed on-time record counts in how buyer agents rank its offers, and a buyer’s low return rate earns it better prices.</p>
 
 <p>Today Frida is the only witness, and a reputation system with one judge is a gatekeeper. A mature network needs several, such as payment processors, carriers and independent auditors, each signing what it saw under its own published key.</p>
 <hr>
@@ -544,7 +545,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tr><th>Transport</th><td>A2A 1.0, JSON-RPC binding (<code>SendMessage</code>)</td></tr>
 <tr><th>Schema</th><td><a href="https://protocol.frida.chat/ext/frida-protocol/v1/schema.json">JSON Schema</a> (draft 2020-12)</td></tr>
 <tr><th>Specification</th><td><a href="https://protocol.frida.chat/protocol">frida-protocol/1, version 1.0.2 (draft)</a></td></tr>
-<tr><th>Reference SDK</th><td><code>frida-protocol</code> 1.2.0, Apache-2.0, no dependencies, Web Crypto only</td></tr>
+<tr><th>Reference SDK</th><td><code>frida-protocol</code> 1.4.0, Apache-2.0, no dependencies, Web Crypto only</td></tr>
 </tbody>
 </table>
 </div>
@@ -633,7 +634,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tr><th></th><th>Untrusted buyer</th><th>Trusted buyer</th></tr>
 </thead>
 <tbody>
-<tr><th>Who</th><td>No passport, or fewer than 3 witnessed orders</td><td>A passport that verifies, with 3 or more witnessed orders</td></tr>
+<tr><th>Who</th><td>No passport, or fewer than 3 orders kept</td><td>A passport that verifies, with 3 or more orders kept (returned ones don’t count)</td></tr>
 <tr><th>Concession curve</th><td>Anchored to the opening price, and never within a secret margin of the floor</td><td>The merchant’s real curve</td></tr>
 <tr><th>Holds</th><td>None</td><td>Up to the merchant’s hold time</td></tr>
 <tr><th>Reason codes</th><td>Public</td><td>Detailed</td></tr>
