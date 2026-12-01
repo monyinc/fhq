@@ -1,0 +1,25 @@
+% Figure: one negotiation in four plain steps, and what stays private throughout.
+\documentclass[border=10pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+  % four steps, left to right
+  \lane{0}{5.2}{0}{-5.7}{1. Set your limit}{you tell your agent}
+  \lane{6.2}{11.4}{0}{-5.7}{2. Ask every store}{your agent, all at once}
+  \lane{12.4}{17.6}{0}{-5.7}{3. Haggle}{up to 4 rounds, under 2 seconds}
+  \lane{18.6}{23.8}{0}{-5.7}{4. Best deal wins}{a signed order goes to checkout}
+  \node[card, text width=4.1cm] (a) at (2.6,-3.05) {\card{Waterproof shell, M}{by Thursday, at most \$240, kept on your side}};
+  \node[card, text width=4.1cm] (b) at (8.8,-3.05) {\card{Item and timing only}{no budget field, and a new id for each store}};
+  \node[card, text width=4.1cm, draw=ink, line width=1.1pt] (c) at (15.0,-3.05) {\card{Stock sets the price}{\$238, then \$218 with a free 2-day courier}};
+  \node[card, text width=4.1cm] (d) at (21.2,-3.05) {\card{Pay the agreed \$218}{at checkout, while the list price stays \$275}};
+  \draw[flow] (a.east) -- (b.west) node[lbl, fill=white, text height=1.6ex, text depth=0.3ex, above, midway] {request};
+  \draw[flow] (b.east) -- (c.west) node[lbl, fill=white, text height=1.6ex, text depth=0.3ex, above, midway] {offers};
+  \draw[key] (c.east) -- (d.west) node[klbl, fill=white, text height=1.6ex, text depth=0.3ex, above, midway] {accept};
+  \node[note, anchor=base] at (2.6,-5.05) {never sent to any store};
+  \node[note, anchor=base] at (8.8,-5.05) {stores can't see each other};
+  \node[note, anchor=base] at (15.0,-5.05) {every offer is signed};
+  \node[note, anchor=base] at (21.2,-5.05) {no promo code to leak};
+  % what stays private underneath
+  \lane{0}{23.8}{-6.6}{-8.9}{What stays private, start to finish}{your \$240 limit stays with your agent; the store's \$182 floor stays in its code; other stores never see the deal}
+\end{tikzpicture}
+\end{document}
