@@ -232,6 +232,8 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h2 id="introduction">Introduction</h2>
 
+<p>Personally, my first reaction to agentic commerce was pure awe. The idea of AI agents buying things on behalf of humans felt like a huge thesis with a bright future. For a while, though, most of the conversation and “breakthroughs” focused on penetrating Amazon and Walmart bot-walls and offering generic product discovery. That wasn’t the version of agentic commerce I had imagined. So I decided to reimagine what it could actually be, setting aside incremental shortcuts to focus solely on the kind of true breakthroughs that can fundamentally shift the agent economy.</p>
+
 <h3 id="missing-step"><span class="n">1.1</span> The missing step</h3>
 
 <p>The first agent-commerce protocols solved finding things and paying for them. UCP, from Google and Shopify, lets an agent search catalogs and check out. ACP, from OpenAI and Stripe, lets it buy inside a chat. AP2 lets a person authorise what their agent may spend.<sup><a href="#note-protocols">1</a></sup> All three read the price as a fixed field: an assistant finds a $275 jacket and pays $275.</p>
@@ -278,14 +280,16 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <p>The first agent-commerce protocols inherited that trade without questioning it: we built negotiators that never tire, then sent them to pay the sticker price. Software isn’t worn out by haggling or swayed by a crossed-out list price. When both sides have an agent, agreeing a price costs a few messages and a second or two, and the reason for a single public price goes away.</p>
 
+<p>When the public dismissed agentic commerce as just automated e-commerce, that skepticism was completely natural, and honestly, they were right. Even with brand-new infrastructure, everyone was still building on old retail principles rather than thinking from first principles.</p>
+
 <h3 id="left-on-the-table"><span class="n">2.2</span> What a fixed price leaves on the table</h3>
 
 <p>A merchant’s lowest acceptable price, its floor, is not constant. A waterproof shell in its first week of autumn earns full margin and sells quickly. Sixty-two days later, with 34 left in Medium selling 0.45 a day, it has about 76 days of stock on the shelf and spring on the way. Holding it costs money, and a markdown gets likelier every week. Its price tag hasn’t moved, and that mismatch fails in three ways.</p>
 
 <ul>
 <li><b>Trades that never happen.</b> Buyers who would pay more than the merchant’s floor today, but less than its list price, leave empty-handed. Each of those trades would leave both sides better off, and none of them happens. Economists call this deadweight loss (Figure 2).</li>
-<li><b>Markdowns that teach waiting.</b> When the merchant finally runs a public sale, say from $275 to $199, it hands $76 to every buyer who would have paid list, and it teaches all of them to wait for the next one. Economists know the pattern from the Coase conjecture: a seller that can’t commit to its price ends up competing with its own future discounts.<sup><a href="#note-coase">4</a></sup></li>
-<li><b>Paying for attention up front.</b> Because a storefront can’t clear stock privately, the merchant buys attention instead, and pays for each click before it knows whether anyone will buy (<a href="#ad-tax">2.4</a>).</li>
+<li><b>Markdowns that teach waiting.</b> When the merchant finally runs a public sale, say from $275 to $199, it hands $76 to every buyer who would have paid list, because a posted price can’t tell the shopper who would pay $275 from the one who will only pay $199. It also teaches all of them to wait for the next one. Economists know the pattern from the Coase conjecture: a seller that can’t commit to its price ends up competing with its own future discounts.<sup><a href="#note-coase">4</a></sup> Once shoppers expect the jacket to reach $199 by its sixtieth day, fewer pay $275 before then, and winning them back takes an earlier or deeper sale next season.</li>
+<li><b>Paying for attention up front.</b> Because a storefront can’t clear stock privately, the merchant buys attention instead, and pays for each click before it knows whether anyone will buy (<a href="#ad-tax">2.4</a>). Say a hundred people click an ad at $2.50 and two of them buy: the merchant has spent $250, or $125 an order, before shipping a box. The price has to carry that cost, so an order that must earn back $125 of advertising has $125 less to give the buyer.</li>
 </ul>
 
 <figure class="wide">
