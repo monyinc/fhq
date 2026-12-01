@@ -1,0 +1,37 @@
+% Figure: two private sides and what crosses the wire, then where the deal lands on the price line.
+\documentclass[border=10pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+  % who knows what: only bids and signed offers cross
+  \lane{0}{7.4}{0}{-6.9}{Your side}{only your agent knows}
+  \lane{8.2}{15.6}{0}{-6.9}{On the wire}{what both agents see}
+  \lane{16.4}{23.8}{0}{-6.9}{The store's side}{only the store's agent knows}
+  \node[card, text width=5.2cm] (b) at (3.7,-2.75) {\card{Your agent bids}{opens at \$205, aims for \$220}};
+  \node[card, text width=5.2cm] at (3.7,-5.0) {\card{Your limit: \$240}{never sent, and rejected if it is}};
+  \node[card, text width=5.2cm, draw=ink, line width=1.1pt] (w) at (11.9,-2.75) {\card{Bids and signed offers}{\$238, \$205, then \$218 + courier}};
+  \node[card, text width=5.2cm] at (11.9,-5.0) {\card{Your record, if you show it}{14 orders, 2\% returned}};
+  \node[card, text width=5.2cm] (s) at (20.1,-2.75) {\card{The store's agent offers}{opens at \$238, from live stock}};
+  \node[card, text width=5.2cm] at (20.1,-5.0) {\card{Its floor: \$182}{\$116.48 cost at a 36\% margin}};
+  \draw[flow] (b.east) -- (w.west) node[lbl, fill=white, above, midway] {bids};
+  \draw[flow] (s.west) -- (w.east) node[lbl, fill=white, above, midway] {offers};
+  % where the deal lands: x = dollars - 170
+  \begin{scope}[x=0.19cm, y=1cm, xshift=0.97cm, yshift=-10.5cm]
+    \draw[rim, line width=0.7pt] (0,0) -- (115,0);
+    \foreach \p in {170,180,...,280} {
+      \draw[rim, line width=0.7pt] ({\p-170},0) -- ({\p-170},-0.15);
+      \node[font=\small, text=mute, anchor=north] at ({\p-170},-0.2) {\$\p};}
+    \newcommand{\level}[4]{% price, label, sublabel, style
+      \draw[#4] ({#1-170},0) -- ({#1-170},2.0);
+      \node[font=\small\bfseries, text=ink, anchor=base] at ({#1-170},2.62) {#2};
+      \node[font=\small, text=mute, anchor=base] at ({#1-170},2.17) {#3};}
+    \level{182}{store's floor \$182}{store only}{ink, line width=1.1pt}
+    \level{240}{your limit \$240}{your agent only}{ink, line width=1.1pt}
+    \level{275}{list \$275}{everyone: no sale}{mute, densely dotted, line width=0.8pt}
+    \draw[arrow, dash pattern=on 3pt off 2.5pt, line width=0.7pt] (12,1.3) -- (70,1.3);
+    \node[font=\small, text=mute, fill=white, inner sep=3pt] at (41,1.3) {zone of agreement: \$58};
+    \fill[ink] (48,0) circle (4pt);
+    \node[font=\small\bfseries, text=ink, anchor=south] at (48,0.25) {deal: \$218 + free courier};
+  \end{scope}
+\end{tikzpicture}
+\end{document}
