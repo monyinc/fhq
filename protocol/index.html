@@ -557,7 +557,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tr><th>Transport</th><td>A2A 1.0, JSON-RPC binding (<code>SendMessage</code>)</td></tr>
 <tr><th>Schema</th><td><a href="https://protocol.frida.chat/ext/frida-protocol/v1/schema.json">JSON Schema</a> (draft 2020-12)</td></tr>
 <tr><th>Specification</th><td><a href="https://protocol.frida.chat/protocol">frida-protocol/1, version 1.0.2 (draft)</a></td></tr>
-<tr><th>Reference SDK</th><td><code>frida-protocol</code> 1.4.0, Apache-2.0, no dependencies, Web Crypto only</td></tr>
+<tr><th>Reference SDK</th><td><code>frida-protocol</code> 1.7.0, Apache-2.0, no dependencies, Web Crypto only</td></tr>
 </tbody>
 </table>
 </div>
@@ -655,7 +655,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="settlement"><span class="n">4.7</span> Settlement</h3>
 
-<p>Frida Protocol ends in a signed order; it doesn’t move money itself. The order names a settlement method the merchant supports and hands off to rails that already exist: a UCP or ACP checkout at the agreed price, a checkout link, or an AP2 mandate. The demo network settles in a sandbox, so nothing is charged. Carrying a negotiated price into a merchant’s own Shopify or Stripe checkout is next on the roadmap.</p>
+<p>Frida Protocol ends in a signed order; it doesn’t move money itself. The order names a settlement method the merchant supports and hands off to rails that already exist: a UCP or ACP checkout at the agreed price, a checkout link, or an AP2 mandate. The demo network settles in a sandbox, so nothing is charged. A <a href="https://protocol.frida.chat/shopify">Shopify store</a> settles in its own checkout: the agreed price becomes a single-use Draft Order, with the stock held for 30 minutes. Stripe checkout is next on the roadmap.</p>
 
 <h3 id="words"><span class="n">4.8</span> Words in front, code underneath</h3>
 
@@ -684,7 +684,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <ol>
 <li><b>Input translation.</b> The language model extracts the only valid protocol intent from the sentence (a <code>counter</code> at <b>$1</b>) and passes that structured object to the merchant agent. The raw prompt text never steers pricing logic.</li>
-<li><b>Deterministic evaluation.</b> The merchant agent checks the $1 bid against its $182 floor, ignores the lowball, steps down its normal concession curve, and signs an <code>offer</code> wherever that curve stands this round: <b>$211</b> against a first-round $1 bid, never below $182.</li>
+<li><b>Deterministic evaluation.</b> The merchant agent checks the $1 bid against its $182 floor and ignores the lowball. A bid that far under its price earns no step down the concession curve (3.3), so it signs an <code>offer</code> at its <b>$238</b> opening again, never below $182.</li>
 <li><b>Output verification.</b> The language model drafts a conversational reply around that signed offer. Before a single word is sent back, the wrapper checks every dollar figure in the draft against the signed payload. Had the model hallucinated <i>“Done, $1”</i>, the check fails and replaces the text with a safe deterministic template. You can test this attack yourself in <a href="#try-haggle">5.2</a>.</li>
 </ol>
 
