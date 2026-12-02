@@ -385,10 +385,25 @@
         const r = await api('/demo/api/frida', { ...body, state, history, strategy: strategy.value, passport: passport.checked, scenario: store.get('frida.scenario', {}) });
         dots.remove();
         remember('you', said);
-        remember('frida', r.text);
         state = r.state || {};
+        // The rounds, a message each, paced so they read as a back-and-forth. The pause is for
+        // reading only: the small print under the outcome says how long it really took.
+        for (const l of r.lines || []) {
+          t.say('Frida', l);
+          remember('frida', l);
+          if (!reduce) {
+            const wait = t.typing('Frida');
+            await sleep(650);
+            wait.remove();
+          }
+        }
+        remember('frida', r.text);
         // Her answer first; then the step-by-step board below catches up.
         t.say('Frida', r.text, r.meta);
+        if (r.standing) {
+          store.set('frida.standing', [r.standing.id, ...store.get('frida.standing', [])].slice(0, 20));
+          document.dispatchEvent(new Event('frida:standing'));
+        }
         if (r.choices && r.choices.length) t.choices(r.choices.map((c) => [c.label, (label) => turn({ act: c.act }, label)]));
         if (r.order) {
           await board.accepted({ run: r.run, order: r.order });
@@ -424,13 +439,15 @@
     for (const p of products) {
       if (!groups.has(p.merchant)) groups.set(p.merchant, el('optgroup', { label: p.merchant }));
       const size = p.attributes.size ? ', ' + p.attributes.size : '';
-      groups.get(p.merchant).append(el('option', { value: p.slug + '|' + p.sku, 'data-list': p.list }, p.title + size + ' (' + usd(p.list) + ' on their site)'));
+      // All-in, like every price on the page: their site price with delivery.
+      const delivery = p.delivery || 0;
+      groups.get(p.merchant).append(el('option', { value: p.slug + '|' + p.sku, 'data-list': p.list, 'data-delivery': delivery }, p.title + size + ' (' + usd(p.list + delivery) + ' on their site' + (delivery ? ' with shipping' : '') + ')'));
     }
     groups.forEach((g) => select.append(g));
     select.value = 'harbor-and-pine|HP-COAT-NVY-M';
     select.addEventListener('change', () => {
       const opt = select.selectedOptions[0];
-      if (opt) limit.value = String(Math.round((Number(opt.getAttribute('data-list')) * 0.8) / 100));
+      if (opt) limit.value = String(Math.round((Number(opt.getAttribute('data-list')) * 0.8 + Number(opt.getAttribute('data-delivery') || 0)) / 100));
     });
 
     async function refresh() {
@@ -440,10 +457,12 @@
       let orders = [];
       try { orders = await api('/demo/api/standing?ids=' + encodeURIComponent(ids.join(','))); } catch { return; }
       for (const o of orders) {
-        const status = o.status === 'filled' ? el('b', {}, 'filled at ' + usd(o.fill.price_cents) + ' (' + usd(o.limit_cents - o.fill.price_cents) + ' under your limit)') : o.status === 'expired' ? 'expired' : 'open';
+        // All-in: what they'd pay with delivery, as they set it.
+        const d = o.delivery_cents || 0;
+        const status = o.status === 'filled' ? el('b', {}, 'filled at ' + usd(o.fill.price_cents + d) + ' (' + usd(o.limit_cents - o.fill.price_cents) + ' under your limit)') : o.status === 'expired' ? 'expired' : 'waiting';
         const book = el('a', { href: '#book' }, 'See the merchant’s book');
         book.addEventListener('click', (ev) => { ev.preventDefault(); showMerchant(o.slug, o.sku); });
-        list.append(el('li', {}, o.title + ' from ' + o.merchant + ', limit ' + usd(o.limit_cents) + ': ', status, '. ', book));
+        list.append(el('li', {}, o.title + ' from ' + o.merchant + ', ' + usd(o.limit_cents + d) + ' or less' + (d ? ' with shipping' : '') + ': ', status, '. ', book));
       }
     }
 
@@ -454,7 +473,7 @@
       const cents = Math.round(Number(limit.value) * 100);
       if (!slug || !(cents > 0)) { error.textContent = 'Pick a product and a limit.'; return; }
       try {
-        const o = await api('/demo/api/standing', { slug, sku, limit_cents: cents, days: Number(days.value) });
+        const o = await api('/demo/api/standing', { slug, sku, limit_cents: cents, days: Number(days.value), all_in: true });
         store.set('frida.standing', [o.id, ...store.get('frida.standing', [])].slice(0, 20));
         await refresh();
         document.dispatchEvent(new Event('frida:traded'));
@@ -463,6 +482,7 @@
       }
     });
     document.addEventListener('frida:swept', refresh);
+    document.addEventListener('frida:standing', refresh);
     document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
     refresh();
   }
