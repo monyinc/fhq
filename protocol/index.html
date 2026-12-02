@@ -717,13 +717,12 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="try-buyer"><span class="n">5.1</span> As a buyer</h3>
 
-<p>You are the person; the agent works for you. Say what you want and the most you’d pay. Your agent sends one request, without your limit, to every merchant agent that sells it, haggles with all of them at once, and shows you every message it sent and received. The stock ages in real time, so prices can differ by a few dollars from the worked example in chapters II and III.</p>
+<p>You are the person; the agent works for you. Say what you want and the most you’d pay. Your agent sends one request, without your limit, to every merchant agent that sells it, haggles with all of them at once, and shows you every message it sent and received. A language model reads your messages and words Frida’s replies; it can’t set a price, and every amount it writes is checked against the stores’ signed offers. The stock ages in real time, so prices can differ by a few dollars from the worked example in chapters II and III.</p>
 
 <fieldset data-buyer-chat>
 <legend>Frida, your agent</legend>
-<p><label>Strategy <select name="strategy"><option value="balanced" selected>balanced</option><option value="cheap">cheapest</option><option value="quality">most trusted</option><option value="fast">fastest</option></select></label>
-<label><input type="checkbox" name="passport" checked> Show my witnessed passport (14 orders, 2% returned).</label>
-<br><small>With it, merchants treat you as a known buyer: their real price curve, holds, and the detailed reasons behind each price. Without it you’re a stranger: public reasons only, no holds, and a floor you can’t probe.</small></p>
+<p><label>Strategy* <select name="strategy"><option value="balanced" selected>balanced</option><option value="cheap">cheapest</option><option value="quality">most trusted</option><option value="fast">fastest</option></select></label>
+<label><input type="checkbox" name="passport" checked> Show my witnessed passport** (14 orders, 2% returned).</label></p>
 <div data-buyer-log role="log" aria-live="polite">
 <p data-empty><small>Tell Frida what you want and the most you’d pay. Your limit stays with her: it is never sent to a store.</small></p>
 </div>
@@ -736,6 +735,15 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <button type="button" data-say="A large handmade serving bowl as a gift, under $95.">serving bowl</button></p>
 <p><label>Message <input type="text" name="text" size="60" maxlength="500" autocomplete="off" placeholder="What do you want, and the most you’d pay?"></label> <button type="submit">Send</button></p>
 </form>
+<details>
+<summary><small>* Strategies, ** passport</small></summary>
+<p><small>* <b>balanced</b>: bids 86% of the store’s price; picks on price 50%, track record 30%, timing 20%<br>
+<b>cheapest</b>: bids 80%, gives ground slowest; picks on price 70%<br>
+<b>most trusted</b>: bids 92%; picks on track record 50%<br>
+<b>fastest</b>: bids 92%; picks on timing 45%<br>
+Never above your limit.</small></p>
+<p><small>** Shows stores you rarely return things, so they go lower and can hold an item. Without it: at most 10% off their first price.</small></p>
+</details>
 </fieldset>
 
 <details>

@@ -60,6 +60,9 @@
   };
   const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const total = (o) => o.totals.find((t) => t.type === 'total').amount;
+  const ship = (o) => o.fulfillment.price.amount;
+  /** What you pay, with the shipping shown: "$68 + $8 insured shipping = $76", or "$218" when free. */
+  const priced = (o) => (ship(o) ? usd(total(o) - ship(o)) + ' + ' + usd(ship(o)) + ' ' + o.fulfillment.label.toLowerCase() + ' = ' + usd(total(o)) : usd(total(o)));
   const replayUrl = (id) => API + '/demo/runs/' + encodeURIComponent(id);
 
   async function api(path, body) {
@@ -212,8 +215,8 @@
         const deal = run.deals.find((d) => d.slug === slug);
         let content;
         if (run.order_merchant === slug) content = el('b', {}, 'ordered at ' + usd(total(run.order)));
-        else if (deal && run.best === slug && !run.order) content = el('b', {}, 'best deal: ' + usd(deal.total) + ' all-in');
-        else if (deal) content = 'acceptable: ' + usd(deal.total) + ' all-in';
+        else if (deal && run.best === slug && !run.order) content = el('b', {}, 'best deal: ' + priced(deal.offer));
+        else if (deal) content = 'acceptable: ' + priced(deal.offer);
         else if (o) content = (o.status === 'declined' ? 'no offer: ' : 'walked away: ') + o.detail;
         else content = '';
         tr.append(el('td', {}, content));
@@ -226,7 +229,7 @@
       const rows = [
         ['Merchant', order.merchant.name],
         ['Item', l.title + (l.attributes && l.attributes.size ? ', size ' + l.attributes.size : '')],
-        ['Total', usd(total(order)) + ' (list ' + usd(l.list_price.amount * l.quantity) + ')'],
+        ['Total', priced(order) + ' (list ' + usd(l.list_price.amount * l.quantity) + ')'],
         order.perks.length ? ['Included', order.perks.map((p) => p.label).join(', ')] : null,
         order.fulfillment.starts_at ? ['Starts', day(order.fulfillment.starts_at) + ', ' + clock(order.fulfillment.starts_at)] : ['Arrives by', day(order.fulfillment.arrives_by) + ' (' + order.fulfillment.label.toLowerCase() + ')'],
         ['Order', order.order_id],
@@ -257,7 +260,7 @@
         const size = l.attributes && l.attributes.size ? ', size ' + l.attributes.size : '';
         const button = run.order ? null : el('button', { type: 'button', onclick: (ev) => onAccept(d, ev.currentTarget) }, 'Accept ' + usd(d.total));
         ol.append(el('li', {},
-          el('b', {}, d.merchant), ': ' + l.title + size + ', ', el('b', {}, usd(d.total)), ' all-in (list ' + usd(d.list_total) + '). ',
+          el('b', {}, d.merchant), ': ' + l.title + size + ', ', el('b', {}, priced(d.offer)), ' (list ' + usd(l.list_price.amount * l.quantity) + '). ',
           run.order_merchant === d.slug ? el('b', {}, 'Ordered.') : button,
           el('br'), el('small', {}, d.reasons.join('; ') + (i === 0 && !run.order ? '. Your agent ranks this first.' : '.'))));
       });
@@ -343,8 +346,10 @@
   const wireOf = (sent, reply) => (sent || reply ? el('details', {}, el('summary', {}, 'What went over the wire'), el('pre', {}, JSON.stringify({ sent, reply }, null, 2))) : null);
 
   // ───────────────────────── your agent, as a chat ─────────────────────────
-  // You text Frida what you want. She reads it (the parse API), asks for a limit if you gave none,
-  // negotiates with every store over A2A, and reports back. The step-by-step board sits below.
+  // You text Frida; each message is one turn on the demo network (/demo/api/frida). A language model
+  // reads it as one move and words her reply, checked against the signed offers; rules stand in
+  // when it's off. This page keeps the conversation state and sends it back each turn. The
+  // step-by-step board below shows every message she exchanged with the stores.
 
   function buyerChat(root) {
     const t = Transcript($('[data-buyer-log]', root));
@@ -354,154 +359,49 @@
     const strategy = root.querySelector('select[name="strategy"]');
     const passport = root.querySelector('input[name="passport"]');
     const board = Board(document);
-    const unit = (o) => o.lines[0].unit_price.amount;
-    let pending = null; // what you asked for, waiting for a limit
-    let last = null; // the last thing Frida shopped for, so "how about $24?" can raise its limit
-    let run = null; // the last negotiation, while its deals are open
+    let state = {}; // what she last shopped for, what she's waiting on, the open negotiation
+    let history = []; // the last few messages, so "the cheaper one" or "size 10 instead" makes sense
     let busy = false;
     const enable = (on) => controls.forEach((c) => { c.disabled = !on; });
-    const frida = (text, meta) => t.say('Frida', text, meta);
-    const decline = () => { run = null; frida('Fine. Nothing bought, and your limit never left this chat.'); };
+    const remember = (role, text) => { history = [...history, { role, text: String(text).slice(0, 600) }].slice(-8); };
 
-    function narrate(r) {
-      if (!r.merchants.length) {
-        frida('No store on the demo network sells that. Try outerwear, boots, ceramics, coffee or a dinner table.');
-        return;
-      }
-      const lines = r.merchants.map((m) => {
-        const offers = r.transcript.filter((e) => e.url === m.slug && e.message.type === 'offer').map((e) => e.message);
-        const o = r.outcomes.find((x) => x.slug === m.slug);
-        const deal = r.deals.find((d) => d.slug === m.slug);
-        if (!offers.length) return m.name + ': ' + (o ? o.detail : 'no offer') + '.';
-        const first = offers[0];
-        const last = offers[offers.length - 1];
-        const perks = last.perks.length ? ' + ' + last.perks.map((x) => x.label).join(', ') : '';
-        const path = unit(first) === unit(last) && !perks ? 'held at ' + usd(unit(first)) : 'came down from ' + usd(unit(first)) + ' to ' + usd(unit(last)) + perks;
-        if (deal) return m.name + ': ' + path + '.';
-        return m.name + ': ' + (o ? o.detail : path) + (o && o.status !== 'declined' ? ', so I walked.' : '.');
-      });
-      frida(lines.join('\n'), r.merchants.length + ' store' + (r.merchants.length === 1 ? '' : 's') + ', ' + r.transcript.length + ' messages over A2A, ' + r.ms + ' ms. None of them saw your limit.');
-      if (!r.deals.length) {
-        run = null;
-        // The cheapest best-and-final over the limit: one click tries again at that price.
-        const finals = r.merchants
-          .map((m) => r.transcript.filter((e) => e.url === m.slug && e.message.type === 'offer').map((e) => e.message).pop())
-          .filter(Boolean)
-          .map(total)
-          .filter((c) => c > r.input.limit_cents);
-        frida('Nobody came in under ' + usd(r.input.limit_cents) + '. Raise your limit, or leave a standing order below and let the stores come to you.');
-        if (finals.length) {
-          const raise = Math.ceil(Math.min(...finals) / 100) * 100;
-          t.choices([
-            ['Raise my limit to ' + usd(raise), (label) => handle(label)],
-            ['No thanks', (label) => { t.say('You', label); decline(); }],
-          ]);
-        }
-        return;
-      }
-      const best = r.deals[0];
-      frida('Best deal: ' + best.merchant + ', ' + usd(best.total) + ' all-in (list ' + usd(best.list_total) + '). Want it?', best.reasons.slice(0, 3).join('; ') + '.');
-      t.choices([
-        ...r.deals.slice(0, 2).map((d) => ['Take ' + d.merchant + ' at ' + usd(d.total), (label) => { t.say('You', label); accept(d); }]),
-        ['No thanks', (label) => { t.say('You', label); decline(); }],
-      ]);
-    }
-
-    async function negotiate(p) {
-      last = p;
-      const known = (p.understood || []).filter((u) => !/^your limit/.test(u));
-      known.push('your limit: ' + usd(p.limit_cents) + ' (private: never sent to stores)');
-      frida('Got it.\n' + known.map((u) => '· ' + u).join('\n') + '\nAsking every store that sells it.');
-      const dots = t.typing('Frida');
-      try {
-        const r = await api('/demo/api/negotiate', {
-          text: (p.text || '').slice(0, 500) || undefined,
-          query: p.query,
-          size: p.size || undefined,
-          need_by: p.need_by || undefined,
-          target_cents: p.target_cents && p.target_cents <= p.limit_cents ? p.target_cents : undefined,
-          limit_cents: p.limit_cents,
-          strategy: strategy.value,
-          passport: passport.checked,
-          scenario: store.get('frida.scenario', {}),
-        });
-        dots.remove();
-        run = r;
-        await board.render(r, { animate: false, onAccept: (deal) => { if (!busy) { t.dropChoices(); t.say('You', 'Take ' + deal.merchant + ' at ' + usd(deal.total)); accept(deal); } } });
-        document.dispatchEvent(new Event('frida:traded'));
-        narrate(r);
-      } catch (err) {
-        dots.remove();
-        frida(err.message);
-      }
-    }
-
-    async function accept(deal) {
-      if (!run || run.order) return;
+    /** One turn: what you typed (text) or the button you pressed (act), shown as `said`. */
+    async function turn(body, said) {
+      if (busy) return;
       busy = true;
       enable(false);
       t.dropChoices();
-      const dots = t.typing('Frida');
-      try {
-        const result = await api('/demo/api/runs/' + encodeURIComponent(run.id) + '/accept', { merchant: deal.slug });
-        dots.remove();
-        run = result.run;
-        await board.accepted(result);
-        board.results(() => {});
-        const o = result.order;
-        const perks = o.perks.length ? ', with ' + o.perks.map((x) => x.label).join(', ') : '';
-        frida('Done. ' + o.merchant.name + ' signed the order: ' + usd(total(o)) + perks + '. Order ' + o.order_id + ', settled in the sandbox, so nothing was charged.', 'Signed order, checked against ' + o.merchant.name + '’s published key. I withdrew from the other stores.');
-        document.dispatchEvent(new Event('frida:traded'));
-      } catch (err) {
-        dots.remove();
-        frida(err.message);
-      } finally {
-        busy = false;
-        enable(true);
-      }
-    }
-
-    async function handle(text) {
-      text = text.trim().slice(0, 500);
-      if (busy || !text) return;
-      t.dropChoices();
-      t.say('You', text);
+      t.say('You', said);
       input.value = '';
-      if (run && !run.order && /^(y(es|ep|eah)?|sure|deal|ok(ay)?|take it|do it|lock it( in)?)\b/i.test(text)) return accept(run.deals[0]);
-      if (run && !run.order && /^(no|nope|nah|pass)\b/i.test(text)) return decline();
-      busy = true;
-      enable(false);
       const dots = t.typing('Frida');
       try {
-        let p;
-        // A price on its own ("$24", "how about $24?", "raise my limit to $24") answers the
-        // question Frida asked, or raises the limit on the last thing she shopped for.
-        const amount = /\$?\s*(\d{1,6}(?:\.\d{1,2})?)/.exec(text);
-        const rest = amount ? text.replace(/[\s$.,?!\d]|\b(dollars?|bucks|max(imum)?|tops|at most|up to|limit|how about|what about|raise|make it|try|then|my|to|ok(ay)?)\b/gi, '').length : Infinity;
-        const base = pending && rest < 12 ? pending : last && rest === 0 ? last : null;
-        if (base) {
-          p = { ...base, limit_cents: Math.round(Number(amount[1]) * 100) };
-          pending = null;
-        } else {
-          p = await api('/demo/api/parse', { text });
-          p.text = text;
-          pending = null;
-        }
+        const r = await api('/demo/api/frida', { ...body, state, history, strategy: strategy.value, passport: passport.checked, scenario: store.get('frida.scenario', {}) });
         dots.remove();
-        if (!p.query) frida('What are you looking for? Something like “waterproof chelsea boots in size 11, under $190”.');
-        else if (!p.limit_cents) { pending = p; frida('What’s the most you’d pay? I won’t tell the stores.'); }
-        else await negotiate(p);
+        remember('you', said);
+        remember('frida', r.text);
+        state = r.state || {};
+        // Her answer first; then the step-by-step board below catches up.
+        t.say('Frida', r.text, r.meta);
+        if (r.choices && r.choices.length) t.choices(r.choices.map((c) => [c.label, (label) => turn({ act: c.act }, label)]));
+        if (r.order) {
+          await board.accepted({ run: r.run, order: r.order });
+          board.results(() => {});
+        } else if (r.run) {
+          await board.render(r.run, { animate: false, onAccept: (deal) => turn({ act: { type: 'take', merchant: deal.slug } }, 'Take ' + deal.merchant + ' at ' + usd(deal.total)) });
+        }
+        if (r.run) document.dispatchEvent(new Event('frida:traded'));
       } catch (err) {
         dots.remove();
-        frida(err.message);
+        t.say('Frida', err.message);
       } finally {
         busy = false;
         enable(true);
       }
     }
 
-    say.addEventListener('submit', (ev) => { ev.preventDefault(); handle(input.value); });
-    $$('[data-say]', say).forEach((b) => b.addEventListener('click', () => handle(b.getAttribute('data-say'))));
+    const send = (text) => { text = text.trim().slice(0, 500); if (text) turn({ text }, text); };
+    say.addEventListener('submit', (ev) => { ev.preventDefault(); send(input.value); });
+    $$('[data-say]', say).forEach((b) => b.addEventListener('click', () => send(b.getAttribute('data-say'))));
   }
 
   // Standing orders: kept by id in this browser.
