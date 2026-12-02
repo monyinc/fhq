@@ -63,6 +63,13 @@
   const ship = (o) => o.fulfillment.price.amount;
   /** What you pay, with the shipping shown: "$68 + $8 insured shipping = $76", or "$218" when free. */
   const priced = (o) => (ship(o) ? usd(total(o) - ship(o)) + ' + ' + usd(ship(o)) + ' ' + o.fulfillment.label.toLowerCase() + ' = ' + usd(total(o)) : usd(total(o)));
+  /** Against the store's own price: "$96 on their site, 29% off" (dollars from $100 up, percent below). */
+  const vsSite = (o) => {
+    const l = o.lines[0];
+    const site = l.list_price.amount * l.quantity;
+    const saved = site - l.unit_price.amount * l.quantity;
+    return usd(site) + ' on their site' + (saved > 0 ? ', ' + (site >= 10000 ? usd(saved) + ' off' : Math.max(1, Math.round((saved / site) * 100)) + '% off') : '');
+  };
   const replayUrl = (id) => API + '/demo/runs/' + encodeURIComponent(id);
 
   async function api(path, body) {
@@ -229,7 +236,7 @@
       const rows = [
         ['Merchant', order.merchant.name],
         ['Item', l.title + (l.attributes && l.attributes.size ? ', size ' + l.attributes.size : '')],
-        ['Total', priced(order) + ' (list ' + usd(l.list_price.amount * l.quantity) + ')'],
+        ['Total', priced(order) + ' (' + vsSite(order) + ')'],
         order.perks.length ? ['Included', order.perks.map((p) => p.label).join(', ')] : null,
         order.fulfillment.starts_at ? ['Starts', day(order.fulfillment.starts_at) + ', ' + clock(order.fulfillment.starts_at)] : ['Arrives by', day(order.fulfillment.arrives_by) + ' (' + order.fulfillment.label.toLowerCase() + ')'],
         ['Order', order.order_id],
@@ -260,9 +267,9 @@
         const size = l.attributes && l.attributes.size ? ', size ' + l.attributes.size : '';
         const button = run.order ? null : el('button', { type: 'button', onclick: (ev) => onAccept(d, ev.currentTarget) }, 'Accept ' + usd(d.total));
         ol.append(el('li', {},
-          el('b', {}, d.merchant), ': ' + l.title + size + ', ', el('b', {}, priced(d.offer)), ' (list ' + usd(l.list_price.amount * l.quantity) + '). ',
+          el('b', {}, d.merchant), ': ' + l.title + size + ', ', el('b', {}, priced(d.offer)), ' (' + vsSite(d.offer) + '). ',
           run.order_merchant === d.slug ? el('b', {}, 'Ordered.') : button,
-          el('br'), el('small', {}, d.reasons.join('; ') + (i === 0 && !run.order ? '. Your agent ranks this first.' : '.'))));
+          el('br'), el('small', {}, d.reasons.filter((x) => !/ under list$/.test(x)).join('; ') + (i === 0 && !run.order ? '. Your agent ranks this first.' : '.'))));
       });
       resultsEl.append(ol);
       if (run.order) resultsEl.append(...receipt(run.order));
@@ -417,7 +424,7 @@
     for (const p of products) {
       if (!groups.has(p.merchant)) groups.set(p.merchant, el('optgroup', { label: p.merchant }));
       const size = p.attributes.size ? ', ' + p.attributes.size : '';
-      groups.get(p.merchant).append(el('option', { value: p.slug + '|' + p.sku, 'data-list': p.list }, p.title + size + ' (list ' + usd(p.list) + ')'));
+      groups.get(p.merchant).append(el('option', { value: p.slug + '|' + p.sku, 'data-list': p.list }, p.title + size + ' (' + usd(p.list) + ' on their site)'));
     }
     groups.forEach((g) => select.append(g));
     select.value = 'harbor-and-pine|HP-COAT-NVY-M';
@@ -490,7 +497,7 @@
           products.set(key, p);
           if (!groups.has(p.merchant)) groups.set(p.merchant, el('optgroup', { label: p.merchant }));
           const size = p.attributes.size ? ', ' + p.attributes.size : '';
-          groups.get(p.merchant).append(el('option', { value: key }, p.title + size + ' (list ' + usd(p.list) + ')'));
+          groups.get(p.merchant).append(el('option', { value: key }, p.title + size + ' (' + usd(p.list) + ' on their site)'));
         }
         groups.forEach((g) => select.append(g));
         select.value = 'harbor-and-pine|HP-SHELL-NVY-M';
