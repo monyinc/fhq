@@ -747,7 +747,7 @@
       inventory.textContent = '';
       inventory.append(
         el('table', { border: '1' }, el('thead', {}, head), el('tbody', {}, rows)),
-        el('p', {}, el('small', {}, 'Strategy is how the agent prices each item: Balanced reads the signals above; Protect margin negotiates only older or overstocked stock; Clear old stock opens older stock lower and gives ground faster; Raise cash gives more room to sell sooner; Full price never discounts. Cost and floor never leave the agent. “Price by round” is where its price would be in each of four rounds: black for any buyer, grey dashed for a buyer whose witnessed passport shows few returns. Click an item to see its book.')));
+        el('p', {}, el('small', {}, 'Strategy is how the agent prices each item: Balanced reads the signals above; Protect margin negotiates only older or overstocked stock; Clear old stock opens older stock lower and gives ground faster; Raise cash gives more room to sell sooner; Full price never discounts. Cost and floor never leave the agent. “Price by round” is where its price would be in each of four rounds, ending at its best and final, the same whatever a buyer bids: black for any buyer, grey dashed for a buyer whose witnessed passport shows few returns. Click an item to see its book.')));
     }
 
     function renderFeed() {

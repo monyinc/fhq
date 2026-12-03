@@ -7,11 +7,11 @@
   \lane{0}{7.4}{0}{-6.9}{Your side}{only your agent knows}
   \lane{8.2}{15.6}{0}{-6.9}{On the wire}{what both agents see}
   \lane{16.4}{23.8}{0}{-6.9}{The store's side}{only the store's agent knows}
-  \node[card, text width=5.2cm] (b) at (3.7,-2.75) {\card{Your agent bids}{opens at \$205, aims for \$220}};
+  \node[card, text width=5.2cm] (b) at (3.7,-2.75) {\card{Your agent asks}{for each store's best and final}};
   \node[card, text width=5.2cm] at (3.7,-5.0) {\card{Your limit: \$240}{never sent, and rejected if it is}};
-  \node[card, text width=5.2cm, draw=ink, line width=1.1pt] (w) at (11.9,-2.75) {\card{Bids and signed offers}{\$238, \$205, then \$218 + courier}};
+  \node[card, text width=5.2cm, draw=ink, line width=1.1pt] (w) at (11.9,-2.75) {\card{Bids and signed offers}{\$238, then \$201; \$214 with a courier}};
   \node[card, text width=5.2cm] at (11.9,-5.0) {\card{Your record, if you show it}{14 orders, 2\% returned}};
-  \node[card, text width=5.2cm] (s) at (20.1,-2.75) {\card{The store's agent offers}{opens at \$238, from live stock}};
+  \node[card, text width=5.2cm] (s) at (20.1,-2.75) {\card{The store's agent offers}{\$238, then its best and final}};
   \node[card, text width=5.2cm] at (20.1,-5.0) {\card{Its floor: \$182}{\$116.48 cost at a 36\% margin}};
   \draw[flow] (b.east) -- (w.west) node[lbl, fill=white, above, midway] {bids};
   \draw[flow] (s.west) -- (w.east) node[lbl, fill=white, above, midway] {offers};
@@ -30,8 +30,8 @@
     \level{275}{list \$275}{everyone: no sale}{mute, densely dotted, line width=0.8pt}
     \draw[arrow, dash pattern=on 3pt off 2.5pt, line width=0.7pt] (12,1.3) -- (70,1.3);
     \node[font=\small, text=mute, fill=white, inner sep=3pt] at (41,1.3) {zone of agreement: \$58};
-    \fill[ink] (48,0) circle (4pt);
-    \node[font=\small\bfseries, text=ink, anchor=south] at (48,0.25) {deal: \$218 + free courier};
+    \fill[ink] (44,0) circle (4pt);
+    \node[font=\small\bfseries, text=ink, anchor=south] at (44,0.25) {deal: \$214 with a courier};
   \end{scope}
 \end{tikzpicture}
 \end{document}

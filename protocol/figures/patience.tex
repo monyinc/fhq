@@ -1,6 +1,7 @@
-% Graph: time-dependent concession. The reference SDK's merchantTarget() from $238 toward a $182
-% floor at four patience settings, against a buyer agent bidding from $205 toward a $240 limit.
-% Agreement lands near where the curves cross; the more patient side keeps more.
+% Graph: time-dependent concession. The reference SDK's merchantTarget() from $238 toward each
+% patience setting's best and final (a share of the room above a $182 floor kept by stock, less
+% $9.20 for a low-return buyer). The best and final doesn't depend on the bids, so your agent asks
+% for it in one round and gets the round-4 price.
 \documentclass[border=10pt]{standalone}
 \input{style}
 \usepackage{pgfplots}
@@ -17,24 +18,21 @@
   axis x line*=bottom, axis y line*=left, clip=false]
   \addplot[mute, line width=0.7pt, domain=-0.15:4.15, samples=2] {182} node[right, font=\small, text=mute] {floor, private};
   \addplot[mute, dash pattern=on 4pt off 3pt, line width=0.7pt, domain=-0.15:4.15, samples=2] {240} node[right, font=\small, text=mute] {limit, private};
-  % merchant curves: (open - floor) * (t)^(1/beta)
+  % merchant curves: open - (open - best) * (t)^(1/beta), ending at each best and final
   \addplot[edge, line width=1.1pt, domain=0:4, samples=60] {238};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=80] {238-56*(x/4)^2};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=60] {238-56*(x/4)};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=80] {238-56*(x/4)^0.5};
+  \addplot[edge, line width=1.1pt, domain=0:4, samples=80] {238-28*(x/4)^(1/0.6)};
+  \addplot[edge, line width=1.1pt, domain=0:4, samples=60] {238-34*(x/4)};
+  \addplot[edge, line width=1.1pt, domain=0:4, samples=80] {238-48*(x/4)^0.5};
   \node[anchor=west, font=\small, text=mute] at (axis cs:4.04,236.5) {firm};
-  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:3.0,206.5) {holds out};
-  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:3.0,196) {linear};
-  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:2.0,198.4) {concedes early};
-  % the buyer agent's bids
-  \addplot[ink, line width=1.6pt, domain=0:4, samples=2] {205+35*(x/4)};
-  \node[anchor=north, font=\small\bfseries, text=ink, rotate=18.5] at (axis cs:3.0,230.0) {your agent's bids};
-  % where they meet
-  \addplot[ink, only marks, mark=o, mark size=3.4pt, line width=1.2pt] coordinates {(0.84,212.35) (1.452,217.71) (2.064,223.08) (3.771,238)};
-  \node[anchor=north, font=\small\bfseries, text=ink] at (axis cs:0.84,209.6) {\$212};
-  \node[anchor=north, font=\small\bfseries, text=ink] at (axis cs:1.452,214.9) {\$218};
-  \node[anchor=north, font=\small\bfseries, text=ink] at (axis cs:2.064,220.3) {\$223};
-  \node[anchor=north, font=\small\bfseries, text=ink] at (axis cs:3.771,235.4) {\$238};
+  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:2.6,229.5) {holds out};
+  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:2.4,215.5) {linear};
+  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:1.35,206) {concedes early};
+  % the best and final: what your agent asks for, and gets, whatever it bids
+  \addplot[ink, only marks, mark=*, mark size=3.2pt] coordinates {(4,238) (4,210) (4,204) (4,190)};
+  \node[anchor=west, font=\small\bfseries, text=ink] at (axis cs:4.06,210) {\$210};
+  \node[anchor=west, font=\small\bfseries, text=ink] at (axis cs:4.06,203.6) {\$204};
+  \node[anchor=west, font=\small\bfseries, text=ink] at (axis cs:4.06,190) {\$190};
+  \node[anchor=east, font=\small\bfseries, text=ink, align=right] at (axis cs:3.9,229) {best and final at round 4,\\whatever is bid};
 \end{axis}
 \end{tikzpicture}
 \end{document}

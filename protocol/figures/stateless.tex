@@ -18,10 +18,10 @@
   \draw[flow] (quote.south) -- (sign.north);
   \draw[flow] (sign.west) -- (keep.east) node[lbl, above, midway] {\texttt{offer}, signed};
   % round two, on instance B
-  \node[bcard] (counter) at (3.6,-9.05) {\card{Counter at \$205}{the signed offer goes with it}};
+  \node[bcard] (counter) at (3.6,-9.05) {\card{Counter at \$178}{the signed offer goes with it}};
   \node[mcard, draw=ink, line width=1.1pt] (verify) at (17.4,-9.05) {\card{Verify its own signature}{edited or expired: rejected}};
   \node[mcard] (requote) at (17.4,-10.75) {\card{Re-quote, sign the next offer}{from stock as it is now}};
-  \node[bcard] (next) at (3.6,-10.75) {\card{\$218 + a 2-day courier}{signed, ready to accept}};
+  \node[bcard] (next) at (3.6,-10.75) {\card{\$201, best and final}{signed, ready to accept}};
   \draw[flow] (keep.south) -- (counter.north);
   \draw[key] (counter.east) -- (verify.west) node[klbl, above, midway] {\texttt{counter} + offer};
   \draw[flow] (verify.south) -- (requote.north);
