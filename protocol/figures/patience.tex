@@ -14,25 +14,26 @@
   xtick={0,1,2,3,4}, xticklabels={open,round 1,round 2,round 3,round 4},
   ytick={182,190,200,210,220,230,240}, yticklabel={\$\pgfmathprintnumber{\tick}},
   axis line style={draw=rim}, tick style={draw=rim}, major tick length=3pt,
-  tick label style={font=\small, text=mute}, label style={font=\small, text=mute},
+  tick label style={font=\small, text=mute}, xticklabel style={text height=1.6ex, text depth=0.3ex}, label style={font=\small, text=mute},
   axis x line*=bottom, axis y line*=left, clip=false]
-  \addplot[mute, line width=0.7pt, domain=-0.15:4.15, samples=2] {182} node[right, font=\small, text=mute] {floor, private};
-  \addplot[mute, dash pattern=on 4pt off 3pt, line width=0.7pt, domain=-0.15:4.15, samples=2] {240} node[right, font=\small, text=mute] {limit, private};
+  % the two private numbers, named at the left above their lines, clear of the curves and the outcomes
+  \addplot[mute, line width=0.7pt, domain=-0.15:4.15, samples=2] {182};
+  \addplot[mute, dash pattern=on 4pt off 3pt, line width=0.7pt, domain=-0.15:4.15, samples=2] {240};
+  \node[anchor=south west, font=\small, text=mute, inner sep=2pt] at (axis cs:-0.15,182) {floor, private};
+  \node[anchor=south west, font=\small, text=mute, inner sep=2pt] at (axis cs:-0.15,240) {limit, private};
   % merchant curves: open - (open - best) * (t)^(1/beta), ending at each best and final
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=60] {238};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=80] {238-28*(x/4)^(1/0.6)};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=60] {238-34*(x/4)};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=80] {238-48*(x/4)^0.5};
-  \node[anchor=west, font=\small, text=mute] at (axis cs:4.04,236.5) {firm};
-  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:2.6,229.5) {holds out};
-  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:2.4,215.5) {linear};
-  \node[font=\small, text=mute, fill=white, inner sep=1.5pt] at (axis cs:1.35,206) {concedes early};
-  % the best and final: what your agent asks for, and gets, whatever it bids
+  \addplot[edge, line width=1.1pt, domain=0:4, samples=2] {238};
+  \addplot[edge, line width=1.1pt, domain=0:4, samples=100] {238-28*(x/4)^(1/0.6)};
+  \addplot[edge, line width=1.1pt, domain=0:4, samples=2] {238-34*(x/4)};
+  % beta 2: (x/4)^(1/2) is vertical at the open, so it is drawn with x = 4 s^2 for an even curve
+  \addplot[edge, line width=1.1pt, variable=\s, domain=0:1, samples=100] ({4*\s^2}, {238-48*\s});
+  % the best and final: what your agent asks for, and gets, whatever it bids; each curve named at its end
   \addplot[ink, only marks, mark=*, mark size=3.2pt] coordinates {(4,238) (4,210) (4,204) (4,190)};
-  \node[anchor=west, font=\small\bfseries, text=ink] at (axis cs:4.06,210) {\$210};
-  \node[anchor=west, font=\small\bfseries, text=ink] at (axis cs:4.06,203.6) {\$204};
-  \node[anchor=west, font=\small\bfseries, text=ink] at (axis cs:4.06,190) {\$190};
-  \node[anchor=east, font=\small\bfseries, text=ink, align=right] at (axis cs:3.9,229) {best and final at round 4,\\whatever is bid};
+  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,238) {\textbf{\color{ink}\$238}\enspace firm};
+  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,210) {\textbf{\color{ink}\$210}\enspace holds out};
+  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,204) {\textbf{\color{ink}\$204}\enspace linear};
+  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,190) {\textbf{\color{ink}\$190}\enspace concedes early};
+  \node[anchor=east, font=\small\bfseries, text=ink, align=right] at (axis cs:3.88,229.5) {best and final at round 4,\\whatever is bid};
 \end{axis}
 \end{tikzpicture}
 \end{document}
