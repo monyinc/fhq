@@ -587,7 +587,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <p>A buyer agent turns the extension on for each call with the <code>A2A-Extensions</code> header and lists it in the message. Each trade message travels as one data part with the media type above. One negotiation is one A2A task: the task id is the negotiation id, and each merchant reply sets the task’s state.</p>
 
 <figure>
-<img src="figures/a2a.png" width="2400" height="1166" alt="Three lanes: buyer agent, merchant agent, task. Discover reads the Agent Card. Ask sends SendMessage with a request; the merchant prices it and the task is INPUT_REQUIRED. Counter echoes the last offer; the merchant answers and the task is INPUT_REQUIRED. Accept with an AP2 mandate; the merchant signs an order and the task is COMPLETED. A decline or withdraw ends it as REJECTED or CANCELED.">
+<img src="figures/a2a.png" width="2400" height="1166" alt="Three lanes: buyer agent, merchant agent, task. Discover reads the Agent Card. Ask sends SendMessage with a request; the merchant prices it and the task is INPUT_REQUIRED. Counter echoes the last offer; the merchant answers and the task is INPUT_REQUIRED. Accept with an optional AP2 mandate; the merchant signs an order and the task is COMPLETED. A decline or withdraw ends it as REJECTED or CANCELED.">
 <figcaption>Figure 9. One negotiation, as A2A sees it: discovery, then <code>SendMessage</code> calls on one task, each reply setting its state.</figcaption>
 </figure>
 
@@ -599,10 +599,10 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tr><th>From</th><th>Message</th><th>What it carries</th><th>Task state after the reply</th></tr>
 </thead>
 <tbody>
-<tr><th>Buyer</th><td><code>request</code></td><td>What, size, when and quantity (one item in 1.0); a pairwise buyer id; optionally a passport and a funds attestation. No budget.</td><td><code>INPUT_REQUIRED</code>, or <code>REJECTED</code> on a decline</td></tr>
-<tr><th>Buyer</th><td><code>counter</code></td><td>A unit price, the perks wanted, and the merchant’s last signed offer echoed unchanged in <code>in_reply_to</code></td><td><code>INPUT_REQUIRED</code></td></tr>
-<tr><th>Buyer</th><td><code>hold</code></td><td>Reserve stock at the offered terms while a person approves (trusted buyers)</td><td><code>INPUT_REQUIRED</code></td></tr>
-<tr><th>Buyer</th><td><code>accept</code></td><td>Take the offer, with a settlement method and an AP2 mandate</td><td><code>COMPLETED</code></td></tr>
+<tr><th>Buyer</th><td><code>request</code></td><td>What, size, when and quantity (one item in v1); a pairwise buyer id; optionally a passport, a funds attestation and a rate token. No budget.</td><td><code>INPUT_REQUIRED</code>, or <code>REJECTED</code> on a decline</td></tr>
+<tr><th>Buyer</th><td><code>counter</code></td><td>A unit price, the perks wanted, and the merchant’s last signed offer echoed unchanged in <code>in_reply_to</code></td><td><code>INPUT_REQUIRED</code>, or <code>REJECTED</code> on a decline</td></tr>
+<tr><th>Buyer</th><td><code>hold</code></td><td>Reserve stock at the offered terms while a person approves (trusted buyers)</td><td><code>INPUT_REQUIRED</code>, or <code>REJECTED</code> on a decline</td></tr>
+<tr><th>Buyer</th><td><code>accept</code></td><td>Take the offer, with a settlement method and an optional AP2 mandate</td><td><code>COMPLETED</code>, or <code>REJECTED</code> on a decline</td></tr>
 <tr><th>Buyer</th><td><code>withdraw</code></td><td>Walk away and release any hold</td><td><code>CANCELED</code></td></tr>
 <tr><th>Merchant</th><td><code>offer</code></td><td>Signed: lines, perks, perks on the table with their prices, delivery, totals, reason codes, hold, round, <code>final</code>, expiry, settlement methods and the merchant’s passport</td><td>&nbsp;</td></tr>
 <tr><th>Merchant</th><td><code>order</code></td><td>Signed: the accepted terms and the settlement hand-off</td><td>&nbsp;</td></tr>
@@ -705,7 +705,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <tbody>
 <tr><th>Text the store<br><small>shopper ↔ merchant agent</small></th><td>You message a single store directly in plain language; its conversational wrapper translates your texts into <code>frida-protocol/1</code> calls against its own merchant agent.</td><td><b>Solves the cold-start problem.</b> A single store can put “Haggle via text” on slow-moving product pages today and clear aging stock with human shoppers, while the exact same A2A endpoint serves external buyer agents (try it in <a href="#try-haggle">5.2</a>).</td></tr>
 <tr><th>Text your own agent<br><small>shopper ↔ buyer agent</small></th><td>You tell your assistant what you want and your private ceiling in one message; it runs parallel <code>frida-protocol/1</code> negotiations across every matching store, keeping your limit off the wire, and reports the winner.</td><td><b>Market-wide leverage in one text.</b> You get the ease of a single chat thread with simultaneous multi-merchant competition underneath (try it in <a href="#try-buyer">5.1</a>).</td></tr>
-<tr><th>Tag team<br><small>buyer agent → shopper</small></th><td>Your agent handles the opening rounds across stores at machine speed, then hands the thread to you when a merchant hits its soft floor so you can make the closing call.</td><td><b>Price and perks work today.</b> Non-cash trade-offs, such as accepting <i>final sale</i> or a slower shipping window for an extra $12 off, are on the 1.1 roadmap.</td></tr>
+<tr><th>Tag team<br><small>buyer agent → shopper</small></th><td>Your agent handles the opening rounds across stores at machine speed, then hands the thread to you when a merchant reaches its best and final so you can make the closing call.</td><td><b>Price and perks work today.</b> Non-cash trade-offs, such as accepting <i>final sale</i> or a slower shipping window for an extra $12 off, are on the roadmap.</td></tr>
 </tbody>
 </table>
 </div>

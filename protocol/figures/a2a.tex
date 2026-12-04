@@ -27,7 +27,7 @@
   \msg{b3.east}{m3.west}{\texttt{SendMessage}, same task}{\texttt{in\_reply\_to}: the signed offer}{flow}{lbl}
   \draw[flow] (m3.east) -- (t3.west);
   % accept -> order
-  \node[c] (b4) at (3.3,-10.2) {\card{Accept}{with an AP2 mandate}};
+  \node[c] (b4) at (3.3,-10.2) {\card{Accept}{optional AP2 mandate}};
   \node[c, draw=ink, line width=1.1pt] (m4) at (18.7,-10.2) {\card{Signed \texttt{order}}{also a task artifact}};
   \node[s, draw=ink, line width=1.1pt] (t4) at (27.4,-10.2) {\card{\texttt{COMPLETED}}{settlement hand-off}};
   \msg{b4.east}{m4.west}{\texttt{SendMessage}: \texttt{accept}}{}{key}{klbl}
