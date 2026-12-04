@@ -2,38 +2,61 @@
 % patience setting's best and final (a share of the room above a $182 floor kept by stock, less
 % $9.20 for a low-return buyer). The best and final doesn't depend on the bids, so your agent asks
 % for it in one round and gets the round-4 price.
-\documentclass[border=10pt]{standalone}
+\documentclass[border=12pt]{standalone}
 \input{style}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18, /pgf/number format/assume math mode=true}
 \begin{document}
 \begin{tikzpicture}
 \begin{axis}[
-  width=15cm, height=9.5cm,
-  xmin=-0.15, xmax=4.15, ymin=176, ymax=246,
+  width=15.2cm, height=9.8cm,
+  xmin=-0.18, xmax=4.18, ymin=176, ymax=251,
   xtick={0,1,2,3,4}, xticklabels={open,round 1,round 2,round 3,round 4},
   ytick={182,190,200,210,220,230,240}, yticklabel={\$\pgfmathprintnumber{\tick}},
   axis line style={draw=rim}, tick style={draw=rim}, major tick length=3pt,
-  tick label style={font=\small, text=mute}, xticklabel style={text height=1.6ex, text depth=0.3ex}, label style={font=\small, text=mute},
+  tick label style={font=\small, text=mute}, xticklabel style={text height=1.6ex, text depth=0.3ex},
   axis x line*=bottom, axis y line*=left, clip=false]
-  % the two private numbers, named at the left above their lines, clear of the curves and the outcomes
-  \addplot[mute, line width=0.7pt, domain=-0.15:4.15, samples=2] {182};
-  \addplot[mute, dash pattern=on 4pt off 3pt, line width=0.7pt, domain=-0.15:4.15, samples=2] {240};
-  \node[anchor=south west, font=\small, text=mute, inner sep=2pt] at (axis cs:-0.15,182) {floor, private};
-  \node[anchor=south west, font=\small, text=mute, inner sep=2pt] at (axis cs:-0.15,240) {limit, private};
-  % merchant curves: open - (open - best) * (t)^(1/beta), ending at each best and final
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=2] {238};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=100] {238-28*(x/4)^(1/0.6)};
-  \addplot[edge, line width=1.1pt, domain=0:4, samples=2] {238-34*(x/4)};
-  % beta 2: (x/4)^(1/2) is vertical at the open, so it is drawn with x = 4 s^2 for an even curve
-  \addplot[edge, line width=1.1pt, variable=\s, domain=0:1, samples=100] ({4*\s^2}, {238-48*\s});
-  % the best and final: what your agent asks for, and gets, whatever it bids; each curve named at its end
-  \addplot[ink, only marks, mark=*, mark size=3.2pt] coordinates {(4,238) (4,210) (4,204) (4,190)};
-  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,238) {\textbf{\color{ink}\$238}\enspace firm};
-  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,210) {\textbf{\color{ink}\$210}\enspace holds out};
-  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,204) {\textbf{\color{ink}\$204}\enspace linear};
-  \node[anchor=west, font=\small, text=mute] at (axis cs:4.07,190) {\textbf{\color{ink}\$190}\enspace concedes early};
-  \node[anchor=east, font=\small\bfseries, text=ink, align=right] at (axis cs:3.88,229.5) {best and final at round 4,\\whatever is bid};
+
+  % subtle vertical round rails (rounds 1-3) and terminal rail (round 4)
+  \draw[rim, line width=0.5pt, densely dotted] (axis cs:1,176) -- (axis cs:1,240);
+  \draw[rim, line width=0.5pt, densely dotted] (axis cs:2,176) -- (axis cs:2,240);
+  \draw[rim, line width=0.5pt, densely dotted] (axis cs:3,176) -- (axis cs:3,240);
+  \draw[edge, line width=0.6pt, densely dashed] (axis cs:4,176) -- (axis cs:4,242.5);
+
+  % column header directly anchored over round 4
+  \node[anchor=south, align=center, inner sep=2pt] at (axis cs:4,243.5)
+    {{\small\bfseries\color{ink}best and final}\\[-1pt]{\footnotesize\color{mute}whatever is bid}};
+
+  % private bounds
+  \addplot[mute, line width=0.75pt, domain=-0.18:4.18, samples=2] {182};
+  \addplot[mute, dash pattern=on 4pt off 3pt, line width=0.75pt, domain=-0.18:4.18, samples=2] {240};
+  \node[anchor=south west, font=\small, text=mute, inner sep=2pt] at (axis cs:-0.16,182.4) {merchant floor, private};
+  \node[anchor=south west, font=\small, text=mute, inner sep=2pt] at (axis cs:-0.16,240.5) {buyer limit, private};
+
+  % merchant curves: open - (open - best) * (t)^(1/beta)
+  \addplot[edge, line width=0.95pt, dash pattern=on 3pt off 2.5pt, domain=0:4, samples=2] {238};
+  \addplot[edge, line width=1.05pt, domain=0:4, samples=100] {238-28*(x/4)^(1/0.6)};
+  \addplot[edge, line width=1.05pt, domain=0:4, samples=2] {238-34*(x/4)};
+  \addplot[ink, line width=1.35pt, variable=\s, domain=0:1, samples=100] ({4*\s^2}, {238-48*\s});
+
+  % discrete round quotes (rounds 1-3)
+  \addplot[only marks, mark=*, mark size=1.8pt, mark options={fill=white, draw=edge, line width=0.8pt}]
+    coordinates {(1,238) (2,238) (3,238) (1,235.22) (2,229.18) (3,220.66) (1,229.5) (2,221) (3,212.5)};
+  \addplot[only marks, mark=*, mark size=2.0pt, mark options={fill=white, draw=ink, line width=1.0pt}]
+    coordinates {(1,214) (2,204.06) (3,196.43)};
+
+  % shared opening quote anchor
+  \addplot[only marks, mark=*, mark size=2.5pt, mark options={fill=white, draw=ink, line width=1.1pt}]
+    coordinates {(0,238)};
+
+  % round-4 best and final dots
+  \addplot[ink, only marks, mark=*, mark size=3.0pt] coordinates {(4,238) (4,210) (4,204) (4,190)};
+
+  % right-side curve labels
+  \node[anchor=west, font=\small, text=mute] at (axis cs:4.14,238) {\textbf{\color{ink}\$238}\enspace firm\enspace{\footnotesize\color{edge}(β = 0)}};
+  \node[anchor=west, font=\small, text=mute] at (axis cs:4.14,210.4) {\textbf{\color{ink}\$210}\enspace holds out\enspace{\footnotesize\color{edge}(β < 1)}};
+  \node[anchor=west, font=\small, text=mute] at (axis cs:4.14,203.6) {\textbf{\color{ink}\$204}\enspace linear\enspace{\footnotesize\color{edge}(β = 1)}};
+  \node[anchor=west, font=\small, text=ink] at (axis cs:4.14,190) {\textbf{\$190}\enspace concedes early\enspace{\footnotesize\color{mute}(β > 1)}};
 \end{axis}
 \end{tikzpicture}
 \end{document}
