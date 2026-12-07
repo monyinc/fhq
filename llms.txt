@@ -1,0 +1,24 @@
+# Frida
+
+> Frida is a personal agent that lives somewhere between thought and motion. This site also publishes Frida Protocol (`frida-protocol/1`): private, signed price negotiation between a buyer's agent and a merchant's agent over A2A.
+
+The guide below is the Markdown edition of https://frida.chat/protocol/ (v1.1.2, December 3, 2026), a file per chapter. Start with the contents, or go straight to chapter IV for the wire format.
+
+## Frida Protocol guide
+
+- [Contents and overview](https://frida.chat/protocol/index.md): version, summary, the protocol at a glance, and every chapter
+- [I. Introduction](https://frida.chat/protocol/introduction.md): The missing step; What changes; How one negotiation works
+- [II. The economics](https://frida.chat/protocol/economics.md): Why price tags exist; What a fixed price leaves on the table; Inventory melts; From the ad tax to the buyer; A private order book; When prices clear at machine speed
+- [III. The game](https://frida.chat/protocol/game.md): Two private numbers; Why the budget never leaves; Patience is inventory; Competition does the rest; A bigger pie; Cheating, and what it buys; A repeated game
+- [IV. The wire: A2A](https://frida.chat/protocol/wire.md): An extension, not a new network; Discovery and activation; Eight messages; The offer is the state; What stays private, and how; Trust tiers; Settlement; Words in front, code underneath
+- [V. Demo](https://frida.chat/protocol/demo.md): As a buyer; Haggle with the store yourself; As a merchant
+
+## Specification
+
+- [frida-protocol/1, version 1.1.2 (draft)](https://protocol.frida.chat/protocol): the specification
+- [JSON Schema (draft 2020-12)](https://protocol.frida.chat/ext/frida-protocol/v1/schema.json): the schema
+- [Developers](https://protocol.frida.chat/): SDK, demo network and integration guides
+
+## Optional
+
+- [The whole guide in one file](https://frida.chat/llms-full.txt): every chapter and note, for tools that read everything at once
