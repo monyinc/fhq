@@ -4,14 +4,47 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Brand Kit - Frida</title>
-<meta name="description" content="The Frida logo and app icon, ready to download.">
+<meta name="description" content="Download official Frida logos in graphite, black, and white (SVG and PNG) plus the Frida app icon.">
+<link rel="canonical" href="https://frida.chat/brand/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Frida">
 <meta property="og:url" content="https://frida.chat/brand/">
 <meta property="og:title" content="Frida Brand Kit">
-<meta property="og:description" content="The Frida logo and app icon, ready to download.">
+<meta property="og:description" content="Download official Frida logos in graphite, black, and white (SVG and PNG) plus the Frida app icon.">
+<meta property="og:image" content="https://frida.chat/assets/og-frida.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The frida logo, handwritten in graphite on an off-white page">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Frida Brand Kit">
+<meta name="twitter:description" content="Download official Frida logos in graphite, black, and white (SVG and PNG) plus the Frida app icon.">
+<meta name="twitter:image" content="https://frida.chat/assets/og-frida.png">
+<meta name="twitter:image:alt" content="The frida logo, handwritten in graphite on an off-white page">
 <link rel="icon" type="image/png" href="../assets/favicon.png">
 <link rel="apple-touch-icon" href="../assets/favicon.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "name": "Frida Brand Kit",
+      "url": "https://frida.chat/brand/",
+      "description": "Download official Frida logos in graphite, black, and white (SVG and PNG) plus the Frida app icon."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Frida", "item": "https://frida.chat/" },
+        { "@type": "ListItem", "position": 2, "name": "Brand Kit", "item": "https://frida.chat/brand/" }
+      ]
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600&display=swap" rel="stylesheet">
@@ -30,10 +63,10 @@ header {
   justify-content: space-between;
   padding: 1.5rem clamp(16px, 4vw, 2.5rem);
 }
-h1 { margin: 0; line-height: 0; }
-h1 a { display: block; }
-h1 img { display: block; height: 32px; width: auto; opacity: 0.85; transition: opacity 160ms ease; }
-h1 a:hover img { opacity: 1; }
+.brand { margin: 0; line-height: 0; }
+.brand a { display: block; }
+.brand img { display: block; height: 32px; width: auto; opacity: 0.85; transition: opacity 160ms ease; }
+.brand a:hover img { opacity: 1; }
 nav { display: flex; gap: 1.25rem; font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 1rem; font-weight: 400; line-height: 1; }
 nav a { color: #8a8a8a; text-decoration: none; transition: color 160ms ease; }
 nav a:hover { color: #3a3a3a; }
@@ -51,7 +84,7 @@ main {
   gap: 1.25rem 2rem;
   margin-bottom: 2.25rem;
 }
-h2 {
+main h1 {
   margin: 0;
   font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: clamp(1.75rem, 1.25rem + 2vw, 2.5rem);
@@ -79,7 +112,7 @@ h2 {
 .all svg { display: block; }
 
 /* Section labels, small and grey. */
-h3 { margin: 0 0 1rem; font-size: 0.8125rem; font-weight: 500; color: #a1a1a6; }
+section h2 { margin: 0 0 1rem; font-size: 0.8125rem; font-weight: 500; color: #a1a1a6; }
 section + section { margin-top: 3rem; }
 
 .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
@@ -145,7 +178,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
   nav a:hover { color: #e0e0e0; }
   .all { border-color: #f5f5f7; color: #f5f5f7; }
   .all:hover { background: rgb(255 255 255 / 0.08); }
-  h3, .note, .meta small { color: #6e6e73; }
+  section h2, .note, .meta small { color: #6e6e73; }
   .card, .meta { border-color: #2c2c2e; }
   .formats a { background: #1c1c1e; color: #f5f5f7; }
   .formats a:hover { background: #2c2c2e; }
@@ -156,7 +189,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 </head>
 <body>
 <header>
-  <h1><a href="/"><img src="../assets/frida.svg" alt="frida" width="73" height="32"></a></h1>
+  <div class="brand"><a href="/"><img src="../assets/frida.svg" alt="frida" width="73" height="32"></a></div>
   <nav>
     <a href="../protocol/">Protocol</a>
     <a href="https://mony.company/" target="_blank" rel="noopener">Company</a>
@@ -164,7 +197,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 </header>
 <main>
   <div class="top">
-    <h2>Brand Kit</h2>
+    <h1>Brand Kit</h1>
     <a class="all" href="../assets/brand/frida-brand-kit.zip" download>
       <svg viewBox="0 0 16 16" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2.5v7.5M4.75 7 8 10.25 11.25 7M3 13.25h10"/></svg>
       Download all
@@ -172,10 +205,10 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
   </div>
 
   <section>
-    <h3>Logo</h3>
+    <h2>Logo</h2>
     <div class="grid">
       <div class="card">
-        <div class="preview paper"><img src="../assets/brand/frida-graphite.svg" alt="frida logo in graphite"></div>
+        <div class="preview paper"><img src="../assets/brand/frida-graphite.svg" alt="frida logo in graphite" width="635" height="280"></div>
         <div class="meta">
           <span>Graphite<small>Primary</small></span>
           <div class="formats">
@@ -185,7 +218,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
         </div>
       </div>
       <div class="card">
-        <div class="preview white"><img src="../assets/brand/frida-black.svg" alt="frida logo in black"></div>
+        <div class="preview white"><img src="../assets/brand/frida-black.svg" alt="frida logo in black" width="635" height="280"></div>
         <div class="meta">
           <span>Black</span>
           <div class="formats">
@@ -195,7 +228,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
         </div>
       </div>
       <div class="card">
-        <div class="preview ink"><img src="../assets/brand/frida-white.svg" alt="frida logo in white"></div>
+        <div class="preview ink"><img src="../assets/brand/frida-white.svg" alt="frida logo in white" width="635" height="280"></div>
         <div class="meta">
           <span>White<small>For dark backgrounds</small></span>
           <div class="formats">
@@ -205,7 +238,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
         </div>
       </div>
       <div class="card">
-        <div class="preview icon"><img src="../assets/brand/frida-app-icon.png" alt="Frida app icon"></div>
+        <div class="preview icon"><img src="../assets/brand/frida-app-icon.png" alt="Frida app icon" width="1024" height="1024"></div>
         <div class="meta">
           <span>App icon<small>1024 &times; 1024</small></span>
           <div class="formats">

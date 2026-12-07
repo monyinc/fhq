@@ -3,14 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Frida</title>
-<meta name="description" content="Frida is a personal agent that lives somewhere between thought and motion.">
+<title>Frida — Your Personal AI Agent for iPhone</title>
+<meta name="description" content="Frida is a personal AI agent for iPhone that lives somewhere between thought and motion, adapting its interface to your intent.">
+<link rel="canonical" href="https://frida.chat/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
 <!-- Link previews: the frida logo, finished, and where apps play video, the logo writing itself on. -->
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Frida">
 <meta property="og:url" content="https://frida.chat/">
-<meta property="og:title" content="Frida">
-<meta property="og:description" content="Frida is a personal agent that lives somewhere between thought and motion.">
+<meta property="og:title" content="Frida — Your Personal AI Agent for iPhone">
+<meta property="og:description" content="Frida is a personal AI agent for iPhone that lives somewhere between thought and motion, adapting its interface to your intent.">
 <meta property="og:image" content="https://frida.chat/assets/og-frida.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
@@ -21,8 +24,59 @@
 <meta property="og:video:width" content="1200">
 <meta property="og:video:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Frida — Your Personal AI Agent for iPhone">
+<meta name="twitter:description" content="Frida is a personal AI agent for iPhone that lives somewhere between thought and motion, adapting its interface to your intent.">
+<meta name="twitter:image" content="https://frida.chat/assets/og-frida.png">
+<meta name="twitter:image:alt" content="The frida logo, handwritten in graphite on an off-white page">
 <link rel="icon" type="image/png" href="assets/favicon.png">
 <link rel="apple-touch-icon" href="assets/favicon.png">
+<link rel="alternate" type="text/plain" href="llms.txt" title="LLMs.txt">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://mony.company/#organization",
+      "name": "MonyCompany Inc.",
+      "url": "https://mony.company/",
+      "logo": {
+        "@type": "ImageObject",
+        "url": "https://frida.chat/assets/brand/frida-app-icon.png",
+        "width": 1024,
+        "height": 1024
+      },
+      "email": "mailto:alex@mony.company"
+    },
+    {
+      "@type": "WebSite",
+      "@id": "https://frida.chat/#website",
+      "name": "Frida",
+      "url": "https://frida.chat/",
+      "description": "Frida is a personal AI agent for iPhone that lives somewhere between thought and motion, adapting its interface to your intent.",
+      "publisher": { "@id": "https://mony.company/#organization" }
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://frida.chat/#app",
+      "name": "Frida",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "iOS",
+      "url": "https://frida.chat/",
+      "downloadUrl": "https://apps.apple.com/us/app/frida-ai/id6808538428",
+      "installUrl": "https://apps.apple.com/us/app/frida-ai/id6808538428",
+      "image": "https://frida.chat/assets/og-frida.png",
+      "description": "Frida is a personal AI agent for iPhone whose interface flows around your intent.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "publisher": { "@id": "https://mony.company/#organization" }
+    }
+  ]
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600&display=swap" rel="stylesheet">
@@ -43,10 +97,10 @@ header {
   padding: 1.5rem clamp(16px, 4vw, 2.5rem);
 }
 /* The wordmark: "frida" in one monoline hand, in graphite ink. */
-h1 { margin: 0; line-height: 0; }
-h1 a { display: block; }
-h1 img { display: block; height: 32px; width: auto; opacity: 0.85; transition: opacity 160ms ease; }
-h1 a:hover img { opacity: 1; }
+.brand { margin: 0; line-height: 0; }
+.brand a { display: block; }
+.brand img { display: block; height: 32px; width: auto; opacity: 0.85; transition: opacity 160ms ease; }
+.brand a:hover img { opacity: 1; }
 /* The header links take the title's rounded font. */
 nav { display: flex; gap: 1.25rem; font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 1rem; font-weight: 400; line-height: 1; }
 nav a { color: #8a8a8a; text-decoration: none; transition: color 160ms ease; }
@@ -204,7 +258,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 </head>
 <body>
 <header>
-  <h1><a href="/"><img src="assets/frida.svg" alt="frida" width="73" height="32"></a></h1>
+  <div class="brand"><a href="/"><img src="assets/frida.svg" alt="frida" width="73" height="32"></a></div>
   <nav>
     <a href="protocol/">Protocol</a>
     <a href="https://mony.company/" target="_blank" rel="noopener">Company</a>
@@ -213,7 +267,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 <main>
   <section class="intro">
     <a class="announce" href="protocol/"><span class="tag">NEW</span>Introducing Frida Protocol</a>
-    <p class="lede">Say Hello To Frida, Your Favorite Personal Agent</p>
+    <h1 class="lede">Say Hello To Frida, Your Favorite Personal Agent</h1>
     <p class="about">Its interface flows like water, taking shape around your intent rather than asking you to conform to its own.</p>
     <a class="badge" href="https://apps.apple.com/us/app/frida-ai/id6808538428"><img src="assets/app-store-badge.svg" alt="Download on the App Store" width="120" height="40"></a>
   </section>
@@ -243,7 +297,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
     </div>
   </section>
   <div class="stage">
-    <video src="newfrida-web.mp4" poster="assets/newfrida-poster.jpg" autoplay muted loop playsinline disablepictureinpicture preload="auto" aria-label="Frida interface preview"></video>
+    <video src="newfrida-web.mp4" poster="assets/newfrida-poster.jpg" autoplay muted loop playsinline disablepictureinpicture preload="metadata" aria-label="Frida interface preview"></video>
     <button class="playback" type="button" aria-label="Pause video">
       <svg viewBox="0 0 14 14" width="12" height="12" aria-hidden="true" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><polygon points="3 2 5 2 5 12 3 12"/><polygon points="9 2 11 2 11 12 9 12"/></svg>
     </button>

@@ -1,6 +1,6 @@
 # Frida
 
-> Frida is a personal agent that lives somewhere between thought and motion. This site also publishes Frida Protocol (`frida-protocol/1`): private, signed price negotiation between a buyer's agent and a merchant's agent over A2A.
+> Frida is a personal AI agent for iPhone that lives somewhere between thought and motion, adapting its interface to your intent. This site also publishes Frida Protocol (`frida-protocol/1`): private, signed price negotiation between a buyer's agent and a merchant's agent over A2A.
 
 The guide below is the Markdown edition of https://frida.chat/protocol/ (v1.1.2, December 3, 2026), a file per chapter. Start with the contents, or go straight to chapter IV for the wire format.
 
