@@ -105,6 +105,10 @@ header {
 nav { display: flex; gap: 1.25rem; font-family: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, BlinkMacSystemFont, sans-serif; font-size: 1rem; font-weight: 400; line-height: 1; }
 nav a { color: #8a8a8a; text-decoration: none; transition: color 160ms ease; }
 nav a:hover { color: #3a3a3a; }
+/* Developers: a button with an outline and no fill, the same height as the row. */
+nav { align-items: center; }
+nav a.dev { margin: -0.45rem 0; padding: 0.4rem 0.8rem; border: 1px solid #d2d2d7; border-radius: 999px; }
+nav a.dev:hover { border-color: #a1a1a6; }
 .intro {
   display: flex;
   flex-direction: column;
@@ -250,6 +254,8 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
   .partners p { color: #6e6e73; }
   .marquee li { filter: brightness(0) invert(1); opacity: 0.45; }
   nav a { color: #7a7a7a; }
+  nav a.dev { border-color: #3a3a3c; }
+  nav a.dev:hover { border-color: #636366; }
   nav a:hover { color: #e0e0e0; }
   footer { border-top-color: #2c2c2e; color: #6e6e73; }
   footer a:hover { color: #e0e0e0; }
@@ -262,6 +268,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
   <nav>
     <a href="protocol/">Protocol</a>
     <a href="https://mony.company/" target="_blank" rel="noopener">Company</a>
+    <a class="dev" href="https://protocol.frida.chat/signin" target="_blank" rel="noopener">Developers</a>
   </nav>
 </header>
 <main>

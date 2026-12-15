@@ -1,6 +1,6 @@
 # II. The economics
 
-Chapter II of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.1.2, December 3, 2026. On the web: https://frida.chat/protocol/#economics
+Chapter II of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#economics
 
 ## 2.1 Why price tags exist
 

@@ -31,6 +31,7 @@ SITE = "https://frida.chat/"
 BASE = SITE + "protocol/"
 SPEC = "https://protocol.frida.chat/docs/specification"
 DASHBOARD = "https://protocol.frida.chat/"
+DOCS = "https://protocol.frida.chat/docs"
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKIP = {"fieldset", "form", "noscript", "script", "style", "button", "select", "hr"}
@@ -416,7 +417,7 @@ def llms_txt(page):
 
     links = ["- [Specification](%s): the full rules of frida-protocol/1, for implementers" % SPEC]
     if page["developers"]:
-        links.append("- [Developers](%s): the SDK, the API and integration guides" % page["developers"])
+        links.append("- [Developers](%s): the SDK, the API and integration guides" % DOCS)
     links.append("- [Dashboard](%s): API keys, and stores that sell through Frida; invite-only during the beta "
                  "(email alex@mony.company for an invite code)" % DASHBOARD)
     if links:

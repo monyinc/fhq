@@ -1,6 +1,6 @@
 # I. Introduction
 
-Chapter I of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.1.2, December 3, 2026. On the web: https://frida.chat/protocol/#introduction
+Chapter I of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#introduction
 
 My first reaction to agentic commerce was pure awe. The idea of AI agents buying things on behalf of humans felt like a huge thesis with a bright future. For a while, though, most of the conversation and “breakthroughs” focused on penetrating Amazon and Walmart bot-walls and offering generic product discovery. That wasn’t the version of agentic commerce behind that awe. So Frida Protocol reimagines what it could be, setting aside incremental shortcuts to focus solely on the kind of true breakthroughs that can fundamentally shift the agent economy.
 
