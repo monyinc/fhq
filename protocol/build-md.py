@@ -5,7 +5,7 @@ protocol/index.html is the source. Rendered to text, the whole page runs past wh
 tools read verbatim (about 40,000 characters), so they lose chapter IV onward. This writes the
 same text as plain Markdown, a file per chapter, each well under that:
 
-  protocol/index.md          overview, contents, the protocol at a glance
+  protocol/index.md          overview and contents
   protocol/<chapter>.md      one per chapter, with the notes it cites
   llms.txt                   the site's index for agents (llmstxt.org)
   llms-full.txt              the whole guide in one file
@@ -15,7 +15,7 @@ Run it after editing protocol/index.html:
   python3 protocol/build-md.py           write the files
   python3 protocol/build-md.py --check   exit 1 if any file is out of date
 
-Standard library only. The live demo's controls are left out; its text stays.
+Standard library only.
 """
 
 import re
@@ -29,15 +29,8 @@ SRC = ROOT / "protocol" / "index.html"
 HOME = ROOT / "index.html"
 SITE = "https://frida.chat/"
 BASE = SITE + "protocol/"
-
-# Chapter ids on the page, and the Markdown file each becomes.
-SLUGS = {"try": "demo"}
-
-# Chapter V is a live demo; say so where its controls used to be.
-PREFACES = {
-    "try": "> The demo on the web page is live and needs a browser with JavaScript: "
-    + BASE + "#try. This file keeps its text and leaves out the controls.",
-}
+SPEC = "https://protocol.frida.chat/docs/specification"
+DASHBOARD = "https://protocol.frida.chat/"
 
 VOID = {"area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr"}
 SKIP = {"fieldset", "form", "noscript", "script", "style", "button", "select", "hr"}
@@ -194,10 +187,8 @@ def inline_element(n, ctx):
 
 
 def skipped(n):
-    """Live demo widgets: the controls and every element the demo's script fills in."""
-    if n.tag in SKIP or any(k.startswith("data-") for k in n.attrs):
-        return True
-    return n.tag == "details" and n.find(lambda x: "data-board" in x.attrs) is not None
+    """Controls and anything a script fills in: they have no text of their own."""
+    return n.tag in SKIP or any(k.startswith("data-") for k in n.attrs)
 
 
 def blocks(node, ctx):
@@ -328,7 +319,7 @@ def read_page():
     titles = {t["id"]: t for t in toc}
     anchors = {}
     for ch in chapters:
-        ch["slug"] = SLUGS.get(ch["id"], ch["id"])
+        ch["slug"] = ch["id"]
         ch["title"] = titles[ch["id"]]["title"]
         ch["numeral"] = ch["title"].split(".")[0]
         ch["sections"] = titles[ch["id"]]["sections"]
@@ -356,20 +347,6 @@ def read_page():
     }
 
 
-def glance_table(page):
-    """The table under 4.1: extension URI, media type, schema, specification, SDK."""
-    for ch in page["chapters"]:
-        seen = False
-        for n in ch["nodes"]:
-            if n.tag == "h3" and n.get("id") == "extension":
-                seen = True
-            elif seen:
-                table = n.find(tag_is("table"))
-                if table is not None:
-                    return table
-    return None
-
-
 def note_md(page, note_id):
     li = page["notes"][page["ctx"].notes[note_id] - 1]
     return "[^%d]: %s" % (page["ctx"].notes[note_id], inline(li, page["ctx"]).strip())
@@ -392,8 +369,6 @@ def chapter_md(page, ch, with_notes=True):
         "Chapter %s of [*%s*](%sindex.md), %s, %s. On the web: %s#%s"
         % (ch["numeral"], page["title"], BASE, page["version"], page["date"], BASE, ch["id"]),
     ]
-    if ch["id"] in PREFACES:
-        out.append(PREFACES[ch["id"]])
     out += parts
     if with_notes and cited:
         out.append("## Notes")
@@ -409,7 +384,7 @@ def index_md(page):
         "> " + inline(page["lede"], ctx).strip(),
         "This is the Markdown edition of the guide, for agents and other plain-text readers: "
         "the same text as the web page, a file per chapter, each figure linked and described in "
-        "words. Chapter V is a live demo that needs a browser, so only its text is here. "
+        "words. "
         "The whole guide in one file: %sllms-full.txt" % SITE,
         "## Contents",
     ]
@@ -418,48 +393,32 @@ def index_md(page):
         lines.append("- [%s](%s%s.md)" % (ch["title"], BASE, ch["slug"]))
         lines += ["  - %s %s" % s for s in ch["sections"]]
     out.append("\n".join(lines))
-    table = glance_table(page)
-    if table is not None:
-        out.append("## The protocol at a glance")
-        out.append(table_md(table, ctx))
-        out.append("To implement it, read [IV. The wire: A2A](%swire.md) and the specification." % BASE
-                   if any(c["slug"] == "wire" for c in page["chapters"]) else "")
+    out.append("The full rules, for implementers, are in the specification: %s" % SPEC)
     return "\n\n".join(p for p in out if p) + "\n"
 
 
 def llms_txt(page):
-    ctx = page["ctx"]
     summary = page["summary"].rstrip(".")
     out = [
         "# Frida",
         "> %s This site also publishes Frida Protocol (`frida-protocol/1`): %s."
         % (page["home"], summary[0].lower() + summary[1:]),
         "The guide below is the Markdown edition of %s (%s, %s), a file per chapter. "
-        "Start with the contents, or go straight to chapter IV for the wire format."
+        "Start with the contents, or go straight to chapter IV for how it runs on A2A."
         % (BASE, page["version"], page["date"]),
         "## Frida Protocol guide",
     ]
-    lines = ["- [Contents and overview](%sindex.md): version, summary, the protocol at a glance, "
-             "and every chapter" % BASE]
+    lines = ["- [Contents and overview](%sindex.md): version, summary and every chapter" % BASE]
     for ch in page["chapters"]:
         lines.append("- [%s](%s%s.md): %s" % (ch["title"], BASE, ch["slug"],
                                              "; ".join(name for _, name in ch["sections"])))
     out.append("\n".join(lines))
 
-    links = []
-    table = glance_table(page)
-    if table is not None:
-        rows = []
-        for row in table.find_all(tag_is("tr")):
-            th, td = row.find(tag_is("th")), row.find(tag_is("td"))
-            a = td.find(tag_is("a")) if td is not None else None
-            if th is not None and a is not None:
-                rows.append((squash(th.text()).strip(), squash(td.text()).strip(), resolve(a.get("href"), ctx)))
-        # The specification first, then the schema and the rest.
-        rows.sort(key=lambda r: r[0] != "Specification")
-        links += ["- [%s](%s): the %s" % (text, url, label.lower()) for label, text, url in rows]
+    links = ["- [Specification](%s): the full rules of frida-protocol/1, for implementers" % SPEC]
     if page["developers"]:
-        links.append("- [Developers](%s): SDK, demo network and integration guides" % page["developers"])
+        links.append("- [Developers](%s): the SDK, the API and integration guides" % page["developers"])
+    links.append("- [Dashboard](%s): API keys, and stores that sell through Frida; invite-only during the beta "
+                 "(email alex@mony.company for an invite code)" % DASHBOARD)
     if links:
         out += ["## Specification", "\n".join(links)]
     out += ["## Optional",

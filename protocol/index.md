@@ -4,7 +4,7 @@ v1.1.2 · December 3, 2026 · On the web: https://frida.chat/protocol/
 
 > Frida Protocol turns agentic commerce into an inventory-aware bilateral negotiation between buyer agent and merchant agent
 
-This is the Markdown edition of the guide, for agents and other plain-text readers: the same text as the web page, a file per chapter, each figure linked and described in words. Chapter V is a live demo that needs a browser, so only its text is here. The whole guide in one file: https://frida.chat/llms-full.txt
+This is the Markdown edition of the guide, for agents and other plain-text readers: the same text as the web page, a file per chapter, each figure linked and described in words. The whole guide in one file: https://frida.chat/llms-full.txt
 
 ## Contents
 
@@ -29,25 +29,12 @@ This is the Markdown edition of the guide, for agents and other plain-text reade
   - 3.7 A repeated game
 - [IV. The wire: A2A](https://frida.chat/protocol/wire.md)
   - 4.1 An extension, not a new network
-  - 4.2 Discovery and activation
+  - 4.2 Discovery
   - 4.3 Eight messages
   - 4.4 The offer is the state
   - 4.5 What stays private, and how
   - 4.6 Trust tiers
   - 4.7 Settlement
   - 4.8 Words in front, code underneath
-- [V. Demo](https://frida.chat/protocol/demo.md)
-  - 5.1 As a buyer
-  - 5.2 Haggle with the store yourself
-  - 5.3 As a merchant
 
-## The protocol at a glance
-
-- **Extension URI**: `https://protocol.frida.chat/ext/frida-protocol/v1`
-- **Media type**: `application/vnd.frida-protocol.v1+json`
-- **Transport**: A2A 1.0, JSON-RPC binding (`SendMessage`)
-- **Schema**: [JSON Schema](https://protocol.frida.chat/ext/frida-protocol/v1/schema.json) (draft 2020-12)
-- **Specification**: [frida-protocol/1, version 1.1.2 (draft)](https://protocol.frida.chat/protocol)
-- **Reference SDK**: `frida-protocol` 1.8.2, Apache-2.0, no dependencies, Web Crypto only
-
-To implement it, read [IV. The wire: A2A](https://frida.chat/protocol/wire.md) and the specification.
+The full rules, for implementers, are in the specification: https://protocol.frida.chat/docs/specification

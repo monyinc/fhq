@@ -28,7 +28,7 @@ There are three ways a price can be set today: by a person reading a web page, b
 | Customer acquisition | 25–35% of revenue paid to ad networks | Affiliate and referral attribution | No ad tax: acquisition budget becomes buyer concessions |
 | Trust | Self-reported reviews and return policies | Merchant-of-record brand trust | Cryptographically witnessed delivery, fit and return history |
 
-The rest of this guide looks at that last column three ways. [Chapter II](https://frida.chat/protocol/economics.md) asks why a negotiated price creates value that a fixed one can’t. [Chapter III](https://frida.chat/protocol/game.md) asks why two self-interested agents reach a fair deal instead of gaming each other. [Chapter IV](https://frida.chat/protocol/wire.md) shows how it runs on A2A, message by message. [Chapter V](https://frida.chat/protocol/demo.md) lets you try both sides.
+The rest of this guide looks at that last column three ways. [Chapter II](https://frida.chat/protocol/economics.md) asks why a negotiated price creates value that a fixed one can’t. [Chapter III](https://frida.chat/protocol/game.md) asks why two self-interested agents reach a fair deal instead of gaming each other. [Chapter IV](https://frida.chat/protocol/wire.md) shows how it runs on A2A, message by message.
 
 ## 1.3 How one negotiation works
 

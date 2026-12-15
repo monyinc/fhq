@@ -30,12 +30,12 @@ Frida Protocol prices each request instead. A trade can clear anywhere between t
 
 Think of stock less as boxes on a shelf and more as ice sculptures. Every unit has a clock: seasonal stock loses value as the season runs out, and a table for two at 7:30 is worth nothing at 8:00. A merchant agent reads five signals and turns them into a private floor and a concession curve for every SKU, each time it is asked. The thresholds below are from the reference policy in the SDK; merchants can replace it with their own.
 
-| Signal | What the agent reads | What it does | In the demo |
+| Signal | What the agent reads | What it does | In the example |
 |---|---|---|---|
 | 1. Velocity and days of cover | Units on hand, divided by units sold a day | Under a week of cover with 3 or fewer left: firm at list. Over 45 days of cover: room to move. | Northline’s Medium shell: 2 left, selling 1.5 a day, firm at $265 |
 | 2. Aging and perishability | Days in stock; hours to a deadline | Past 45, 60 and 90 days, the price steps down and the curve steepens. In the last 3 hours before a deadline, capacity falls toward its floor. | Harbor & Pine’s shell: 62 days old, opens at $238 against a $275 list |
 | 3. Unit economics | Cost of goods | A margin floor it never crosses. Perks on the table at a price, worth more to a buyer than they cost. | A 36% margin on a $116.48 cost: floor $182 |
-| 4. Warehouse and cash | Congestion, payroll, packing backlog | Clears bulky stock before a delivery lands; trades 5% of margin for cash now; moves demand to slower shipping when packing is behind. | Switch these on in [5.3](https://frida.chat/protocol/demo.md) |
+| 4. Warehouse and cash | Congestion, payroll, packing backlog | Clears bulky stock before a delivery lands; trades 5% of margin for cash now; moves demand to slower shipping when packing is behind. | A container lands Friday: bulky stock 4% lower |
 | 5. Counterparty quality | The buyer’s witnessed return rate | Passes on the return cost it expects to save. | 2% returns against a 25% category average: $9.20 off |
 
 ![Left: a shell with 34 on hand opens at $262 from day one, steps down to $249 at 45 days, $238 at 60 and $221 at 90, above a $182 floor. Right: a table for two holds $136 until three hours before seating, then falls to $88.40; an hour out it is $104.](https://frida.chat/protocol/figures/melting.png)
