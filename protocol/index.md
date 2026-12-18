@@ -1,4 +1,4 @@
-# Agentic Commerce 2.0: Frida Protocol
+# A New Paradigm for Agentic Commerce
 
 v1.2.0 · December 15, 2026 · On the web: https://frida.chat/protocol/
 

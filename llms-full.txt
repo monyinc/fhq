@@ -1,4 +1,4 @@
-# Agentic Commerce 2.0: Frida Protocol
+# A New Paradigm for Agentic Commerce
 
 v1.2.0 · December 15, 2026 · On the web: https://frida.chat/protocol/
 
@@ -43,7 +43,7 @@ The full rules, for implementers, are in the specification: https://protocol.fri
 
 # I. Introduction
 
-Chapter I of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#introduction
+Chapter I of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#introduction
 
 My first reaction to agentic commerce was pure awe. The idea of AI agents buying things on behalf of humans felt like a huge thesis with a bright future. For a while, though, most of the conversation and “breakthroughs” focused on penetrating Amazon and Walmart bot-walls and offering generic product discovery. That wasn’t the version of agentic commerce behind that awe. So Frida Protocol reimagines what it could be, setting aside incremental shortcuts to focus solely on the kind of true breakthroughs that can fundamentally shift the agent economy.
 
@@ -85,7 +85,7 @@ Figure 2. The whole negotiation in plain English. Neither side reveals its priva
 
 # II. The economics
 
-Chapter II of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#economics
+Chapter II of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#economics
 
 ## 2.1 Why price tags exist
 
@@ -176,7 +176,7 @@ The same machinery unbundles the big marketplaces. Their hold on independent sho
 
 # III. The game
 
-Chapter III of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#game
+Chapter III of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#game
 
 ## 3.1 Two private numbers
 
@@ -289,7 +289,7 @@ Today Frida is the only witness, and a reputation system with one judge is a gat
 
 # IV. The wire: A2A
 
-Chapter IV of [*Agentic Commerce 2.0: Frida Protocol*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#wire
+Chapter IV of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.2.0, December 15, 2026. On the web: https://frida.chat/protocol/#wire
 
 ## 4.1 An extension, not a new network
 
