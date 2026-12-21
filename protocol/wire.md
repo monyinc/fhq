@@ -58,7 +58,7 @@ A merchant can’t tell a careful shopper from a competitor probing its floor, u
 
 ## 4.7 Settlement
 
-Frida Protocol ends in a signed order; it doesn’t move money itself. The order names a settlement method the merchant supports and hands off to rails that already exist: a UCP or ACP checkout at the agreed price, a checkout link, or an AP2 mandate. A [Shopify store](https://protocol.frida.chat/shopify) settles in its own checkout: the agreed price becomes a single-use Draft Order, with the stock held for 30 minutes. Stripe checkout is next on the roadmap.
+Frida Protocol ends in a signed order; it doesn’t move money itself. The order names a settlement method the merchant supports and hands off to rails that already exist: USDC on Base over x402, a UCP or ACP checkout at the agreed price, a checkout link, or an AP2 mandate. With x402, the order’s pay URL answers `402 Payment Required` for exactly the agreed amount: the buyer’s agent pays it from its wallet, the USDC goes straight to the store’s wallet, and a facilitator pays the gas.
 
 ## 4.8 Words in front, code underneath
 

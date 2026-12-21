@@ -303,7 +303,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="missing-step"><span class="n">1.1</span> The missing step</h3>
 
-<p>The first agent-commerce protocols solved finding things and paying for them. UCP, from Google and Shopify, lets an agent search catalogs and check out. ACP, from OpenAI and Stripe, lets it buy inside a chat. AP2 lets a person authorise what their agent may spend.<sup><a href="#note-protocols">1</a></sup> All three read the price as a fixed field: an assistant finds a $275 jacket and pays $275.</p>
+<p>The first agent-commerce protocols solved finding things and paying for them. UCP, from Google, lets an agent search catalogs and check out. ACP, from OpenAI and Stripe, lets it buy inside a chat. AP2 lets a person authorise what their agent may spend.<sup><a href="#note-protocols">1</a></sup> All three read the price as a fixed field: an assistant finds a $275 jacket and pays $275.</p>
 
 <p>Agentic commerce has been easy to dismiss because, so far, it has just been a faster way to pay sticker price. An agent that finds a $275 jacket and pays $275 saves a few clicks and nothing else: same product, same price, same wait. For the merchant, it is the same margin with one more integration to maintain. Nobody changes how they buy or sell just to skip a checkout form. If agentic commerce is going to displace traditional e-commerce, it needs to put real money back in consumers’ pockets, not just shave seconds off a transaction.</p>
 
@@ -337,7 +337,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="how-it-works"><span class="n">1.3</span> How one negotiation works</h3>
 
-<p>Before any math or wire format, the whole model fits in four plain steps. You tell your agent what you want and the most you are willing to pay. Your agent asks every store that carries the item, without ever sharing your max price. Each store’s software quotes from its own live stock and costs, never crossing its private minimum, and its last offer is its best and final: the same whatever your agent bids. So your agent asks each store for it at once (usually under two seconds), takes the best signed offer within your limit and hands it to checkout at that exact locked price.</p>
+<p>Before any math or wire format, the whole model fits in four plain steps. You tell your agent what you want and the most you are willing to pay. Your agent asks every store that carries the item, without ever sharing your max price. Each store’s software quotes from its own live stock and costs, never crossing its private minimum, and its last offer is its best and final: the same whatever your agent bids. So your agent asks each store for it at once, takes the best signed offer within your limit and hands it to checkout at that exact locked price.</p>
 
 <figure>
 <img loading="lazy" decoding="async" src="figures/how-it-works.png" width="2400" height="942" alt="Four steps, left to right. 1. Set your limit: you tell your agent you want a waterproof shell in Medium by Thursday for at most $240, which stays on your side and is never sent to any store. 2. Ask every store: your agent sends only the item and timing, with no budget field and a new id for each store, so stores can’t see each other. 3. Best and final, one ask to each store, under two seconds: stock sets the price, $238 and then a best and final of $201, or $214 with a 2-day courier, and every offer is signed. 4. Best deal wins: you pay the agreed $214 at checkout while the list price stays $275, so there is no promo code to leak. Underneath, what stays private start to finish: your $240 limit stays with your agent, the store’s $182 floor stays in its code, and other stores never see the deal.">
@@ -679,7 +679,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 
 <h3 id="settlement"><span class="n">4.7</span> Settlement</h3>
 
-<p>Frida Protocol ends in a signed order; it doesn’t move money itself. The order names a settlement method the merchant supports and hands off to rails that already exist: a UCP or ACP checkout at the agreed price, a checkout link, or an AP2 mandate. A <a href="https://protocol.frida.chat/shopify">Shopify store</a> settles in its own checkout: the agreed price becomes a single-use Draft Order, with the stock held for 30 minutes. Stripe checkout is next on the roadmap.</p>
+<p>Frida Protocol ends in a signed order; it doesn’t move money itself. The order names a settlement method the merchant supports and hands off to rails that already exist: USDC on Base over x402, a UCP or ACP checkout at the agreed price, a checkout link, or an AP2 mandate. With x402, the order’s pay URL answers <code>402 Payment Required</code> for exactly the agreed amount: the buyer’s agent pays it from its wallet, the USDC goes straight to the store’s wallet, and a facilitator pays the gas.</p>
 
 <h3 id="words"><span class="n">4.8</span> Words in front, code underneath</h3>
 
