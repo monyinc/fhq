@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-shop="https://or-best-offer.vercel.app">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; connect-src 'self' https://or-best-offer.vercel.app https://mainnet.base.org; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+<title>One website, $250 or best offer</title>
+<meta name="description" content="A person designs and builds your website. An AI agent sells it. Haggle with it.">
+<link rel="canonical" href="https://frida.chat/protocol/play/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="One website, $250 or best offer">
+<meta property="og:description" content="A person builds it. An AI agent sells it. Haggle with it.">
+<meta property="og:url" content="https://frida.chat/protocol/play/">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10 3h12l5 6v20H5V9z' fill='%23fff' stroke='%231d1d1f' stroke-width='2'/%3E%3Ccircle cx='16' cy='9.500' r='2' fill='none' stroke='%231d1d1f' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="alternate" type="text/plain" href="https://or-best-offer.vercel.app/llms.txt" title="For agents">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="page.css?v=85eea465">
+<script type="module" src="page.js?v=85eea465"></script>
+</head>
+<body>
+<header>
+  <p class="top"><a href="#how">How it works</a><span id="slots"></span></p>
+</header>
+<main>
+  <section id="stage" class="stage" aria-label="Haggle">
+    <div id="pitch" class="pitch">
+      <h1>One website, $250 or best offer</h1>
+      <p id="lede" class="lede" hidden></p>
+    </div>
+    <div id="thread" class="thread" role="log" aria-label="The conversation" hidden></div>
+    <div id="counter" class="counter">
+      <form id="box" class="box" autocomplete="off">
+        <label class="gone" for="say">Message the shop</label>
+        <textarea id="say" rows="1" maxlength="280" placeholder="Make an offer, or ask about it" enterkeyhint="send"></textarea>
+        <div class="row">
+          <p class="now"><s id="was" hidden></s> <b id="price">$250</b> <span id="terms"></span></p>
+          <button id="take" class="plain" type="button">Take it</button>
+          <button id="send" class="send" aria-label="Send" disabled><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 14V2.500M3 7.500l5-5 5 5"/></svg></button>
+        </div>
+      </form>
+      <div id="ideas" class="ideas"></div>
+      <p id="error" class="error" role="alert" hidden></p>
+      <p class="fine"><span id="banner" hidden></span> An AI does the talking. Code sets the price, and only signed offers count. <button id="wire" class="plain" type="button" hidden>Read them</button></p>
+      <!-- Base's own logo, unchanged, from github.com/base/brand-kit (Base_lockup_2color.svg). -->
+      <p class="powered"><a href="https://base.org/" aria-label="Powered by Base"><span>powered by</span><svg viewBox="0 0 1280 323.84" aria-hidden="true"><path d="M447.23,323.58c-25.22,0-49.54-9.22-63.87-33.54h-8.32v26.62h-57.34V0h57.34v115.2h8.32c14.72-25.22,42.24-34.94,67.07-34.94,61.95,0,103.81,49.54,103.81,119.3s-45.95,123.9-107.01,123.9v.13ZM434.82,272.26c35.33,0,60.54-28.93,60.54-70.27s-25.73-70.27-60.54-70.27-59.65,27.52-59.65,70.27,25.22,70.27,59.65,70.27ZM660.22,323.58c-44.03,0-79.87-26.62-79.87-70.27s39.42-67.97,87.17-72.96l67.46-6.91v-12.8c0-19.71-16.13-33.54-44.54-33.54s-42.75,11.9-47.74,29.82h-55.04c5.5-43.65,41.73-76.67,102.78-76.67s97.79,28.42,97.79,83.97v112c0,14.21,1.41,33.92,2.3,39.42v.9h-55.04c-.51-7.81-.51-15.1-.51-22.91h-8.32c-14.21,22.91-39.04,29.82-66.56,29.82l.13.13ZM675.84,280.45c37.63,0,59.26-28.42,59.26-57.34v-11.52l-50.56,6.02c-31.23,3.71-46.34,12.8-46.34,33.02s15.62,29.82,37.63,29.82ZM926.08,323.58c-57.86,0-99.2-28.93-105.6-74.37h56.45c6.4,20.22,27.52,28.93,49.54,28.93s40.83-9.6,40.83-26.62-17.41-21.63-41.34-25.73l-24.32-4.1c-45.95-7.81-74.37-27.14-74.37-68.35s39.42-72.96,94.08-72.96,88.58,24.83,98.18,67.97h-55.04c-6.4-17.02-23.42-23.81-42.75-23.81s-38.53,10.11-38.53,24.32,11.9,19.33,36.74,23.42l24.32,4.1c44.54,7.3,78.46,25.73,78.46,70.27s-40.45,77.18-96.9,77.18l.26-.26ZM1166.59,323.58c-70.66,0-117.5-48.26-117.5-122.11s49.54-121.22,118.02-121.22,112.9,53.25,112.9,123.52v10.11h-174.85c2.82,38.14,29.44,60.54,61.57,60.54s42.75-9.22,50.56-25.22h58.75c-11.9,43.14-54.66,74.37-109.31,74.37h-.13ZM1223.94,175.87c-4.61-30.72-28.93-48.64-57.34-48.64s-55.04,17.41-60.54,48.64h118.02-.13Z"/><path class="square" d="M13.82,316.8c-9.22,0-13.82-4.61-13.82-13.82V100.99c0-9.22,4.61-13.82,13.82-13.82h201.98c9.22,0,13.82,4.61,13.82,13.82v201.98c0,9.22-4.61,13.82-13.82,13.82H13.82Z"/></svg></a></p>
+    </div>
+  </section>
+
+  <div class="about">
+    <section id="how">
+      <h2>How it haggles</h2>
+      <div class="noted">
+        <p>The price comes down for a serious offer, or when you give something up. Not for talk.<sup>1</sup> You get five offers, then its last price.<sup>2</sup> Questions are free.</p>
+        <aside>(1) An AI reads what you type and writes the haggling. Code sets the price, and the AI is never told how low it can go. Try to talk it into $1. The deal is what’s signed, not the talk.</aside>
+        <aside>(2) The last price doesn’t depend on your bids. Everyone who holds out for the same terms hears the same one. It rises as slots fill.</aside>
+      </div>
+      <div class="noted">
+        <p>Every offer is signed, and your browser checks the signature.<sup>3</sup> You pay in USDC on Base, straight to the designer.<sup>4</sup></p>
+        <aside>(3) Over <a href="https://frida.chat/protocol/">Frida Protocol</a>, as for any agent. This page can’t buy any other way.</aside>
+        <aside>(4) Over x402. Your wallet signs for the exact amount, and you pay no gas.</aside>
+      </div>
+    </section>
+    <section>
+      <h2>What you get</h2>
+      <ul class="list"><li>Up to 3 pages, landing page included</li><li>Up to 3 rounds of changes</li><li>The full code, and the copyright is yours</li><li>Full refund until the first draft</li><li class="not">Not included: logo, store, logins, domain and hosting fees</li></ul>
+      <div class="noted">
+        <p>Ready in 5 to 10 days, or guaranteed in 4 with express.<sup>5</sup> Once you’ve paid, you DM <a href="https://x.com/alexyango">@alexyango</a> on X to say what it’s for, and he takes it from there. Refunds are in USDC, to the wallet that paid.</p>
+        <aside>(5) Counted from your DM. Time spent waiting for your replies doesn’t count.</aside>
+      </div>
+      <div class="noted">
+        <p>The shop never asks for your name, email or address.<sup>6</sup></p>
+        <aside>(6) It keeps the order and the wallet that paid. What you type goes to the AI to be read and answered, and the shop doesn’t keep it. Payments on Base are public, so anyone can see that part.</aside>
+      </div>
+    </section>
+  </div>
+</main>
+<footer><p>Sold over <a href="https://frida.chat/protocol/">Frida Protocol</a>. Paid on <a href="https://base.org/">Base</a>. Designed by <a href="https://x.com/alexyango">@alexyango</a>.</p></footer>
+<dialog id="messages" aria-labelledby="messages-h"><h2 id="messages-h">The signed messages</h2><pre id="raw" tabindex="0"></pre><form method="dialog"><button class="main">Close</button></form></dialog>
+</body>
+</html>
