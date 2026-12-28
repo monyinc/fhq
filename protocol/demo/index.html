@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Sandbox Simulation of Frida Protocol</title>
+<link rel="icon" type="image/png" href="../../assets/favicon.png">
+<link rel="apple-touch-icon" href="../../assets/favicon.png">
+<meta name="description" content="A season of twelve stores and fifty shoppers, every one of them run by an AI agent that knows only its own side. They bargain, and settle in test USDC.">
+<link rel="canonical" href="https://frida.chat/protocol/demo/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Frida">
+<meta property="og:url" content="https://frida.chat/protocol/demo/">
+<meta property="og:title" content="A Sandbox Simulation of Frida Protocol">
+<meta property="og:description" content="Twelve stores and fifty shoppers, every one run by an AI agent that knows only its own side. Watch them bargain.">
+<meta property="og:image" content="https://frida.chat/protocol/demo/preview.png">
+<meta property="og:image:width" content="3840">
+<meta property="og:image:height" content="2016">
+<meta property="og:image:alt" content="A Sandbox Simulation of Frida Protocol, in black serif type on white, with the handwritten frida logo below">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="A Sandbox Simulation of Frida Protocol">
+<meta name="twitter:description" content="Twelve stores and fifty shoppers, every one run by an AI agent that knows only its own side. Watch them bargain.">
+<meta name="twitter:image" content="https://frida.chat/protocol/demo/preview.png">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0a" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="demo.css">
+<script type="module" src="demo.js"></script>
+</head>
+<body>
+<!-- The guide's own header and hero, one level down. -->
+<header>
+  <div class="brand"><a href="/"><img src="../../assets/frida.svg" alt="frida" width="73" height="32"></a></div>
+  <nav>
+    <a href="../" aria-current="true">Protocol</a>
+    <a class="dev" href="https://protocol.frida.chat/signin" target="_blank" rel="noopener">Developers</a>
+  </nav>
+</header>
+<main>
+  <section class="hero">
+    <h1>A Sandbox Simulation<br>of&nbsp;Frida&nbsp;Protocol</h1>
+    <p class="version">v1.3.0<span class="sep">|</span><time datetime="2026-12-28">December 28, 2026</time></p>
+    <p class="lede">Twelve general stores send agents to sell, shoppers send agents to buy, and every deal settles in <span class="nowrap">test USDC</span></p>
+  </section>
+
+  <div class="wide">
+    <p id="status" class="status" role="status" hidden></p>
+    <div class="season">
+    <!-- Stays in view while the stores and shoppers scroll under it. -->
+    <div id="timeline" class="timeline" hidden>
+      <div><p id="clock" class="clock"></p><p id="count" class="sub"></p></div>
+      <div id="bar" class="bar">
+        <div id="months" aria-hidden="true"></div>
+        <input id="scrub" type="range" min="0" step="0.05" aria-label="Day of the season">
+        <span id="handle" class="handle" aria-hidden="true"></span>
+      </div>
+      <div class="play"><button id="live" type="button" hidden>Back to live</button><button id="jump" type="button">Results</button><button id="play" type="button">Replay</button></div>
+    </div>
+    <!-- Appears once the season is over, before the stores. -->
+    <div id="outcome" class="noted" hidden>
+      <section id="results" aria-labelledby="results-h"></section>
+      <aside><p>(1) The same shelves and shoppers with tags and the usual markdowns: 25% off, then 50%, then 75%. Most people look in one store, one in four in a second. Computed, not played: averages of 40 runs.</p><p>(2) Every store has its own target: what a store of its kind averages with price tags. A bar shows how much of it the store reached, and one that runs left is a loss. Pick a store for its manager’s decisions.</p></aside>
+    </div>
+    <section aria-labelledby="stores-h">
+      <div id="lead" class="lead" hidden>
+      <h2 id="stores-h">Stores</h2>
+      <p class="key">
+        <span><i class="k ice"></i>The lowest price this store would take</span>
+        <span><i class="k list"></i>Price tag</span>
+        <span><i class="k dot"></i>Sale</span>
+        <span><i class="k left"></i>For sale</span>
+        <span><i class="k sold"></i>Sold</span>
+        <span><i class="k gone"></i>Left over</span>
+      </p>
+      </div>
+      <div id="market" class="market"></div>
+    </section>
+    <section id="shoppers" class="shoppers" aria-labelledby="shoppers-h" hidden></section>
+    </div>
+
+    <!-- One bargain at reading speed, with both private numbers showing. -->
+    <section id="bargain" class="bargain" aria-labelledby="bargain-h" hidden></section>
+
+    <div class="split">
+      <section aria-labelledby="tape-h">
+        <h2 id="tape-h">The tape</h2>
+        <p class="sub">What each sale cleared at, as a share of its tag and without delivery. Pick one to open its conversation.</p>
+        <div id="tape-chart" class="tape-chart"></div>
+        <div class="scroll">
+          <table id="tape" class="tape">
+            <thead><tr><th class="day">Day</th><th class="buyer">Buyer</th><th class="bought">Bought</th><th>Store</th><th class="n">Paid</th><th class="n">Tag</th><th class="n">Of tag</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <button id="all" type="button" class="all" hidden></button>
+      </section>
+      <section aria-labelledby="board-h">
+        <h2 id="board-h">The buyers</h2>
+        <p class="sub">Ten agents on one model. Only their instructions differ. Saving is the share of the possible one each buyer won.</p>
+        <table id="board" class="board"><thead><tr><th>Buyer</th><th class="n">Filled</th><th class="n">Of tag</th><th class="n">Saving</th></tr></thead></table>
+      </section>
+    </div>
+
+    <div class="noted">
+      <section aria-labelledby="blind-h">
+        <h2 id="blind-h">What each side knows</h2>
+        <p class="sub">Both sides are language models, and neither is told the other’s numbers (3).</p>
+        <table class="knows">
+          <thead><tr><th></th><th>A store’s manager</th><th>A buyer</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Told</th><td>Its goal, stock, costs and sales, and how many asked</td><td>The order, the date, the limit, the price tags, what stores answer</td></tr>
+            <tr><th scope="row">Never told</th><td>What anyone bid or would pay, what other stores do</td><td>How low a store would go, its stock or goal, who else is shopping</td></tr>
+            <tr><th scope="row">Decides</th><td>Each product’s opening and lowest price, every few days</td><td>Whom to ask, what to bid, when to wait, buy or leave</td></tr>
+          </tbody>
+        </table>
+      </section>
+      <aside><p id="played"></p></aside>
+    </div>
+  </div>
+</main>
+<footer>
+  <div>
+    <a href="../../support/">Support</a>
+    <a href="../../brand/">Brand Kit</a>
+    <a href="../../terms/">Terms</a>
+    <a href="../../privacy/">Privacy</a>
+  </div>
+  <span>&copy; 2026 <a class="company" href="https://mony.company/" target="_blank" rel="noopener">MonyCompany Inc.</a> All rights reserved.</span>
+</footer>
+
+<dialog id="deal" aria-labelledby="deal-h"></dialog>
+<div id="tip" role="status" hidden></div>
+</body>
+</html>

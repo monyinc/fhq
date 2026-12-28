@@ -2,7 +2,7 @@
 
 > Frida is a personal AI agent for iPhone that lives somewhere between thought and motion, adapting its interface to your intent. This site also publishes Frida Protocol (`frida-protocol/1`): private, signed price negotiation between a buyer's agent and a merchant's agent over A2A.
 
-The guide below is the Markdown edition of https://frida.chat/protocol/ (v1.2.0, December 15, 2026), a file per chapter. Start with the contents, or go straight to chapter IV for how it runs on A2A.
+The guide below is the Markdown edition of https://frida.chat/protocol/ (v1.3.0, December 28, 2026), a file per chapter. Start with the contents, or go straight to chapter IV for how it runs on A2A.
 
 ## Frida Protocol guide
 
@@ -11,6 +11,7 @@ The guide below is the Markdown edition of https://frida.chat/protocol/ (v1.2.0,
 - [II. The economics](https://frida.chat/protocol/economics.md): Why price tags exist; What a fixed price leaves on the table; Inventory melts; From the ad tax to the buyer; A private order book; When prices clear at machine speed
 - [III. The game](https://frida.chat/protocol/game.md): Two private numbers; Why the budget never leaves; Patience is inventory; Competition does the rest; A bigger pie; Cheating, and what it buys; A repeated game
 - [IV. The wire: A2A](https://frida.chat/protocol/wire.md): An extension, not a new network; Discovery; Eight messages; The offer is the state; What stays private, and how; Trust tiers; Settlement; Words in front, code underneath
+- [V. The sandbox](https://frida.chat/protocol/sandbox.md): A season played by agents; What happened; Where the money went
 
 ## Specification
 
