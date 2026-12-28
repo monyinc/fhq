@@ -89,26 +89,18 @@ h1 { font-family: var(--serif); font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem); f
 .list .not { font-size: clamp(10px, 2.8vw, 13px); color: var(--mute); }
 .list .not:nth-child(odd) { grid-column: 1 / -1; }
 .shop .list { margin-top: 0.75rem; }
-.about .list { max-width: 44rem; margin-top: 0.75rem; }
+.about .list { margin-top: 0.75rem; }
 .card > * + * { margin-top: 1rem; }
 .buttons { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
 .card a.main { text-decoration: none; }
 .message { padding: 0.75rem 1rem; background: var(--soft); user-select: all; }
 .message span { white-space: nowrap; }
 
-.about { display: grid; gap: 3.5rem; width: min(1000px, 100% - 2 * clamp(16px, 4vw, 40px)); margin: 5rem auto; scroll-margin-top: 1rem; }
+.about { display: grid; gap: 3.5rem; width: min(44rem, 100% - 32px); margin: 5rem auto; scroll-margin-top: 1rem; }
 .about section { min-width: 0; }
 .about h2, dialog h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; letter-spacing: -0.01em; }
-.about section > p, .noted { margin-top: 0.625rem; }
-.about section > p, .noted p { max-width: 34rem; text-wrap: pretty; }
-sup { margin-left: 1px; font-size: 0.7em; line-height: 0; text-decoration: underline; text-underline-offset: 2px; }
-aside { margin-top: 0.5rem; max-width: 34rem; font: 12px/1.5 var(--mono); color: var(--mute); }
-@media (min-width: 62rem) {
-  .noted { display: grid; grid-template-columns: 34rem 1fr; column-gap: 3rem; }
-  .noted p { grid-row: 1 / span 3; }
-  .noted aside { grid-column: 2; margin-top: 0.2rem; }
-  .noted aside + aside { margin-top: 0.625rem; }
-}
+.about section > p { margin-top: 0.75rem; max-width: 40rem; text-wrap: pretty; }
+.about .list + p { margin-top: 1.25rem; }
 pre { max-width: 100%; overflow-x: auto; font: 13px/1.6 var(--mono); }
 footer { padding: 1.5rem 16px 2.5rem; text-align: center; font-size: 13px; color: var(--mute); }
 dialog { width: min(46rem, calc(100vw - 32px)); max-height: 80vh; padding: 1.5rem; border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
