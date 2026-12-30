@@ -1,6 +1,6 @@
 # I. Introduction
 
-Chapter I of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.3.0, December 28, 2026. On the web: https://frida.chat/protocol/#introduction
+Chapter I of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#introduction
 
 My first reaction to agentic commerce was pure awe. The idea of AI agents buying things on behalf of humans felt like a huge thesis with a bright future. For a while, though, most of the conversation and “breakthroughs” focused on penetrating Amazon and Walmart bot-walls and offering generic product discovery. That wasn’t the version of agentic commerce behind that awe. So Frida Protocol reimagines what it could be, setting aside incremental shortcuts to focus solely on the kind of true breakthroughs that can fundamentally shift the agent economy.
 
@@ -28,7 +28,7 @@ There are three ways a price can be set today: by a person reading a web page, b
 | Customer acquisition | 25–35% of revenue paid to ad networks | Affiliate and referral attribution | No ad tax: acquisition budget becomes buyer concessions |
 | Trust | Self-reported reviews and return policies | Merchant-of-record brand trust | Cryptographically witnessed delivery, fit and return history |
 
-The rest of this guide looks at that last column three ways. [Chapter II](https://frida.chat/protocol/economics.md) asks why a negotiated price creates value that a fixed one can’t. [Chapter III](https://frida.chat/protocol/game.md) asks why two self-interested agents reach a fair deal instead of gaming each other. [Chapter IV](https://frida.chat/protocol/wire.md) shows how it runs on A2A, message by message. [Chapter V](https://frida.chat/protocol/sandbox.md) puts agents on both sides of a small market and reports what happened.
+The rest of this guide looks at that last column three ways. [Chapter II](https://frida.chat/protocol/economics.md) asks why a negotiated price creates value that a fixed one can’t. [Chapter III](https://frida.chat/protocol/game.md) asks why two self-interested agents reach a fair deal instead of gaming each other. [Chapter IV](https://frida.chat/protocol/wire.md) shows how it runs on A2A, message by message. [Chapter V](https://frida.chat/protocol/sandbox.md) runs the proposal in a small simulated market and reports what happened.
 
 ## 1.3 How one negotiation works
 

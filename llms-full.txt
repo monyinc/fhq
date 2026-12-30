@@ -1,6 +1,6 @@
 # A New Paradigm for Agentic Commerce
 
-v1.3.0 · December 28, 2026 · On the web: https://frida.chat/protocol/
+v1.4.0 · December 29, 2026 · On the web: https://frida.chat/protocol/
 
 > Frida Protocol turns agentic commerce into an inventory-aware bilateral negotiation between buyer agent and merchant agent
 
@@ -47,7 +47,7 @@ The full rules, for implementers, are in the specification: https://protocol.fri
 
 # I. Introduction
 
-Chapter I of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.3.0, December 28, 2026. On the web: https://frida.chat/protocol/#introduction
+Chapter I of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#introduction
 
 My first reaction to agentic commerce was pure awe. The idea of AI agents buying things on behalf of humans felt like a huge thesis with a bright future. For a while, though, most of the conversation and “breakthroughs” focused on penetrating Amazon and Walmart bot-walls and offering generic product discovery. That wasn’t the version of agentic commerce behind that awe. So Frida Protocol reimagines what it could be, setting aside incremental shortcuts to focus solely on the kind of true breakthroughs that can fundamentally shift the agent economy.
 
@@ -75,7 +75,7 @@ There are three ways a price can be set today: by a person reading a web page, b
 | Customer acquisition | 25–35% of revenue paid to ad networks | Affiliate and referral attribution | No ad tax: acquisition budget becomes buyer concessions |
 | Trust | Self-reported reviews and return policies | Merchant-of-record brand trust | Cryptographically witnessed delivery, fit and return history |
 
-The rest of this guide looks at that last column three ways. [Chapter II](https://frida.chat/protocol/economics.md) asks why a negotiated price creates value that a fixed one can’t. [Chapter III](https://frida.chat/protocol/game.md) asks why two self-interested agents reach a fair deal instead of gaming each other. [Chapter IV](https://frida.chat/protocol/wire.md) shows how it runs on A2A, message by message. [Chapter V](https://frida.chat/protocol/sandbox.md) puts agents on both sides of a small market and reports what happened.
+The rest of this guide looks at that last column three ways. [Chapter II](https://frida.chat/protocol/economics.md) asks why a negotiated price creates value that a fixed one can’t. [Chapter III](https://frida.chat/protocol/game.md) asks why two self-interested agents reach a fair deal instead of gaming each other. [Chapter IV](https://frida.chat/protocol/wire.md) shows how it runs on A2A, message by message. [Chapter V](https://frida.chat/protocol/sandbox.md) runs the proposal in a small simulated market and reports what happened.
 
 ## 1.3 How one negotiation works
 
@@ -89,7 +89,7 @@ Figure 2. The whole negotiation in plain English. Neither side reveals its priva
 
 # II. The economics
 
-Chapter II of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.3.0, December 28, 2026. On the web: https://frida.chat/protocol/#economics
+Chapter II of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#economics
 
 ## 2.1 Why price tags exist
 
@@ -180,7 +180,7 @@ The same machinery unbundles the big marketplaces. Their hold on independent sho
 
 # III. The game
 
-Chapter III of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.3.0, December 28, 2026. On the web: https://frida.chat/protocol/#game
+Chapter III of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#game
 
 ## 3.1 Two private numbers
 
@@ -293,7 +293,7 @@ Today Frida is the only witness, and a reputation system with one judge is a gat
 
 # IV. The wire: A2A
 
-Chapter IV of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.3.0, December 28, 2026. On the web: https://frida.chat/protocol/#wire
+Chapter IV of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#wire
 
 ## 4.1 An extension, not a new network
 
@@ -393,53 +393,65 @@ To build on it, the specification, the reference SDK and the developer docs are 
 
 # V. The sandbox
 
-Chapter V of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.3.0, December 28, 2026. On the web: https://frida.chat/protocol/#sandbox
+Chapter V of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#sandbox
 
 ## 5.1 A season played by agents
 
-Up to this point, the argument has lived on paper. The sandbox puts it to the test: a small, unscripted market where AI agents run both sides of the counter. Twelve general stores stock goods with hard expiration dates: pumpkins until October 31, turkeys until November 26, and Christmas trees until December 24. Between October and December, fifty shoppers arrive, each with something specific to buy, a deadline, and a private spending limit.
+Up to this point, the argument has lived on paper. The sandbox runs it: a small simulated market where every store and every shopper sends an agent. Twelve general stores stock goods with hard expiration dates: pumpkins until October 31, turkeys until November 26, and Christmas trees until December 24. Between October and December, fifty shoppers arrive, each with something specific to buy, a deadline, and a private spending limit.
 
-Every store is managed by a language model with a specific objective, such as clearing inventory or maximizing profit. Ten buyer agents, also language models, shop on behalf of the fifty. Each side sees only its own numbers. They negotiate over `frida-protocol/1`, and every deal settles via x402 in test USDC on a private test chain. Before the season opened, the initial draw was salted and hashed, so no spending limit could be altered afterwards.
+It works the way this guide proposes. Stores price with the SDK’s reference policy, buyers use its `negotiate()`, and neither was changed. Each side sees only its own numbers.
 
-The setup departs from Chapter II in one deliberate way. There, code sets a store’s prices from its inventory ([2.3](https://frida.chat/protocol/economics.md)). Here, a language model does, to test whether one can manage a store.
+| What the guide proposes | What the sandbox runs |
+|---|---|
+| Code sets the price ([2.3](https://frida.chat/protocol/economics.md)) | Each store’s opening, best and final, and floor come from its stock, its costs, and the calendar. |
+| Stores compete at once ([3.4](https://frida.chat/protocol/game.md)) | A buyer asks every store that carries the item and takes the lowest best and final within its limit. |
+| A private order book ([2.5](https://frida.chat/protocol/economics.md)) | When none fits, the buyer leaves a standing order until its deadline. Stores see only $5 bands, and sweep them at one price. |
+| Trust tiers ([4.6](https://frida.chat/protocol/wire.md)) | Half the shoppers carry a witnessed record of orders kept. The rest get at most 10% off. |
+| A bigger pie ([3.5](https://frida.chat/protocol/game.md)) | One perk, home delivery, at its cost plus 70% of what it’s worth beyond that. |
+| Settlement ([4.7](https://frida.chat/protocol/wire.md)) | Every deal is paid over x402, in test USDC on a private test chain. |
+| Left out | Advertising ([2.4](https://frida.chat/protocol/economics.md)), returns, and merchants’ own track records. |
 
-![Two stores, October to December, four products each. A dotted line is the public price tag up to the product’s last day, a black line is the private lowest price, and dots are sales. Store A sold 3 of 7 and needed 5: it had cut rain jackets and holiday sweaters below the tag from the first day, and costumes and pumpkins within two weeks; no rain jacket or pumpkin sold. Store J sold 6 of 7 and needed 5: costumes and turkeys sold at the full tag, gift baskets at 83% to 90% of it, and one pumpkin was left.](https://frida.chat/protocol/figures/season.png)
+Before the season opened, the draw was salted and hashed, so no limit could be altered later.
 
-Figure 12. Two stores that both aimed to sell out. Each line tracks the lowest price a store’s manager would accept, as a share of the tag price, up to the product’s final day or last sale. Dots are completed sales. Store A cut prices early and still missed its goal. Store J held firm longer and met it.
+![Two stores, October to December, four products each. In every lane a dotted line is the public price tag, a black line the store’s private best and final, and a thin grey line its private floor. Store A sold 2 of 7: its best and finals start about 13% under the tag and fall in the last days before each deadline, but no costume, rain jacket or pumpkin sold. Store D sold 7 of 9: three of its four turkeys went to standing orders, at 85% of the tag on November 8 and 74% on November 21, both above its floor.](https://frida.chat/protocol/figures/season.png)
 
-[Watch the season play out in the sandbox](https://frida.chat/protocol/demo/): a one-minute playback of the prices, the negotiations, and the agents’ reasoning, across twelve stores and fifty shoppers, from October to December.
+Figure 12. Two stores on the same policy. Store A’s prices fell as its deadlines neared, but privately, and no one came back to ask. Store D swept three turkeys from the book, in two sales above its floor.
+
+[Watch the season play out in the sandbox](https://frida.chat/protocol/demo/): a one-minute playback of the prices, the requests, and the order book, across twelve stores and fifty shoppers, from October to December.
 
 ## 5.2 What happened
 
-The negotiation mechanics held up. Across all 31 completed deals, no buyer pushed a store below its floor, and no shopper exceeded their spending limit. Even so, the agent-run stores underperformed traditional price tags, earning less profit and serving fewer customers.
+The mechanics held up. Across all 35 completed deals, no store sold below its floor, and no shopper exceeded their spending limit. Shoppers came out ahead of price tags. Before advertising, stores did not.
 
-|  | This season, agents | This season, price tags | Six test seasons, agents | Six test seasons, price tags |
+|  | The recorded season, Frida Protocol | 200 seasons, Frida Protocol | 200 seasons, agents reading price tags | 200 seasons, people reading price tags |
 |---|---|---|---|---|
-| Total profit, 12 stores | $371 | $675 | $484 | $638 |
-| Goals met, of 12 stores | 4 | 6.5 | 5.3 | 5.9 |
-| Shoppers served, of 50 | 31 | 34.3 | 33.0 | 35.1 |
-| Paid per $1 of tag price | 85¢ | 88¢ | 88¢ | 88¢ |
-| Shopper surplus: limit minus price paid | $576 | $536 | $558 | $487 |
+| Total profit, 12 stores | $526 | $590 | $740 | $736 |
+| Shopper surplus: limit minus price paid | $679 | $653 | $594 | $568 |
+| Both together | $1,205 | $1,243 | $1,334 | $1,304 |
+| Shoppers served, of 50 | 35 | 35.8 | 37.4 | 36.7 |
+| Paid per $1 of tag price | 87¢ | 87¢ | 91¢ | 90¢ |
 
-“Price tags” models the same shelves and shoppers with standard markdowns of 25%, 50%, and 75%, and most shoppers checking only one store, averaged over 40 simulated runs. A store’s goal is the average performance of its store type under that baseline. Profit is before rent, wages, and advertising. The six test seasons ran earlier with nearly identical agents; the table shows their averages.
+The three ways to set a price are those of [1.2](https://frida.chat/protocol/introduction.md), over the same shelves and shoppers. Price tags follow standard markdowns of 25%, 50%, and 75%; most people check one store, and agents check every store, every day. Profit is before rent, wages, and advertising. The 200 seasons are averages of other draws, computed by the same rules without sending messages. Computed that way, the recorded season matches its playback to the cent on 49 of 50 orders, and to two cents on the other.
 
-Stores earned 45% less than price tags this season. Across the six test seasons, they trailed by an average of 24%, ranging from 5% to 43%. Shoppers came out slightly ahead: although fewer of them made a purchase, those who did captured more surplus overall. Taken together, though, the two sides ended up with less than price tags gave them: $947 against $1,211 this season, and $1,042 against $1,125 in the tests. The bigger pie of [3.5](https://frida.chat/protocol/game.md) hasn’t shown up yet.
+One season is mostly luck, so the averages carry the result. Against people reading price tags, shoppers kept 15% more and stores earned 20% less. Together the two sides ended up with $61 less, so the bigger pie of [3.5](https://frida.chat/protocol/game.md) hasn’t shown up yet. Chance doesn’t explain it: the 95% interval for the stores’ loss runs from $130 to $160, and for the shoppers’ gain from $77 to $94.
 
-Seven seasons with a single model aren’t a final verdict, but agent-run stores fell behind in every one. The six test seasons were chosen before any was played. In four practice seasons, with agents still being adjusted, stores fell behind in three and finished 3% ahead in one.
+What the table leaves out is the cost this guide set out to remove ([2.4](https://frida.chat/protocol/economics.md)). Stores with price tags sold $1,817 a season. Had they spent 8% of that on ads, and stores on the protocol nothing, both would have earned the same. The traditional web spends 25 to 35% ([1.2](https://frida.chat/protocol/introduction.md)); at 25%, those stores would have kept $282 to the protocol’s $590. That agents bring shoppers without ads is the proposal’s claim. The sandbox assumes it, and can’t test it.
 
 ## 5.3 Where the money went
 
-To isolate where the profit went, we re-ran the same inventory and the same shoppers, changing one variable at a time, starting from price tags and ending with agent-run stores.
+To isolate what moved the stores’ profit, we ran the 200 seasons again and changed one variable at a time, starting from people reading price tags and ending with the proposal.
 
-![Steps from $675 to $371, the profit of all twelve stores. Price tags: $675. Agents compare every store: up $5. The managers’ lowest prices, posted for all to see: down $201, cut too soon. The same prices kept private and bargained over: down $130, because nobody sees a private price fall. Home delivery: up $22. As played: $371.](https://frida.chat/protocol/figures/profit.png)
+![Steps from $736 to $590, the average profit of all twelve stores. People reading price tags: $736. Agents reading the same tags in every store: up $4. The reference policy’s prices, posted for all to see: down $144, a discount from day one. The same prices kept private, each shopper asking once: down $83, because nobody sees a private price fall. Less off for strangers: up $15. Standing orders: up $62, because waiting orders get filled. Frida Protocol, as proposed: $590.](https://frida.chat/protocol/figures/profit.png)
 
-Figure 13. From price tags to agents, one change at a time. How the managers priced cost $201, and keeping those prices private cost another $130. The other two changes gave back $27.
+Figure 13. From price tags to the proposal, one change at a time. The reference policy’s prices cost stores $144, and keeping them private cost another $83. Standing orders won back $62 of that, and trust tiers $15.
 
-- **Comparison shopping wasn’t the culprit.** Letting buyer agents check every store, rather than the one store most people visit, moved total profit by just $5, from $675 to $680.
-- **Managers cut prices too early.** Seven of the twelve stores set a floor below the tag price on October 1, before a single shopper had inquired. Pricing is exactly the job this guide leaves to code ([4.8](https://frida.chat/protocol/wire.md)), and leaving it to language models cost the stores $201 in profit.
-- **Private markdowns don’t bring shoppers back.** A public sale tag signals everyone; a private price drop signals no one. Nine of the 19 unserved shoppers could have closed a deal at some point. Seven of them had asked early, heard a higher price, and never learned that it had later fallen to one within their spending limit before their deadline passed.
+- **The policy discounts too early.** On October 1, with weeks left to sell, 36 of the 48 products already had a best and final below the tag, most often by about 13%. Holding the full tag for as long as an ordinary store does would have saved $113 of the $144.
+- **Private markdowns don’t bring shoppers back.** A public sale tag signals everyone; a private price drop signals no one. A shopper who asked early and heard too high a price never learned that it had later fallen within their limit, and stores made $83 less for it.
+- **The order book is what brings them back.** A standing order waits so the shopper doesn’t have to ask again. The book returned $62 of that $83, and raised the number of shoppers served in a season from 33.7 to 35.8. In the recorded season, two orders filled this way.
 
-Standing orders address that last problem ([2.5](https://frida.chat/protocol/economics.md)): a shopper leaves a target price and deadline, and the sale goes through if a store drops to meet it. The sandbox doesn’t support them yet, or account for advertising ([2.4](https://frida.chat/protocol/economics.md)). Had the price-tag stores spent roughly 17% of their sales on ads while the agent stores spent nothing, both would have earned the same.
+The first of these is a setting, but turning it off isn’t free. If fresh stock never went below its opening price, stores would earn $51 more a season, but shoppers would keep $127 less, and end up behind price tags. The setting moves money from one side to the other, and loses some on the way. What could make more is more to trade ([3.5](https://frida.chat/protocol/game.md)): the sandbox has one perk.
+
+We also tried handing the prices to a language model. An earlier season had the same shelves and shoppers, but language models ran the stores and did the shopping, with no order book. Stores made $371 there and $526 here. This guide leaves pricing to code ([4.8](https://frida.chat/protocol/wire.md)).
 
 ---
 

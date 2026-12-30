@@ -1,6 +1,6 @@
 # III. The game
 
-Chapter III of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.3.0, December 28, 2026. On the web: https://frida.chat/protocol/#game
+Chapter III of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#game
 
 ## 3.1 Two private numbers
 

@@ -88,15 +88,17 @@ section > .sub { margin-top: 4px; }
 .noted > section, .split > :first-child { grid-column: span 2; }
 .noted aside { padding-top: 9px; color: var(--mute); font: 12px/1.55 var(--mono); }
 
-/* ── one bargain ── */
+/* ── one request ── */
 .bargain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px var(--gap); margin-top: 72px; }
 .bargain .sub { margin-top: 8px; font-size: 14px; }
-.stage { --left: 64px; grid-column: span 2; min-width: 0; }
+.stage { grid-column: span 2; min-width: 0; }
 .acts { display: flex; gap: 8px; margin-top: 16px; }
 .acts button, .more, .all { height: 28px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg); font-size: 13px; white-space: nowrap; cursor: pointer; }
 .acts button:hover, .more:hover, .all:hover { background: var(--soft); }
 /* Drawn like the guide's Figures 6 and 7. */
 .range svg { display: block; width: 100%; height: 122px; overflow: visible; }
+.range .came { stroke: var(--ink); stroke-width: 1.5; }
+.range .came.quiet { stroke: var(--line-2); }
 .range text { font: 12px var(--sans); font-variant-numeric: tabular-nums; }
 .range .name { fill: var(--ink); font-weight: 500; }
 .range .over { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
@@ -105,9 +107,8 @@ section > .sub { margin-top: 4px; }
 .range .own { stroke: var(--blue); stroke-width: 1.5; }
 .range .public { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 1.5 2.5; }
 .range .between { stroke: var(--blue); stroke-dasharray: 4 3; }
-/* Room for three lines, so nothing under it moves as the talk goes on. */
-.stage .lines { display: flex; flex-direction: column; justify-content: flex-end; height: 216px; margin-top: 8px; overflow: hidden; }
-.stage .end { min-height: 20px; margin-top: 8px; font-size: 13px; }
+.stage .end { min-height: 44px; margin-top: 12px; font-size: 14px; }
+.stage .key { margin-top: 4px; }
 
 /* ── the market ── */
 .market { min-height: 200px; }
@@ -188,7 +189,8 @@ section > .sub { margin-top: 4px; }
 .edge { fill: none; stroke: var(--blue); stroke-width: 2; stroke-linejoin: round; }
 .now { stroke: var(--ink); }
 .dot { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
-.dot.shut { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.dot.shut, .dot.book { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.dot.quiet { fill: var(--line-2); }
 .hit { fill: transparent; cursor: pointer; }
 
 /* Read down each column, in the order the orders come in. */
@@ -206,15 +208,14 @@ section > .sub { margin-top: 4px; }
 .order .said:hover { text-decoration: underline; text-underline-offset: 3px; }
 .order.won .said { font-weight: 500; }
 .order.over .said, .order.soon, .order.soon .need b { color: var(--mute); font-weight: 400; }
-.heard { min-height: 36px; margin-top: 8px; color: var(--ink-2); font-size: 12px; line-height: 18px; }
 
 /* ── results ── */
 #results .headline span { display: block; }
 #results .headline { margin-top: 12px; font-family: var(--serif); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem); font-variation-settings: "opsz" 20; line-height: 1.2; letter-spacing: -0.02em; }
 #results { container-type: inline-size; --ref: #8e8e93; }
 #results h3 { font-size: 13px; font-weight: 500; line-height: 20px; }
-/* Agents in ink, price tags in grey, on the same scale. */
-.pairs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px var(--gap); margin-top: 32px; }
+/* The proposal in ink, both kinds of price tags in grey, on the same scale. */
+.pairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px var(--gap); margin-top: 32px; }
 .side { margin-top: 10px; }
 .side p { display: flex; align-items: baseline; justify-content: space-between; color: var(--mute); font-size: 12px; line-height: 20px; }
 .side b { color: var(--ink); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
@@ -229,6 +230,15 @@ section > .sub { margin-top: 4px; }
 .part { height: 16px; border: 1px solid var(--ink); }
 .tags .part { border-color: var(--ref); }
 .amount { height: 16px; }
+
+.many { margin-top: 48px; }
+.many th { vertical-align: bottom; white-space: normal; }
+.many th:first-child { width: 30%; }
+.many th:last-child { width: 14%; }
+.many table { table-layout: fixed; margin-top: 4px; }
+.many th[scope] { border-bottom-color: var(--line); color: var(--ink); }
+.many tr + tr :is(th, td) { color: var(--mute); }
+.many tbody tr:first-child td { font-weight: 500; }
 
 /* The finish line: the columns are the same in every row, so one line runs down them all. */
 .finish-h { margin-top: 48px; }
@@ -287,10 +297,13 @@ section > .sub { margin-top: 4px; }
 
 .key { display: flex; flex-wrap: wrap; gap: 4px 22px; color: var(--mute); font-size: 12px; }
 .key span { display: inline-flex; align-items: center; gap: 7px; }
-.k { display: inline-block; width: 14px; height: 10px; }
+.k { display: inline-block; flex: none; width: 14px; height: 10px; }
 .k.ice { background: var(--ice); border-top: 2px solid var(--blue); }
 .k.list { height: 1.5px; background: repeating-linear-gradient(90deg, var(--mute) 0 1.5px, transparent 1.5px 4px); }
 .k.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.k.dot.book { border: 1.5px solid var(--ink); background: var(--bg); }
+.k.floor { width: 2px; height: 12px; background: var(--blue); }
+.k.tick { width: 0; height: 12px; border-left: 1.5px dotted var(--mute); }
 .k.sold { width: 10px; background: var(--ink); }
 .k.left { width: 10px; border: 1px solid var(--blue); background: linear-gradient(to top, var(--ice) 60%, transparent 60%); }
 .k.gone { width: 10px; border: 1px dashed var(--line-2); }
@@ -301,6 +314,7 @@ section > .sub { margin-top: 4px; }
 .tape-chart text { fill: var(--mute); font: 12px var(--sans); font-variant-numeric: tabular-nums; }
 .tape-chart .grid { stroke: var(--line); }
 .tape-chart .deal { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.tape-chart .book { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
 .tape-chart .shut { stroke: var(--line-2); stroke-width: 2; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
@@ -320,17 +334,15 @@ th:last-child, td:last-child { padding-right: 0; }
 .all { margin-top: 12px; }
 .quiet { color: var(--mute); }
 
-.board { table-layout: fixed; margin-top: 10px; }
-.board .n { width: 64px; }
-.board tbody { cursor: pointer; }
-.board tr:first-child td { padding: 9px 12px 0 0; border: 0; vertical-align: baseline; }
-.board tr:first-child td:last-child { padding-right: 0; }
-.board tr:last-child td { padding: 0 0 9px; }
-.board .name { padding: 0; border: 0; background: none; font-size: 15px; font-weight: 500; text-align: left; cursor: pointer; }
-.board tbody:hover .name { text-decoration: underline; text-underline-offset: 3px; }
-.board .pct { font-size: 15px; font-weight: 500; }
-.board .track { margin: 4px 0 6px; }
-.board .blurb { color: var(--mute); font-size: 12px; white-space: normal; }
+#book { table-layout: fixed; margin-top: 10px; }
+#book .day { width: 60px; }
+#book .n { width: 88px; }
+#book .end { width: 128px; padding-left: 12px; }
+#book td { vertical-align: top; }
+#book td:nth-child(2) { white-space: normal; }
+#book button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+#book tbody tr { cursor: pointer; }
+#book tbody tr:hover td { background: var(--soft); }
 
 /* ── one deal ── */
 dialog { --left: 64px; width: min(560px, 100vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 24px 28px 40px; border: 0; border-left: 1px solid var(--line-2); background: var(--bg); color: var(--ink); overflow-y: auto; }
@@ -350,7 +362,6 @@ dialog .range { margin: 20px 0 12px; }
 .say { width: fit-content; max-width: 82%; padding: 7px 14px; border: 1px solid var(--line-2); border-radius: 18px; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .store-said .say { margin-left: auto; border-color: var(--ink); }
 .say q { display: block; color: var(--mute); font-size: 13px; }
-.thought { padding: 8px 0; color: var(--mute); font-size: 13px; line-height: 20px; font-style: italic; }
 .facts { display: grid; grid-template-columns: var(--left) minmax(0, 1fr); gap: 4px 12px; margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 13px; }
 .facts dt { color: var(--mute); }
 .facts dd { margin: 0; overflow-wrap: anywhere; }
@@ -394,8 +405,6 @@ dialog .range { margin: 20px 0 12px; }
   .unfold { display: block; position: absolute; inset: 0 0 auto 0; height: 64px; padding: 0; border: 0; background: none; cursor: pointer; }
   .unfold::after { content: ""; position: absolute; top: 20px; right: 5px; width: 7px; height: 7px; border: solid var(--mute); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
   .unfold[aria-expanded="true"]::after { top: 24px; transform: rotate(225deg); }
-  .stage { --left: 40px; }
-  .stage .lines { height: 270px; }
 }
 @media (max-width: 600px) {
   #tape th:not(:last-child), #tape td:not(:last-child) { padding-right: 8px; }
@@ -406,6 +415,7 @@ dialog .range { margin: 20px 0 12px; }
   #tape td:nth-child(3) { white-space: normal; }
   #tape .extra { display: none; }
   #tape th:nth-child(1), #tape td:nth-child(1), #tape th:nth-child(6), #tape td:nth-child(6) { display: none; }
+  #book th:first-child, #book td:first-child { display: none; }
   .knows th:nth-child(1) { width: 72px; }
   .knows th:nth-child(2) { width: calc(50% - 36px); }
 }

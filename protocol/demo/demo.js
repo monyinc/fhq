@@ -1,6 +1,6 @@
-// The demo page. It plays back a recorded season, season.json. On the machine that is playing one,
-// ?live follows it as it happens. Names, notes and reasoning are written by language models, so
-// they only ever go into the page as text.
+// The demo page. It plays back a recorded season of the guide's proposal, season.json. On the machine
+// that is playing one, ?live follows it as it happens. Whatever an agent wrote only ever goes into
+// the page as text.
 
 const params = new URLSearchParams(location.search);
 const ref = params.get('ref');
@@ -38,9 +38,8 @@ let skew = 0;
 /** What the arena last said. In a playback, the season as it ended. */
 let state = null;
 const now = () => Date.now() + skew;
-/** A model's words as the page prints them, inside quotes: no long dashes, and curled apostrophes. What was sealed is left as it was. */
+/** An agent's words as the page prints them, inside quotes: no long dashes, and curled apostrophes. What was sealed is left as it was. */
 const plain = (text) => text.replace(/\s*[\u2013\u2014]\s*(?=\D)/g, ', ').replace(/(^|[\s(])['"]/g, '$1‘').replace(/['"]/g, '’');
-const said = (text) => (/[.!?]$/.test(text) ? plain(text) : `${plain(text)}.`);
 
 // ───────── tooltip ─────────
 const tip = $('tip');
@@ -68,7 +67,8 @@ const LANE = { height: 22, top: 5, foot: 20 };
 let shown = null;
 const title = (text) => text[0].toUpperCase() + text.slice(1);
 /** A whole amount of dollars, for a line of text. */
-const dollars = (c) => usd(Math.round(c / 100) * 100);
+const whole = (c) => Math.round(c / 100) * 100;
+const dollars = (c) => usd(whole(c));
 /** Cents for one, as goods are priced: whole dollars from $20, dimes below. */
 const tidy = (c) => (c >= 2000 ? Math.round(c / 100) * 100 : Math.max(10, Math.round(c / 10) * 10));
 /** What a store's percent is a percent of. */
@@ -79,9 +79,9 @@ function buildMarket(m) {
   const stores = m.stores.map((st) => {
     const axis = s('svg', { class: 'axis', 'aria-hidden': 'true' });
     const goal = { text: h('span', {}), fill: h('i'), tick: h('b') };
-    const note = h('button', { type: 'button', class: 'note', 'aria-label': `${st.name}: its manager’s instructions and decisions`, onclick: () => openStore(st.slug) });
+    const note = h('button', { type: 'button', class: 'note', 'aria-label': `${st.name}: its rules and prices`, onclick: () => openStore(st.slug) });
     const talk = h('p', { class: 'talk' });
-    const shelf = new Map(st.shelf.map((x) => [x.item, { li: null, units: h('span', { class: 'units', 'aria-hidden': 'true' }), left: h('span', { class: 'left' }), svg: s('svg', { role: 'img', 'aria-label': `${title(x.label)}: the lowest price over the season, as a share of the tag` }), hits: [], end: 0, drawn: '' }]));
+    const shelf = new Map(st.shelf.map((x) => [x.item, { li: null, units: h('span', { class: 'units', 'aria-hidden': 'true' }), left: h('span', { class: 'left' }), svg: s('svg', { role: 'img', 'aria-label': `${title(x.label)}: its best and final price over the season, as a share of the tag` }), hits: [], end: 0, drawn: '' }]));
     // Room for the widest a store can do: a sell-out is 100%, a margin rarely half that.
     const top = st.goal === 'Sell out' || st.goal === 'Highest sales' ? 100 : 80;
     goal.tick.style.left = `${(st.target / top) * 100}%`;
@@ -108,11 +108,11 @@ function buildMarket(m) {
   $('market').replaceChildren(h('div', { class: 'stores' }, stores));
 
   const orders = m.shoppers.map((x) => {
-    const state = h('button', { type: 'button', class: 'said', onclick: () => openOrder(x.id) }), limit = h('span', { class: 'limit' }), by = h('span', { class: 'by' }, x.buyer);
+    const state = h('button', { type: 'button', class: 'said', onclick: () => openOrder(x.id) }), limit = h('span', { class: 'limit' }), by = h('span', { class: 'by' }, x.known ? `${x.buyer}, with a record` : x.buyer);
     return { id: x.id, state, limit, by, drawn: '', el: h('div', { class: 'order' }, h('span', { class: 'when' }, short(x.from)), h('span', { class: 'need' }, h('b', {}, title(x.goods)), ` for ${x.who}`), state, h('span', { class: 'when' }, `to ${short(x.by)}`), by, limit) };
   });
   const foot = h('div', { class: 'market-foot' });
-  $('shoppers').replaceChildren(h('h2', { id: 'shoppers-h' }, 'Shoppers'), h('p', { class: 'sub' }, 'What each one needs, from the day the order comes in to the day it’s needed by, and the agent sent to get it. Pick one to see what its agent did.'), h('div', { class: 'orders', style: `--halves: ${Math.ceil(orders.length / 2)}; --thirds: ${Math.ceil(orders.length / 3)}` }, orders.map((o) => o.el)),
+  $('shoppers').replaceChildren(h('h2', { id: 'shoppers-h' }, 'Shoppers'), h('p', { class: 'sub' }, 'What each one needs, from the day the order comes in to the day it’s needed by, and the agent sent to get it. Half of them have a record of orders kept. Pick one to see what its agent did.'), h('div', { class: 'orders', style: `--halves: ${Math.ceil(orders.length / 2)}; --thirds: ${Math.ceil(orders.length / 3)}` }, orders.map((o) => o.el)),
     h('button', { type: 'button', class: 'more', onclick: (e) => { $('shoppers').classList.add('all'); e.currentTarget.remove(); } }, `Show all ${orders.length}`), foot);
   $('shoppers').hidden = false;
   buildTimeline();
@@ -227,7 +227,7 @@ function laneTip(e, lane, st, l, m) {
   if (d) return showTip(e, [[d.paid != null ? usd(d.paid) : 'Sealed', `for ${d.goods}${d.extras?.length ? ', delivered' : ''}`], [usd(d.list), 'on the tag'], ...(d.buyer ? [[d.buyer, '']] : []), [short(dayOf(d.t)), '']]);
   const p = t <= lane.end ? l.trace?.filter((x) => x[0] <= t).at(-1) : null;
   if (!p) return hideTip();
-  showTip(e, [[short(dayOf(t)), title(l.label)], [usd(p[1]), 'lowest price'], [usd(l.list), 'on the tag']]);
+  showTip(e, [[short(dayOf(t)), title(l.label)], [usd(p[1]), 'best and final'], ...(p[3] != null ? [[usd(p[3]), 'its floor']] : []), [usd(l.list), 'on the tag']]);
 }
 /** The sale nearest the pointer. Lanes are redrawn as the season goes, so it's found by place and not by its dot. */
 function saleAt(e, { svg, hits }) {
@@ -237,7 +237,7 @@ function saleAt(e, { svg, hits }) {
   return hit && far(hit) <= 12 ? hit[2] : null;
 }
 
-/** One product's lowest price over the season, between nothing and its tag. The lane is as long as the product is for sale, and its price stops where the last one sold. */
+/** One product's best and final over the season, between nothing and its tag. The lane is as long as the product is for sale, and its price stops where the last one sold. */
 function drawLane(lane, st, l, f, W) {
   const top = LANE.top, foot = LANE.foot, last = endOf(l.ends);
   const x = (t) => t * W, y = (part) => foot - part * (foot - top);
@@ -250,14 +250,14 @@ function drawLane(lane, st, l, f, W) {
   const kids = [s('line', { class: 'tagline', x1: 0, x2: x(last), y1: top, y2: top }), s('line', { class: 'base', x1: 0, x2: x(last), y1: foot, y2: foot })];
   const pts = (l.trace ?? []).filter((p) => p[0] <= end).map((p) => [p[0], p[1] / l.list]);
   if (pts.length) {
-    pts.push([end, pts.at(-1)[1]]);
-    const line = pts.map((p, i) => `${i ? 'L' : 'M'}${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`).join('');
+    // A price holds until it changes.
+    const line = `${pts.map((p, i) => (i ? `H${x(p[0]).toFixed(1)}V${y(p[1]).toFixed(1)}` : `M${x(p[0]).toFixed(1)} ${y(p[1]).toFixed(1)}`)).join('')}H${x(end).toFixed(1)}`;
     kids.push(s('path', { class: 'ice', d: `${line}V${foot}H0Z` }), s('path', { class: 'edge', d: line }));
   }
   if (!f.over && !gone && f.t < last) kids.push(s('line', { class: 'now', x1: x(f.t), x2: x(f.t), y1: top - 3, y2: foot }));
   // A sealed sale has a time but no price: a hollow mark on the baseline.
   lane.hits = deals.map((d) => [x(d.t), d.cash != null ? y(share(d)) : foot, d]);
-  for (const [cx, cy, d] of lane.hits) kids.push(s('circle', { class: d.cash != null ? 'dot' : 'dot shut', cx, cy, r: 4.5 }));
+  for (const [cx, cy, d] of lane.hits) kids.push(s('circle', { class: d.cash == null ? 'dot shut' : d.via === 'swept' ? 'dot book' : 'dot', cx, cy, r: 4.5 }));
   lane.svg.setAttribute('viewBox', `0 0 ${W} ${LANE.height}`);
   lane.svg.replaceChildren(...kids);
 }
@@ -306,7 +306,7 @@ function drawGoal({ goal, st, top, m }, f) {
 /** What a store has made so far, in cents: sales, less what goods and deliveries cost it and what it lost on leftovers. */
 function profitOf(st, f) {
   const sales = f.deals.filter((d) => d.store === st.slug), today = Math.floor(f.t * info.calendar.days);
-  return sales.reduce((n, d) => n + d.paid - (d.extras.length ? d.quantity * tidy(0.06 * (d.list / d.quantity)) : 0), 0) - st.shelf.reduce((n, l) => {
+  return sales.reduce((n, d) => n + d.paid - (d.extras.length ? tidy(0.06 * (d.list / d.quantity)) : 0), 0) - st.shelf.reduce((n, l) => {
     const sold = soldBy(f, st, l);
     return n + sold * l.bought + (today >= l.ends || f.over ? (l.units - sold) * (l.bought - l.cost) : 0);
   }, 0);
@@ -331,7 +331,7 @@ function progress(st, f, at) {
 const MEANS = { 'Sell out': 'Stock sold', 'Highest sales': 'Taken in, of the tags’ total', 'Best margin': 'Profit kept, of sales', 'Most profit': 'Profit kept, of the tags’ total' };
 const box = (cls, width) => h('i', { class: cls, style: `width: ${width}%` });
 
-/** One thing measured twice: with agents, and with price tags. Things that can be counted are drawn one by one. */
+/** One thing measured in every world. Things that can be counted are drawn one by one. */
 function versus(what, rows) {
   return h('div', { class: 'pair' }, h('h3', {}, what), rows.map(([who, text, mark], i) =>
     h('div', { class: i ? 'side tags' : 'side' }, h('p', {}, h('span', {}, who), h('b', {}, text)), h('div', { class: 'mark', 'aria-hidden': 'true' }, mark))));
@@ -369,7 +369,9 @@ function finishLine(m, r) {
         h('span', { class: 'got' }, x.score == null ? 'sealed' : `${x.score}%`), h('span', { class: 'aim' }, `${x.target}%`), h('span', { class: 'verdict' }, x.met ? 'Met' : 'Missed'))))))));
 }
 
-/** The season's results, once it's over: agents beside price tags, then every store's run at its goal. */
+/** A share said the way people say it. */
+const change = (a, b, less, more) => { const by = Math.round((a / b - 1) * 100); return by ? `${Math.abs(by)}% ${by < 0 ? less : more}` : 'the same'; };
+/** The season's results, once it's over: the proposal beside both kinds of price tags, the averages of many seasons, then every store's run at its goal. */
 function drawResults(m, f) {
   const r = f.over ? m.results : null;
   const key = `${m.hash} ${r != null}`;
@@ -378,88 +380,79 @@ function drawResults(m, f) {
   const head = h('h2', { id: 'results-h' }, 'Results');
   $('outcome').hidden = !r;
   if (!r) return $('results').replaceChildren();
-  const one = (x) => x.toFixed(1).replace(/\.0$/, '');
-  const whole = (c) => usd(Math.round(c / 100) * 100);
-  const paid = r.paid / r.list, tags = r.paid_tags / r.list_tags;
-  const change = (a, b, less, more) => { const by = Math.round((a / b - 1) * 100); return by ? `${Math.abs(by)}% ${by < 0 ? less : more}` : 'the same'; };
-  // Worked out from the cents on show, so the headline and the bars under it agree.
-  const cents = (x) => `${Math.round(x * 100)}¢`, off = Math.round(tags * 100) - Math.round(paid * 100);
-  const agents = 'Agents', priced = 'Price tags (1)', most = Math.max(r.profit, r.profit_tags);
+  const one = (x) => x.toFixed(1).replace(/\.0$/, ''), stores = m.stores.length, across = Math.ceil(r.shoppers / 2);
+  // The proposal first, then the guide's other two columns.
+  const worlds = [['Frida Protocol', r], ['Agents, price tags (1)', r.agents], ['People, price tags (1)', r.people]];
+  const each = (what, say, mark) => versus(what, worlds.map(([who, x]) => [who, say(x), mark(x)]));
+  const money_ = (what, f) => { const most = Math.max(...worlds.map(([, x]) => f(x))); return each(what, (x) => dollars(f(x)), (x) => amount(f(x), most)); };
+  const cents = (x) => `${Math.round((100 * x.cash) / x.tags)}¢`;
+  const by = (a, b) => usd(Math.abs(whole(a) - whole(b)));
   $('results').replaceChildren(head,
-    h('p', { class: 'headline' }, h('span', {}, `Shoppers paid ${off ? `${Math.abs(off)}¢ ${off > 0 ? 'less' : 'more'} per dollar than` : 'the same as'} with price tags.`), ' ',
-      h('span', {}, r.profit > 0 && r.profit_tags > 0 ? `Stores made ${change(r.profit, r.profit_tags, 'less', 'more')} profit.` : r.profit > 0 ? 'Stores made a profit.' : 'Stores made a loss.')),
+    h('p', { class: 'headline' }, h('span', {}, `Shoppers kept ${by(r.kept, r.people.kept)} ${r.kept >= r.people.kept ? 'more' : 'less'} than people reading price tags.`), ' ',
+      h('span', {}, `Stores made ${by(r.profit, r.people.profit)} ${r.profit >= r.people.profit ? 'more' : 'less'}.`)),
     h('div', { class: 'pairs' },
-      versus('Goals met', [[agents, `${r.met} of ${m.stores.length}`, squares(r.met, m.stores.length, m.stores.length)], [priced, one(r.met_tags), squares(r.met_tags, m.stores.length, m.stores.length)]]),
-      versus('Shoppers served', [[agents, `${r.served} of ${r.shoppers}`, squares(r.served, r.shoppers, Math.ceil(r.shoppers / 2))], [priced, one(r.served_tags), squares(r.served_tags, r.shoppers, Math.ceil(r.shoppers / 2))]]),
-      versus('Paid per $1 on the tag', [[agents, cents(paid), part(paid)], [priced, cents(tags), part(tags)]]),
-      versus('Stores’ profit', [[agents, whole(r.profit), amount(r.profit, most)], [priced, whole(r.profit_tags), amount(r.profit_tags, most)]])),
-    h('h3', { class: 'finish-h' }, 'How close each store came to its goal (2)'),
+      money_('Stores’ profit', (x) => x.profit), money_('Kept by shoppers (2)', (x) => x.kept), money_('Both together', (x) => whole(x.profit) + whole(x.kept)),
+      each('Shoppers served', (x) => `${one(x.served)} of ${r.shoppers}`, (x) => squares(x.served, r.shoppers, across)),
+      each('Paid per $1 on the tag', cents, (x) => part(x.cash / x.tags)),
+      each('Goals met', (x) => `${one(x.met)} of ${stores}`, (x) => squares(x.met, stores, stores))),
+    average ? overMany() : null,
+    h('h3', { class: 'finish-h' }, 'How close each store came to its goal (4)'),
     finishLine(m, r));
+}
+/** The averages of many other seasons, worked out by the same rules: one season is mostly luck. */
+let average = null;
+function overMany() {
+  const world = (name) => average.worlds.find((w) => w.name === name);
+  const rows = [['Frida Protocol', world('Frida Protocol')], ['Agents, price tags', world('Agents reading price tags')], ['People, price tags', world('People reading price tags')]];
+  const cell = (x) => h('td', { class: 'n' }, dollars(x));
+  return h('div', { class: 'many' }, h('h3', {}, `One season is luck. The averages of ${average.seasons} others (3)`),
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ['Stores’ profit', 'Kept by shoppers', 'Both together', 'Served'].map((x) => h('th', { class: 'n' }, x)))),
+      h('tbody', {}, rows.map(([name, w]) => h('tr', {}, h('th', { scope: 'row' }, name), cell(w.profit), cell(w.kept), cell(w.both), h('td', { class: 'n' }, w.served.toFixed(1)))))));
 }
 
 function drawShoppers(m, f) {
   const today = f.over ? info.calendar.days + 1 : dayOf(f.t);
-  const byId = new Map(m.shoppers.map((x) => [x.id, x]));
+  const byId = new Map(m.shoppers.map((x) => [x.id, x])), book = new Map((m.standing ?? []).map((x) => [x.job, x]));
   for (const o of shown.orders) {
-    const x = byId.get(o.id);
+    const x = byId.get(o.id), left = book.get(o.id);
     const done = x.t != null && (f.live || x.t <= f.t);
     const over = today > x.by, soon = today < x.from;
-    const text = done ? (x.paid != null ? `Paid ${money(x.paid)}` : 'Paid, sealed') : over ? 'Went without' : soon ? '' : 'Shopping';
-    const thought = !done && !over && !soon ? lastThought(x.id, f.t) : null;
+    const text = done ? (x.paid != null ? `Paid ${money(x.paid)}` : 'Paid, sealed') : over ? 'Went without' : soon ? '' : left && left.t <= f.t ? 'Standing order' : 'Shopping';
     const limit = x.limit != null && (done || over) ? `limit ${money(x.limit)}` : '';
-    const drawn = [text, thought, limit, shown.width].join('|');
+    const drawn = [text, limit].join('|');
     if (o.drawn === drawn) continue;
     o.drawn = drawn;
     o.el.className = `order${done ? ' won' : soon ? ' soon' : over ? ' over' : ''}`;
     o.state.textContent = text;
     o.limit.textContent = limit;
-    if (thought) quote(o.by, `${x.buyer}: `, plain(thought));
-    else quote(o.by, x.buyer);
   }
 }
 
-// ───────── what the agents say and think ─────────
-/** The recording's conversations by store and thoughts by order, each in the order they happened. */
-let heard = { byStore: new Map(), byOrder: new Map(), thoughts: new Map() };
+// ───────── what was said ─────────
+/** The recording's conversations by store and by order, each in the order they happened. */
+let heard = { byStore: new Map(), byOrder: new Map() };
 const grouped = (xs, key) => {
   const out = new Map();
   for (const x of xs) out.has(x[key]) ? out.get(x[key]).push(x) : out.set(x[key], [x]);
   return out;
 };
 const ms = (t) => t * (info.window_ms ?? 1);
-const lastThought = (id, t) => heard.thoughts.get(id)?.filter((x) => x.at <= ms(t)).at(-1)?.text ?? null;
 
-/** What was last said at a store, if that was in the last three days: what was done, and the words that went with it. */
+/** The last shopper to ask at a store, if that was in the last three days, and what came of it. */
 function overheard(slug, m, f) {
-  const e = heard.byStore.get(slug)?.filter((x) => x.at <= ms(f.t)).at(-1);
-  if (!e || f.over || ms(f.t) - e.at > ms(3 / info.calendar.days)) return ['', ''];
-  const x = m.shoppers.find((o) => o.id === e.job);
-  return [`${e.from === 'buyer' ? x.buyer : 'Store'}: ${words(e, x).replace(/^./, (c) => c.toLowerCase())}`, e.text ? plain(e.text) : ''];
+  const now = ms(f.t), e = heard.byStore.get(slug)?.filter((x) => x.at <= now).at(-1);
+  if (!e || f.over || now - e.at > ms(3 / info.calendar.days)) return '';
+  const x = m.shoppers.find((o) => o.id === e.job), said = heard.byStore.get(slug).filter((y) => y.job === e.job && y.at <= now);
+  const last = said.findLast((y) => y.type === 'offer'), bought = said.some((y) => y.type === 'order');
+  if (!last) return `${x.buyer} asks for ${x.goods}`;
+  return `${x.buyer}, ${x.goods}: ${bought ? `sold for ${usd(last.price)}` : `${last.final ? 'best and final' : 'opens at'} ${usd(last.price)}${said.some((y) => y.type === 'withdraw') ? ', no sale' : ''}`}`;
 }
-
-/** Words a cut quote shouldn't end on. */
-const WEAK = /\s(a|an|and|are|as|at|but|by|for|from|has|have|in|is|it|its|it’s|my|no|not|of|on|only|or|so|still|than|that|that’s|the|their|this|to|too|with|your)$/i;
-/** Write `before` and a quote after it, as much of the quote as fits. A cut one ends where the speaker paused, or else on a whole word, and one cut to a few words is left out. */
-function quote(el, before, text = '', gap = '') {
-  const key = [before, text, shown.width, el.clientWidth > 0].join('|');
-  if (el.quoted === key) return;
-  el.quoted = key;
-  const long = (words) => (el.textContent = words, el.scrollWidth > el.clientWidth || el.scrollHeight > el.clientHeight + 1);
-  if (!text) return void (el.textContent = before);
-  if (!long(`${before}${gap}“${text}”`)) return;
-  const all = text.split(' '), cut = (n) => {
-    let words = all.slice(0, n).join(' ');
-    while (WEAK.test(words)) words = words.replace(WEAK, '');
-    return words.split(' ').length < 4 ? before : /[.!?]$/.test(words) ? `${before}${gap}“${words}”` : `${before}${gap}“${words.replace(/[,;:]+$/, '')} …”`;
-  };
-  let some = 0, most = all.length - 1;
-  while (some < most) {
-    const n = Math.ceil((some + most) / 2);
-    if (long(cut(n))) most = n - 1;
-    else some = n;
-  }
-  const pause = all.slice(0, some).findLastIndex((w) => /[,;:.!?]$/.test(w)) + 1;
-  el.textContent = cut(pause >= 4 ? pause : some);
+/** One change of price, and why. */
+function noted(n, notes, st) {
+  if (n.prices.length !== 1) return n.why;
+  const [p] = n.prices, before = notes.slice(0, notes.indexOf(n)).findLast((x) => x.prices.some((y) => y.item === p.item))?.prices.find((y) => y.item === p.item);
+  const name = title(st.shelf.find((l) => l.item === p.item)?.one ?? p.item);
+  return `${name} ${!before ? 'at' : p.lowest < before.lowest ? 'down to' : 'up to'} ${usd(p.lowest)}. ${n.why}`;
 }
 
 /** Everything on the moment on show: a few times a second, on news from the arena, and as the handle is dragged. */
@@ -492,25 +485,18 @@ function draw() {
     drawShelf(row, f);
     drawGoal(row, f);
     const note = st.notes?.filter((n) => f.live || n.at <= ms(f.t)).at(-1);
-    if (note) quote(row.note, `${note.day.replace(/^(\w{3})\w*/, '$1')}: `, plain(note.why));
-    else quote(row.note, following ? 'Its manager’s reasons open when the season ends.' : '');
+    const why = note ? `${note.day.replace(/^(\w{3})\w*/, '$1')}: ${noted(note, st.notes, st)}` : following ? 'Its prices open when the season ends.' : '';
+    if (row.note.textContent !== why) row.note.textContent = why;
     const talks = f.live && !f.over ? m.talks.filter((t) => t.store === st.slug) : [];
     row.talk.hidden = f.over;
-    if (!f.live) {
-      const [did, words] = overheard(st.slug, m, f);
-      quote(row.talk, did, words, '. ');
-    } else quote(row.talk, ref && state.ref ? [...new Map(talks.map((t) => [t.agent, t.price]))].map(([a, p]) => `${a} ${usd(p)}`).join(', ')
-      : talks.length ? `${talks.length} sealed ${talks.length === 1 ? 'conversation' : 'conversations'}, ${talks.reduce((n, t) => n + t.n, 0)} messages` : '');
+    row.talk.textContent = !f.live ? overheard(st.slug, m, f) : ref && state.ref ? [...new Map(talks.map((t) => [t.agent, t.price]))].map(([a, p]) => `${a} ${usd(p)}`).join(', ')
+      : talks.length ? `${talks.length} sealed ${talks.length === 1 ? 'conversation' : 'conversations'}, ${talks.reduce((n, t) => n + t.n, 0)} messages` : '';
   }
   drawResults(m, f);
   drawShoppers(m, f);
   drawTape(m, f);
-  drawBoard(m, f);
-  const kids = [h('p', { class: 'sealed-note' }, following && m.state !== 'closed' ? 'Limits and leftover values are sealed until the season ends, as ' : 'Limits and leftover values were sealed before the season opened, as ', h('code', {}, `${m.hash.slice(0, 16)}…`))];
-  if (m.thoughts && f.live) {
-    const t = m.thoughts.at(-1);
-    kids.push(h('p', { class: 'heard' }, t ? `${t.agent}: “${plain(t.text)}”` : ''));
-  }
+  drawBook(m, f);
+  const kids = [h('p', { class: 'sealed-note' }, following && m.state !== 'closed' ? 'Limits, costs and records are sealed until the season ends, as ' : 'Limits, costs and records were sealed before the season opened, as ', h('code', {}, `${m.hash.slice(0, 16)}…`))];
   shown.foot.replaceChildren(...kids);
 }
 
@@ -527,7 +513,7 @@ function drawTape(m, f) {
   $('tape').tBodies[0].replaceChildren(...(deals.length ? deals.toReversed().slice(0, ROWS).map((d) => h('tr', { 'data-id': d.id, onclick: () => openDeal(d.id) },
     h('td', { class: 'quiet' }, short(dayOf(d.t))),
     h('td', {}, h('button', { type: 'button' }, d.buyer ?? 'Sealed')),
-    h('td', {}, d.goods, d.extras?.length ? h('span', { class: 'extra' }, ', delivered') : null),
+    h('td', {}, d.goods, d.extras?.length ? h('span', { class: 'extra' }, ', delivered') : d.via === 'swept' ? h('span', { class: 'extra' }, ', from the book') : null),
     h('td', {}, d.store_name),
     h('td', { class: 'n' }, d.paid == null ? h('span', { class: 'quiet' }, 'sealed') : money(d.paid)),
     h('td', { class: 'n quiet' }, money(d.list)),
@@ -540,7 +526,7 @@ function drawTape(m, f) {
   for (const v of [0, 0.25, 0.5, 0.75]) kids.push(s('line', { class: 'grid', x1: 0, x2: W - R, y1: y(v), y2: y(v) }), Object.assign(s('text', { x: W, y: y(v) + 4, 'text-anchor': 'end' }), { textContent: pc(v) }));
   kids.push(s('line', { class: 'tagline', x1: 0, x2: W - R, y1: y(1), y2: y(1) }), Object.assign(s('text', { x: W, y: y(1) + 4, 'text-anchor': 'end' }), { textContent: 'Price tag' }));
   for (const [at, name] of months()) kids.push(s('line', { class: 'grid', x1: x(at), x2: x(at), y1: y(0), y2: y(0) + 5 }), Object.assign(s('text', { x: x(at), y: HH - 4 }), { textContent: name }));
-  for (const d of deals) kids.push(d.cash != null ? s('circle', { class: 'deal', cx: x(d.t), cy: y(share(d)), r: 5 }) : s('line', { class: 'shut', x1: x(d.t), x2: x(d.t), y1: y(0) - 7, y2: y(0) }));
+  for (const d of deals) kids.push(d.cash != null ? s('circle', { class: d.via === 'swept' ? 'deal book' : 'deal', cx: x(d.t), cy: y(share(d)), r: 5 }) : s('line', { class: 'shut', x1: x(d.t), x2: x(d.t), y1: y(0) - 7, y2: y(0) }));
   for (const d of deals) {
     const hit = s('circle', { class: 'hit', cx: x(d.t), cy: d.cash != null ? y(share(d)) : y(0), r: 12 });
     hit.addEventListener('click', () => openDeal(d.id));
@@ -556,42 +542,33 @@ $('all').addEventListener('click', () => {
   draw();
 });
 
-// ───────── the buyers ─────────
-function drawBoard(m, f) {
-  const orders = new Map();
-  for (const x of m.shoppers) {
-    const o = orders.get(x.buyer) ?? { n: 0, got: 0 };
-    o.n++;
-    if (x.t != null && (f.live || x.t <= f.t)) o.got++;
-    orders.set(x.buyer, o);
-  }
-  const key = JSON.stringify([m.hash, f.over, info.board.agents.length, [...orders]]);
-  if (shown.board === key) return;
-  shown.board = key;
-  const about = new Map(info.board.agents.map((a) => [a.agent, a]));
-  const names = [...orders.keys()].sort((a, b) => (f.over ? (about.get(b)?.sharpness.value ?? 0) - (about.get(a)?.sharpness.value ?? 0) : a.localeCompare(b)));
-  for (const old of [...$('board').tBodies]) old.remove();
-  $('board').append(...names.map((name) => {
-    const a = about.get(name), o = orders.get(name), over = f.over && a;
-    const bar = h('i');
-    bar.style.width = pc(over ? Math.min(1, Math.max(0, a.sharpness.value)) : 0);
-    return h('tbody', { ...(a?.prompt ? { onclick: () => openBuyer(name) } : {}) },
-      h('tr', {}, h('td', {}, a?.prompt ? h('button', { type: 'button', class: 'name' }, name) : h('span', { class: 'name' }, name)),
-        h('td', { class: 'n quiet' }, `${o.got} of ${o.n}`), h('td', { class: 'n quiet' }, over && a.paid_share != null ? pc(a.paid_share) : ''), h('td', { class: 'n pct' }, over ? pc(a.sharpness.value) : '')),
-      h('tr', {}, h('td', { colspan: 4 }, h('div', { class: 'track' }, bar), h('p', { class: 'blurb' }, a?.blurb ?? ''))));
-  }));
+// ───────── the book ─────────
+/** Every standing order left by the moment on show, the $5 band stores saw it in, and what came of it. */
+function drawBook(m, f) {
+  const today = f.over ? info.calendar.days + 1 : dayOf(f.t), byId = new Map(m.shoppers.map((x) => [x.id, x]));
+  const rows = (m.standing ?? []).filter((x) => x.t <= f.t).sort((a, b) => a.t - b.t).map((x) => {
+    const o = byId.get(x.job), swept = x.fill && o.t <= f.t;
+    return [x, o, swept ? `${m.stores.find((st) => st.slug === x.fill.store).name}, ${short(dayOf(o.t))}` : today > o.by ? `Ran out ${short(o.by)}` : 'Waiting', swept];
+  });
+  const key = `${m.hash} ${rows.map((r) => r[2]).join('|')}`;
+  if (shown.book === key) return;
+  shown.book = key;
+  $('book').tBodies[0].replaceChildren(...(rows.length ? rows.map(([x, o, end, swept]) => h('tr', { onclick: () => openOrder(o.id) },
+    h('td', { class: 'quiet' }, short(dayOf(x.t))), h('td', {}, h('button', { type: 'button' }, o.goods)), h('td', { class: 'n' }, `${usd(x.band)} to ${usd(x.band + 500)}`), h('td', { class: swept ? 'end' : 'end quiet' }, end)))
+    : [h('tr', {}, h('td', { colspan: 4, class: 'quiet' }, 'No standing orders yet.'))]));
 }
 
 // ───────── dialogs ─────────
 const words = (e, d) => {
   const extras = e.extras?.length ? ` with ${e.extras.join(', ').toLowerCase()}` : '';
   if (e.type === 'request') return `Asks for ${d.goods}`;
-  if (e.type === 'counter') return `Bids ${usd(e.price)}${extras}`;
-  if (e.type === 'offer') return `${e.agreed ? 'Agreed at' : e.final ? 'Best and final' : 'Offers'} ${usd(e.price)}${extras}`;
+  // Its bid changes nothing here: a store's last price is the same whatever is bid.
+  if (e.type === 'counter') return `Asks for the best and final${extras}, bidding ${usd(e.price)}`;
+  if (e.type === 'offer') return `${e.agreed ? 'Agreed at' : e.final ? 'Best and final' : 'Opens at'} ${usd(e.price)}${extras}`;
   if (e.type === 'accept') return 'Accepts';
   if (e.type === 'order') return `Signs the order, ${usd(e.price)}`;
-  if (e.type === 'withdraw') return 'Walks away';
-  return 'Says no';
+  if (e.type === 'withdraw') return `Walks away${e.text ? `: ${e.text}` : ''}`;
+  return `Says no${e.text ? `: ${e.text}` : ''}`;
 };
 
 const canon = (v) => (v === null || typeof v !== 'object' ? JSON.stringify(v) : Array.isArray(v) ? `[${v.map(canon).join(',')}]` : `{${Object.keys(v).filter((k) => v[k] !== undefined).sort().map((k) => `${JSON.stringify(k)}:${canon(v[k])}`).join(',')}}`);
@@ -634,17 +611,17 @@ function ruler({ W, lowest, limit, tag, at, reach = [], label }) {
   return s('svg', { viewBox: `0 0 ${W} 122`, role: 'img', 'aria-label': label },
     s('line', { class: 'axis', x1: pad, x2: W - pad, y1: 98, y2: 98 }),
     ...Array.from({ length: Math.round((hi - lo) / step) + 1 }, (_, i) => lo + i * step).flatMap((c) => [s('line', { class: 'axis', x1: x(c), x2: x(c), y1: 98, y2: 103 }), s('text', { class: 'who', x: x(c), y: 118, 'text-anchor': 'middle' }, usd(c))]),
-    ...(tag == null ? [] : [s('line', { class: 'public', x1: x(tag), x2: x(tag), y1: 36, y2: 98 })]),
+    ...(tag == null ? [] : (zone.length > 1 && x(tag) > zone[0][1] - 4 && x(tag) < zone[1][0] + 4 ? [[36, 44], [64, 98]] : [[36, 98]]).map(([y1, y2]) => s('line', { class: 'public', x1: x(tag), x2: x(tag), y1, y2 }))),
     ...[a, b].map((p) => s('line', { class: 'own', x1: p, x2: p, y1: 36, y2: 98 })),
     ...zone.map(([p, q]) => s('line', { class: 'between', x1: p, x2: q, y1: 54, y2: 54 })),
     ...(zone.length > 1 ? [s('text', { class: 'who', x: mid, y: 58, 'text-anchor': 'middle' }, words)] : []),
-    ...labels(W, 12, [[a, `Store’s lowest ${usd(lowest)}`, 'store only'], [b, `Limit ${usd(limit)}`, 'shopper only'], ...(tag == null ? [] : [[x(tag), `Tag ${usd(tag)}`, 'everyone']])]),
+    ...labels(W, 12, [[a, `Store’s floor ${usd(lowest)}`, 'store only'], [b, `Limit ${usd(limit)}`, 'shopper only'], ...(tag == null ? [] : [[x(tag), `Tag ${usd(tag)}`, 'everyone']])]),
     ...at.map(([c, , hollow]) => s('circle', { class: hollow ? 'dot shut' : 'dot', cx: x(c), cy: 98, r: 6 })),
     ...labels(W, 84, at.map(([c, text]) => [x(c), text]), 'name over'));
 }
 
 /** A deal's two private numbers and its price, once both are public. Drawn at the size it's shown, so the words stay readable on a phone. */
-const zone = (d) => h('div', { class: 'range' }, ruler({ W: Math.min(560, innerWidth) - 56, lowest: d.best + d.paid - d.cash, limit: d.value, tag: d.list, at: [[d.paid, `Paid ${usd(d.paid)}`]], label: `The store would take ${usd(d.best + d.paid - d.cash)}, the limit is ${usd(d.value)}, the tag is ${usd(d.list)}, and it sold for ${usd(d.paid)}.` }));
+const zone = (d) => h('div', { class: 'range' }, ruler({ W: Math.min(560, innerWidth) - 56, lowest: d.best + d.paid - d.cash, limit: d.value, tag: d.list, at: [[d.paid, `Paid ${usd(d.paid)}`]], label: `The store’s floor is ${usd(d.best + d.paid - d.cash)}, the limit is ${usd(d.value)}, the tag is ${usd(d.list)}, and it sold for ${usd(d.paid)}.` }));
 
 /** A deal's own address: the start of its seal, so an old link never opens a different deal. */
 const linkOf = (d) => `#deal-${d.head.slice(0, 10)}`;
@@ -662,38 +639,33 @@ function show(...kids) {
   box.scrollTop = 0;
 }
 $('deal').addEventListener('click', (e) => e.target === $('deal') && $('deal').close());
-const instructions = (text) => [h('h3', {}, 'Its instructions'), h('div', { class: 'prompt' }, text)];
 
-/** A store: what its manager was told, and what it decided up to the moment on show. */
+/** A store: the rules its agent goes by, and every price it set up to the moment on show. */
 function openStore(slug) {
   const m = view?.m ?? state.market, f = frame(m), st = m.stores.find((x) => x.slug === slug), about = info.stores.find((x) => x.slug === slug);
   const notes = (st.notes ?? []).filter((n) => f.live || n.at <= ms(f.t));
-  const name = (item) => title(st.shelf.find((l) => l.item === item)?.one ?? item);
   const beside = f.over ? m.results?.stores.find((x) => x.slug === slug && x.score != null) : null;
-  show(h('h2', { id: 'deal-h' }, `${st.name}’s manager`), h('p', { class: 'sub' }, `Goal: ${st.goal.toLowerCase()}, target ${st.target}% ${OF[st.goal]}. It is a language model that sees only this store’s books.`), beside ? h('p', { class: 'sub' }, `It ended at ${beside.score}%. With price tags the store meets this goal in ${Math.round(beside.tags_met * 40)} of 40 runs.`) : null,
-    instructions(about.prompt), h('h3', {}, 'What it decided'),
-    notes.length ? h('ol', { class: 'notes' }, notes.map((n) => h('li', {}, h('time', {}, n.day.replace(/^(\w{3})\w*/, '$1')), h('div', {}, h('p', {}, said(n.why)),
-      n.prices.length ? h('p', { class: 'sub' }, n.prices.map((p) => `${name(p.item)} ${p.open === p.lowest ? usd(p.open) : `${usd(p.open)}, lowest ${usd(p.lowest)}`}`).join('. ')) : null)))) : h('p', { class: 'sub' }, 'Opens when the season ends.'));
-}
-function openBuyer(name) {
-  const a = info.board.agents.find((x) => x.agent === name);
-  show(h('h2', { id: 'deal-h' }, name), h('p', { class: 'sub' }, `${a.blurb} It is the same language model as the others, and sees only the order, the price tags and what stores answer.`), instructions(a.prompt));
+  show(h('h2', { id: 'deal-h' }, `${st.name}’s agent`), h('p', { class: 'sub' }, `Goal: ${st.goal.toLowerCase()}, target ${st.target}% ${OF[st.goal]}. It is code, and sees only this store’s books.`), beside ? h('p', { class: 'sub' }, `It ended at ${beside.score}%. With price tags the store meets this goal in ${Math.round(beside.tags_met * 40)} of 40 runs.`) : null,
+    h('h3', {}, 'Its rules'), h('div', { class: 'prompt' }, about.prompt), h('h3', {}, 'Its best and final prices'),
+    notes.length ? h('ol', { class: 'notes' }, notes.map((n) => h('li', {}, h('time', {}, n.day.replace(/^(\w{3})\w*/, '$1')), h('p', {}, `${noted(n, st.notes, st)}.`)))) : h('p', { class: 'sub' }, 'Opens when the season ends.'));
 }
 
-const bubble = (e, d, who) => h('li', { class: e.from === 'store' ? 'store-said' : '' }, h('time', {}, e.when ?? short(dayOf(e.at / info.window_ms))), e.from === 'mind' ? h('span', { class: 'thought' }, plain(e.text)) : h('div', { class: 'say' }, `${who ? `${who}: ` : ''}${words(e, d)}`, e.text ? h('q', {}, plain(e.text)) : null));
+const bubble = (e, d, who) => h('li', { class: e.from === 'store' ? 'store-said' : '' }, h('time', {}, e.when ?? short(dayOf(e.at / info.window_ms))), h('div', { class: 'say' }, `${who ? `${who}: ` : ''}${words(e, d)}`, e.type === 'counter' && e.text ? h('q', {}, plain(e.text)) : null));
 
-/** One shopper's order: its conversation when something was bought, everything its agent tried when nothing was. */
+/** One shopper's order: its conversation when something was bought, everything its agent heard when nothing was. */
 function openOrder(id) {
   const m = view?.m ?? state.market, f = frame(m), x = m.shoppers.find((o) => o.id === id);
   const done = x.t != null && (f.live || x.t <= f.t);
   if (done && x.deal) return openDeal(x.deal);
   if (following) return;
   const till = (e) => e.at <= ms(f.t);
-  const lines = [...(heard.byOrder.get(id) ?? []).filter(till), ...(heard.thoughts.get(id) ?? []).filter(till).map((t) => ({ ...t, from: 'mind' }))].sort((a, b) => a.at - b.at);
+  const lines = (heard.byOrder.get(id) ?? []).filter(till), left = m.standing?.find((s) => s.job === id && s.t <= f.t);
   const over = f.over || dayOf(f.t) > x.by;
   const store = (slug) => m.stores.find((st) => st.slug === slug).name;
   show(h('h2', { id: 'deal-h' }, `${title(x.goods)} for ${x.who}`), h('p', { class: 'sub' }, `Buyer: ${x.buyer}, from ${dated(x.from, 'long')} to ${dated(x.by, 'long')}. ${over ? `It bought nothing. The limit was ${usd(x.limit)}.` : 'Still shopping.'}`),
-    lines.length ? h('ol', { class: 'lines' }, lines.map((e) => bubble(e, x, e.from === 'mind' ? '' : e.from === 'store' ? store(e.store) : `To ${store(e.store)}`))) : h('p', { class: 'sub' }, 'Its order hasn’t come in yet.'));
+    lines.length ? null : h('p', { class: 'sub' }, dayOf(f.t) < x.from && !f.over ? 'Its order hasn’t come in yet.' : `On ${dated(x.from, 'long')} no store had enough left to sell it ${x.goods}.`),
+    left ? h('p', { class: 'sub' }, `It left a standing order on ${dated(dayOf(left.t), 'long')}. Stores saw ${x.quantity > 1 ? `${x.quantity} wanted` : 'one wanted'} between ${usd(left.band)} and ${usd(left.band + 500)}${x.quantity > 1 ? ' each' : ''}${x.limit / x.quantity >= left.band + 500 ? ', once its limit had fallen: the later this comes, the less it is worth' : ''}.${over ? ' None swept at a price that fit.' : ''}`) : null,
+    lines.length ? h('ol', { class: 'lines' }, lines.map((e) => bubble(e, x, e.from === 'store' ? store(e.store) : `To ${store(e.store)}`))) : null);
 }
 
 async function openDeal(id) {
@@ -710,11 +682,12 @@ async function openDeal(id) {
   ].flatMap(([k, v]) => [h('dt', {}, k), h('dd', {}, v)]));
   if (!d.lines) return show(h('h2', { id: 'deal-h' }, `${d.store_name} sold ${d.goods}, price sealed`), h('p', { class: 'sub' }, `One side asked to keep this conversation closed. It took ${d.messages} messages. Price tag ${usd(d.list)}.`), facts);
   const cut = d.list - d.cash, extras = d.extras.join(', ').toLowerCase();
-  const lines = [...d.lines.map((l) => ({ ...l.entry })), ...(d.thoughts ?? []).map((t) => ({ ...t, from: 'mind' }))].sort((a, b) => a.at - b.at);
+  const lines = d.lines.map((l) => l.entry), m = view?.m ?? state.market, x = m.shoppers.find((o) => o.deal === d.id), swept = d.via === 'swept' ? m.sweeps?.find((y) => y.orders.includes(x?.id)) : null;
   const checked = h('p', { class: 'checked', role: 'status' });
   if (!following) history.replaceState(null, '', linkOf(d));
   show(h('h2', { id: 'deal-h' }, `${d.store_name} sold ${d.goods} for ${usd(d.paid)}`),
-    h('p', { class: 'sub' }, `Buyer: ${d.buyer}, for ${d.who}, on ${d.day}. ${cut > 0 ? `${usd(cut)} under` : 'At'} the ${usd(d.list)} tag${extras ? `, plus ${extras}` : ''}. ${d.cash === d.best ? 'Exactly the store’s lowest price.' : `${usd(d.cash - d.best)} more than the store would have taken.`}`),
+    h('p', { class: 'sub' }, `Buyer: ${d.buyer}, for ${d.who}, on ${d.day}. ${cut > 0 ? `${usd(cut)} under` : 'At'} the ${usd(d.list)} tag${extras ? `, plus ${extras}` : ''}. ${d.cash === d.best ? 'Exactly the store’s floor.' : `${usd(d.cash - d.best)} above the store’s floor.`}`),
+    swept ? h('p', { class: 'sub' }, `Swept from the book at ${usd(swept.price)}${d.quantity > 1 ? ' each' : ''}: one price, whatever each order’s limit was.`) : null,
     d.value != null && d.cost != null ? [zone(d), h('p', { class: 'sub' }, `The limit is what it would have cost to ${d.instead}${extras ? `, plus what ${extras} is worth here` : ''}.`)] : [],
     h('ol', { class: 'lines' }, lines.map((e) => bubble(info.window_ms ? e : { ...e, when: `${(e.at / 1000).toFixed(1)} s` }, d))),
     h('button', { class: 'check', type: 'button', onclick: async () => {
@@ -727,58 +700,97 @@ async function openDeal(id) {
     } }, 'Copy a link to this deal'), checked, facts);
 }
 
-// ───────── one bargain ─────────
-/** The bargain on show: which it is, how many of its lines have been said, and when the next one is due. */
-let bargain = null;
-/** The season's bargains: those with room to bargain in first, the longest of them first. A sale without a bid is no bargain. */
-const roomy = (d) => (d.value - d.best - (d.paid - d.cash)) / d.list >= 0.15;
-const bargains = () => Object.values(info.deals).filter((d) => d.lines && d.value != null).map((d) => ({ d, bids: d.lines.filter((l) => l.entry.type === 'counter').length })).filter((x) => x.bids).sort((a, b) => roomy(b.d) - roomy(a.d) || b.bids - a.bids || a.d.t - b.d.t).map((x) => x.d);
-
-/** Show the `n`th bargain, from its first line, or whole when nothing should move. */
-function openBargain(n = 0) {
-  const all = bargains();
-  if (!all.length) return;
-  const d = all[n % all.length], lines = d.lines.map((l) => l.entry).filter((e) => e.type !== 'accept' && e.type !== 'order');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const figure = h('div', { class: 'range' }), talk = h('ol', { class: 'lines' }), end = h('p', { class: 'end', role: 'status' });
-  bargain = { d, lines, n, said: still ? lines.length + 1 : 0, due: 0, drawn: '', figure, talk, end };
-  $('bargain').replaceChildren(
-    h('div', {}, h('h2', { id: 'bargain-h' }, 'One bargain'),
-      h('p', { class: 'sub' }, `${d.store_name} has ${d.goods}, tagged ${usd(d.list)}. ${d.buyer} is shopping for ${d.who}, who would otherwise ${d.instead}. Neither side is told the other’s number: the least the store would take, and the most the shopper would pay. You see both.`),
-      h('div', { class: 'acts' }, h('button', { type: 'button', onclick: () => openBargain(n + 1) }, 'Next bargain'), h('button', { type: 'button', onclick: () => openDeal(d.id) }, 'Read all of it'))),
-    h('div', { class: 'stage' }, figure, talk, end));
-  $('bargain').hidden = false;
-  drawBargain();
+// ───────── one request ─────────
+/** The request on show: whose it is, how far it has got, and when the next step is due. */
+let request = null;
+/** What one shopper heard from every store that carries what it needs, for the whole order and without delivery. */
+function askedOf(x) {
+  const m = state.market, lines = heard.byOrder.get(x.id) ?? [], deal = info.deals[x.deal], when = lines[0]?.at / info.window_ms;
+  const stores = m.stores.flatMap((st) => {
+    const l = st.shelf.find((y) => y.item === x.item);
+    if (!l) return [];
+    const offers = lines.filter((e) => e.store === st.slug && e.type === 'offer' && !e.extras?.length && e.at <= lines[0].at + ms(1 / info.calendar.days));
+    const last = offers.find((e) => e.final), price = l.trace?.findLast((p) => p[0] <= when + 0.0005) ?? l.trace?.[0];
+    return [{ slug: st.slug, name: st.name, tag: l.list * x.quantity, open: offers[0]?.price, last: last?.price, floor: price?.[3] != null ? price[3] * x.quantity : null }];
+  });
+  return { x, stores, deal, swept: deal?.via === 'swept' ? m.sweeps.find((s) => s.orders.includes(x.id)) : null };
+}
+/** The requests worth watching: several stores that answered differently, with one filled from the book after each. */
+function requests() {
+  const all = state.market.shoppers.filter((x) => x.deal && !info.deals[x.deal].extras.length).map(askedOf);
+  const spread = (r) => { const xs = r.stores.flatMap((y) => y.last ?? []); return (Math.max(...xs) - Math.min(...xs)) / r.stores[0].tag; };
+  const heard_ = (r) => r.stores.filter((y) => y.last != null).length;
+  const asked = all.filter((r) => !r.swept && heard_(r) >= 3).sort((a, b) => heard_(b) - heard_(a) || spread(b) - spread(a)), book = all.filter((r) => r.swept).sort((a, b) => heard_(b) - heard_(a));
+  return asked.flatMap((r, i) => (book[i] ? [r, book[i]] : [r]));
 }
 
-/** A line stays up long enough to be read. */
-const reading = (e) => 1300 + 38 * (e?.text?.length ?? 0);
+/** Show the `n`th request from its first step, or finished when nothing should move. */
+function openRequest(n = 0) {
+  const all = requests();
+  if (!all.length) return;
+  const r = all[n % all.length], { x } = r, steps = stepsOf(r);
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const figure = h('div', { class: 'range' }), end = h('p', { class: 'end', role: 'status' });
+  request = { r, steps, step: still ? steps.length : 0, due: 0, drawn: '', figure, end };
+  $('request').replaceChildren(
+    h('div', {}, h('h2', { id: 'request-h' }, 'One request'),
+      h('p', { class: 'sub' }, `${x.buyer} needs ${x.goods} for ${x.who} by ${dated(x.by, 'long')}, and ${x.known ? 'has a record of orders kept' : 'has no record to show'}. It asks every store that carries it at once. No store hears the limit, the other offers, or who is asking. You see both sides.`),
+      h('div', { class: 'acts' }, h('button', { type: 'button', onclick: () => openRequest(n + 1) }, 'Next request'), h('button', { type: 'button', onclick: () => openDeal(x.deal) }, 'Read the messages'))),
+    h('div', { class: 'stage' }, figure, end, h('p', { class: 'key' },
+      h('span', {}, h('i', { class: 'k floor' }), 'Floor, store only'), h('span', {}, h('i', { class: 'k dot book' }), 'Opening price'), h('span', {}, h('i', { class: 'k dot' }), 'Best and final'), h('span', {}, h('i', { class: 'k tick' }), 'Price tag'))));
+  $('request').hidden = false;
+  drawRequest();
+}
+/** What happens, step by step, in words. */
+function stepsOf({ x, stores, deal, swept }) {
+  const n = stores.filter((s) => s.open != null).length, store = (slug) => stores.find((s) => s.slug === slug).name, left = state.market.standing.find((s) => s.job === x.id), under = x.limit > deal.paid ? `${usd(x.limit - deal.paid)} under its limit` : 'exactly its limit';
+  const least = Math.min(...stores.flatMap((s) => s.last ?? []));
+  const some = `Asks ${stores.length} stores at once.${n < stores.length ? ` ${n === stores.length - 1 ? 'One doesn’t' : `${stores.length - n} don’t`} have enough left.` : ''}`;
+  return [some, 'Each answers with an opening price.', 'Each gives its best and final. It would be the same whatever was bid.', ...(swept
+    ? [`None fits the limit, so it leaves a standing order until ${dated(x.by, 'long')}. Stores see ${x.quantity > 1 ? `${x.quantity} more` : 'one more'} wanted between ${usd(left.band)} and ${usd(left.band + 500)}${x.quantity > 1 ? ' each' : ''}.`, `On ${deal.day}, ${store(swept.store)} sweeps the book at ${usd(swept.price)}${x.quantity > 1 ? ' each' : ''}. ${x.buyer} pays ${usd(deal.paid)}, ${under}.`]
+    : [`${least < deal.paid ? `Another buyer gets the last one at ${usd(least)} first, so it takes the next` : 'Takes the lowest that fits'}: ${store(deal.store)} at ${usd(deal.paid)}, ${under}.`])];
+}
 
-function drawBargain() {
-  const b = bargain;
+/** Every store's answer on one scale: a row each, with the shopper's limit running down them all. */
+function answers(W, { x, stores, deal, swept }, step) {
+  const ROW = 30, TOP = 40, NAME = 62, PRICE = 54, H = TOP + stores.length * ROW, all = [x.limit, ...stores.flatMap((s) => [s.tag, s.floor ?? s.tag, s.last ?? s.tag]), ...(swept ? [deal.paid] : [])];
+  const from = Math.min(...all), to = Math.max(...all), wide_ = W - NAME - PRICE - 24;
+  const gap = STEPS.find((n) => (Math.ceil(to / n) - Math.floor(from / n)) * 52 <= wide_) ?? STEPS.at(-1), lo = Math.floor(from / gap) * gap, hi = Math.max(lo + gap, Math.ceil(to / gap) * gap);
+  const px = (c) => NAME + 12 + ((c - lo) / (hi - lo)) * wide_, over = step > 3;
+  return s('svg', { viewBox: `0 0 ${W} ${H + 26}`, style: `height: ${H + 26}px`, role: 'img', 'aria-label': `What ${stores.length} stores answered, beside a limit of ${usd(x.limit)}.` },
+    ...labels(W, 12, [[px(x.limit), `Limit ${usd(x.limit)}`, 'shopper only']]),
+    ...stores.flatMap((st, i) => {
+      const y = TOP + i * ROW + ROW / 2, mine = over && (swept ? step > 4 && st.slug === swept.store : st.slug === deal.store), quiet = over && !mine;
+      const price = mine && swept ? deal.paid : step > 2 ? st.last : step > 1 ? st.open : null;
+      return [
+        s('text', { class: mine ? 'name' : 'who', x: 0, y: y + 4 }, st.name), s('line', { class: 'axis', x1: px(lo), x2: px(hi), y1: y, y2: y }),
+        s('line', { class: 'public', x1: px(st.tag), x2: px(st.tag), y1: y - 8, y2: y + 8 }),
+        ...(st.floor != null && st.open != null ? [s('line', { class: 'own', x1: px(st.floor), x2: px(st.floor), y1: y - 8, y2: y + 8 })] : []),
+        ...(step > 2 && st.last != null ? [s('line', { class: quiet ? 'came quiet' : 'came', x1: px(st.open), x2: px(st.last), y1: y, y2: y })] : []),
+        ...(step > 1 && st.open != null ? [s('circle', { class: 'dot shut', cx: px(st.open), cy: y, r: 4.5 })] : []),
+        ...(step > 2 && st.last != null ? [s('circle', { class: quiet || (mine && swept) ? 'dot quiet' : 'dot', cx: px(st.last), cy: y, r: 5.5 })] : []),
+        ...(mine && swept ? [s('circle', { class: 'dot', cx: px(deal.paid), cy: y, r: 5.5 })] : []),
+        s('text', { class: mine ? 'name' : 'who', x: W, y: y + 4, 'text-anchor': 'end' }, st.open == null ? 'too few' : price != null ? money(price) : ''),
+      ];
+    }),
+    s('line', { class: 'own limit', x1: px(x.limit), x2: px(x.limit), y1: 34, y2: H }),
+    ...Array.from({ length: Math.round((hi - lo) / gap) + 1 }, (_, i) => lo + i * gap).map((c) => s('text', { class: 'who', x: px(c), y: H + 20, 'text-anchor': 'middle' }, usd(c))));
+}
+
+function drawRequest() {
+  const b = request;
   if (!b) return;
-  const box = $('bargain').getBoundingClientRect(), now = performance.now();
-  if (b.said <= b.lines.length && box.top < innerHeight * 0.85 && box.bottom > 0 && !$('deal').open && now >= b.due) {
-    b.said++;
-    b.due = now + reading(b.lines[b.said - 1]);
+  const box = $('request').getBoundingClientRect(), now = performance.now();
+  if (b.step < b.steps.length && box.top < innerHeight * 0.85 && box.bottom > 0 && !$('deal').open && now >= b.due) {
+    b.step++;
+    // A step stays up long enough to be read.
+    b.due = now + 1100 + 32 * b.steps[b.step - 1].length;
   }
-  const W = b.figure.clientWidth, key = `${b.said} ${W}`;
+  const W = b.figure.clientWidth, key = `${b.step} ${W}`;
   if (!W || b.drawn === key) return;
   b.drawn = key;
-  const { d, lines } = b, over = b.said > lines.length, heard = lines.slice(0, b.said);
-  // Everything is drawn as it was sold: when delivery came with it, prices named without it get its price added.
-  const extra = d.paid - d.cash, fee = extra || d.quantity * tidy(0.12 * (d.list / d.quantity));
-  const as = (e) => e.price + (extra && !e.extras?.length ? fee : 0) - (!extra && e.extras?.length ? fee : 0);
-  const last = (from) => heard.filter((e) => e.from === from && e.price != null).at(-1);
-  const least = d.best + extra, ask = last('store'), bid = last('buyer');
-  const at = over ? [[d.paid, `Deal ${usd(d.paid)}`]] : [...(ask ? [[as(ask), `Asked ${usd(as(ask))}`]] : []), ...(bid ? [[as(bid), `Bid ${usd(as(bid))}`, true]] : [])];
-  b.figure.replaceChildren(ruler({ W, lowest: least, limit: d.value, at, reach: lines.filter((e) => e.price != null).map(as), label: `The store would take ${usd(least)}. The shopper would pay up to ${usd(d.value)}.` }));
-  b.talk.replaceChildren(...heard.slice(-3).map((e) => bubble(e, d)));
-  // Long lines leave room for two: a bubble is shown whole or not at all.
-  while (b.talk.children.length > 1 && b.talk.firstChild.offsetTop < b.talk.offsetTop) b.talk.firstChild.remove();
-  const above = d.cash - d.best, under = d.value - d.paid;
-  b.end.replaceChildren(...(over ? [`${above > 0 ? `${usd(above)} more than the store would have taken` : 'Exactly the least the store would have taken'}, and ${usd(under)} less than the shopper would have paid.`,
-    ...(bid && as(bid) > d.paid ? [` The ${usd(as(bid))} bid didn’t raise it: a store’s last price is the same whatever was bid (`, h('a', { href: '/protocol/#patience' }, '3.3'), ').'] : []), lines.some((e) => e.from === 'buyer' && e.price != null && as(e) > d.value) ? ' The limit falls a little every day, and was higher when that bid was made.' : '', extra ? ' Prices here include delivery.' : ''] : []));
+  b.figure.replaceChildren(answers(W, b.r, b.step));
+  b.end.textContent = b.steps[b.step - 1] ?? '';
 }
 
 // ───────── start ─────────
@@ -793,13 +805,18 @@ async function playBack() {
   const res = await fetch('season.json');
   if (!res.ok) throw new Error(`season.json: ${res.status}`);
   info = await res.json();
-  heard = { byStore: grouped(info.feed, 'store'), byOrder: grouped(info.feed, 'job'), thoughts: grouped(info.thoughts, 'job') };
+  heard = { byStore: grouped(info.feed, 'store'), byOrder: grouped(info.feed, 'job') };
   state = { market: info.market };
-  const { played } = info;
-  $('played').textContent = `(3) Every manager and buyer is ${played.model}, a language model, working from the instructions you can open. They played this season once, on ${new Date(`${played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}, in ${played.calls} decisions. Nothing they did was scripted. In the guide, code sets a store’s prices from its stock; here a model does. The goods are made up. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.`;
+  average = await fetch('average.json').then((r) => (r.ok ? r.json() : null), () => null);
+  if (average) {
+    const { tie } = average.worlds.find((w) => w.name === 'Frida Protocol');
+    $('ads').replaceChildren(`(3) Worked out by the same rules, without the wire. No world here pays for advertising. Stores break even with price tags once those tags cost ${Math.round(100 * tie)}% of sales in ads. The guide puts ads at 25 to 35% of revenue (`, h('a', { href: '../#what-changes' }, '1.2'), ').');
+  }
+  const link = (to, text) => h('a', { href: `../#${to}` }, text);
+  $('played').replaceChildren(`(5) Stores price with the SDK’s reference policy (`, link('inventory-melts', '2.3'), `) and buyers use its negotiate() (`, link('competition', '3.4'), `), both unchanged. This season was played once, on ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.`);
   view = { m: state.market, t: 0, playing: false, at: performance.now() };
   draw();
-  openBargain();
+  openRequest();
   openLinked();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const seen = new IntersectionObserver(([e]) => {
@@ -815,7 +832,7 @@ async function load() {
   if (!res.ok) throw new Error(`the arena answered ${res.status}`);
   info = await res.json();
   $('market').querySelector('.down')?.remove();
-  $('played').textContent = '(3) This season is being played now. Every manager and buyer is a language model, working from the instructions you can open.';
+  $('played').textContent = '(5) This season is being played now. Stores price with the SDK’s reference policy and buyers use its negotiate(), both unchanged.';
 }
 
 function listen() {
@@ -853,6 +870,6 @@ async function start() {
 start();
 setInterval(() => {
   draw();
-  if (info) drawBargain();
+  if (info) drawRequest();
 }, 100);
 addEventListener('resize', draw);
