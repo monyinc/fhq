@@ -343,12 +343,13 @@ function overMany() {
   $('ads').replaceChildren(`With price tags, people mostly look in one store, and agents look in all of them, every day. Tags are marked down as usual: 25% off, then 50%, then 75%. None of the three pays for advertising. Stores break even with price tags once those tags cost ${Math.round(100 * ours.tie)}% of sales in ads. The guide puts ads at 25 to 35% of revenue (`, h('a', { href: '../#what-changes' }, '1.2'), ').');
 }
 
+/** How each order ended. The list sits far from the playback, so only a season being played now fills it in as it goes. */
 function drawShoppers(m, f) {
-  const today = f.over ? info.calendar.days + 1 : dayOf(f.t);
+  const ended = f.over || !following, today = ended ? info.calendar.days + 1 : dayOf(f.t);
   const byId = new Map(m.shoppers.map((x) => [x.id, x])), book = new Map((m.standing ?? []).map((x) => [x.job, x])), sale = new Map(m.deals.map((d) => [d.id, d]));
   for (const o of shown.orders) {
     const x = byId.get(o.id), left = book.get(o.id);
-    const done = x.t != null && (f.live || x.t <= f.t);
+    const done = x.t != null && (ended || f.live || x.t <= f.t);
     const over = today > x.by, soon = today < x.from;
     const text = done ? (x.paid != null ? `Paid ${money(x.paid)}` : 'Paid, sealed') : over ? 'Went without' : soon ? '' : left && left.t <= f.t ? 'Standing order' : 'Shopping';
     const limit = x.limit != null && (done || over) ? `limit ${money(x.limit)}` : '';
@@ -524,18 +525,15 @@ function openStore(slug) {
 const bubble = (e, d, who) => h('li', { class: e.from === 'store' ? 'store-said' : '' }, h('time', {}, e.when ?? short(dayOf(e.at / info.window_ms))), h('div', { class: 'say' }, `${who ? `${who}: ` : ''}${words(e, d)}`, e.type === 'counter' && e.text ? h('q', {}, plain(e.text)) : null));
 
 /** One shopper's order: its conversation when something was bought, everything its agent heard when nothing was. */
-function openOrder(id, ended = false) {
+function openOrder(id) {
   const m = view?.m ?? state.market, f = frame(m), x = m.shoppers.find((o) => o.id === id);
-  const done = x.t != null && (ended || f.live || x.t <= f.t);
-  if (done && x.deal) return openDeal(x.deal);
+  if (x.t != null && x.deal && (!following || f.live || x.t <= f.t)) return openDeal(x.deal);
   if (following) return;
-  const till = (e) => e.at <= ms(f.t);
-  const lines = (heard.byOrder.get(id) ?? []).filter(till), left = m.standing?.find((s) => s.job === id && s.t <= f.t);
-  const over = f.over || dayOf(f.t) > x.by;
+  const lines = heard.byOrder.get(id) ?? [], left = m.standing?.find((s) => s.job === id);
   const store = (slug) => m.stores.find((st) => st.slug === slug).name;
-  show(h('h2', { id: 'deal-h' }, `${title(x.goods)} for ${x.who}`), h('p', { class: 'sub' }, `Buyer: ${x.buyer}, from ${dated(x.from, 'long')} to ${dated(x.by, 'long')}. ${over ? `It bought nothing. The limit was ${usd(x.limit)}.` : 'Still shopping.'}`),
-    lines.length ? null : h('p', { class: 'sub' }, dayOf(f.t) < x.from && !f.over ? 'Its order hasn’t come in yet.' : `On ${dated(x.from, 'long')} no store had enough left to sell it ${x.goods}.`),
-    left ? h('p', { class: 'sub' }, `It left a standing order on ${dated(dayOf(left.t), 'long')}. Stores saw ${x.quantity > 1 ? `${x.quantity} wanted` : 'one wanted'} between ${usd(left.band)} and ${usd(left.band + 500)}${x.quantity > 1 ? ' each' : ''}${x.limit / x.quantity >= left.band + 500 ? ', once its limit had fallen: the later this comes, the less it is worth' : ''}.${over ? ' None swept at a price that fit.' : ''}`) : null,
+  show(h('h2', { id: 'deal-h' }, `${title(x.goods)} for ${x.who}`), h('p', { class: 'sub' }, `Buyer: ${x.buyer}, from ${dated(x.from, 'long')} to ${dated(x.by, 'long')}. It bought nothing. The limit was ${usd(x.limit)}.`),
+    lines.length ? null : h('p', { class: 'sub' }, `On ${dated(x.from, 'long')} no store had enough left to sell it ${x.goods}.`),
+    left ? h('p', { class: 'sub' }, `It left a standing order on ${dated(dayOf(left.t), 'long')}. Stores saw ${x.quantity > 1 ? `${x.quantity} wanted` : 'one wanted'} between ${usd(left.band)} and ${usd(left.band + 500)}${x.quantity > 1 ? ' each' : ''}${x.limit / x.quantity >= left.band + 500 ? ', once its limit had fallen: the later this comes, the less it is worth' : ''}. None swept at a price that fit.`) : null,
     lines.length ? h('ol', { class: 'lines' }, lines.map((e) => bubble(e, x, e.from === 'store' ? store(e.store) : `To ${store(e.store)}`))) : null);
 }
 
@@ -588,7 +586,7 @@ async function playBack() {
   average = await fetch('average.json').then((r) => (r.ok ? r.json() : null), () => null);
   if (average) overMany();
   // A season played with other stock has other order numbers: a caption’s button opens one of this season’s.
-  for (const b of document.querySelectorAll('[data-order]')) b.addEventListener('click', () => openOrder(state.market.shoppers[b.dataset.order - 1].id, true));
+  for (const b of document.querySelectorAll('[data-order]')) b.addEventListener('click', () => openOrder(state.market.shoppers[b.dataset.order - 1].id));
   const link = (to, text) => h('a', { href: `../#${to}` }, text);
   $('played').replaceChildren(`Stores price with the SDK’s reference policy (`, link('inventory-melts', '2.3'), `) and buyers use its negotiate() (`, link('competition', '3.4'), `). This season was played on ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.`);
   view = { m: state.market, t: 0, playing: false, at: performance.now() };

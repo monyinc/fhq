@@ -47,10 +47,29 @@
 
   <!-- The guide's column, at the guide's width. -->
   <div class="guide">
-    <!-- About the recorded season only: hidden while the page follows one being played. -->
-    <div class="recorded">
-    <p>This is a small made-up market, open from October to December. Each store has stock to sell by a last day, and one goal. Each shopper has one thing to buy, a deadline, and a limit they keep to themselves. Their agents settle every price in private, the way <a href="../">the guide</a> proposes.</p>
+    <!-- "recorded": about the recorded season only, hidden while the page follows one being played. -->
+    <p class="recorded">This is a small made-up market, open from October to December. Each store has stock to sell by a last day, and one goal. Each shopper has one thing to buy, a deadline, and a limit they keep to themselves. Their agents settle every price in private, the way <a href="../">the guide</a> proposes.</p>
 
+    <section aria-labelledby="season-h">
+      <h2 id="season-h">Watch the season</h2>
+      <p>Three months in one minute. A full bar means the store has reached its goal. Pick a store to see its stock and its private prices.</p>
+      <p id="status" class="under" role="status" hidden></p>
+      <!-- Stays in view while the stores scroll under it. -->
+      <div id="timeline" class="timeline" hidden>
+        <p id="clock" class="clock"></p>
+        <div class="play"><button id="live" type="button" hidden>Back to live</button><button id="play" type="button">Replay</button></div>
+        <div id="bar" class="bar">
+          <div id="months" aria-hidden="true"></div>
+          <input id="scrub" type="range" min="0" step="0.05" aria-label="Day of the season">
+          <span id="handle" class="handle" aria-hidden="true"></span>
+        </div>
+        <p id="count" class="sub"></p>
+        <p id="latest" class="sub"></p>
+      </div>
+      <div id="market" class="market"></div>
+    </section>
+
+    <div class="recorded">
     <h2 id="results">Results</h2>
     <figure>
       <a href="photos/stores-met-their-goal.png"><img src="photos/stores-met-their-goal.png" width="2160" height="2220" loading="lazy" decoding="async" alt="6 of 12 stores met their goal. Each store had one goal, set at what a store like it averages with price tags. A full bar means it got there. Most profit made $106, needed $65; Best margin kept 50¢ per $1, needed 35¢; Most profit made $106, needed $75; Highest sales took in $141, needed $110; Sell out sold 6 of 7, needed 5; Best margin kept 48¢ per $1, needed 46¢; Highest sales took in $101, needed $103; Highest sales took in $171, needed $219; Sell out sold 2 of 4, needed 3; Most profit made $38, needed $65; Sell out sold 2 of 7, needed 5; Best margin sold nothing."></a>
@@ -92,25 +111,6 @@
       <figcaption>The guide calls this a standing order (<a href="../#order-book">2.5</a>). Three of the 37 sales came from one. <button type="button" class="link" data-order="46">Read this deal’s messages</button></figcaption>
     </figure>
     </div>
-
-    <section aria-labelledby="season-h">
-      <h2 id="season-h">Watch the season</h2>
-      <p>Three months in one minute. A full bar means the store has reached its goal. Pick a store to see its stock and its private prices.</p>
-      <p id="status" class="under" role="status" hidden></p>
-      <!-- Stays in view while the stores scroll under it. -->
-      <div id="timeline" class="timeline" hidden>
-        <p id="clock" class="clock"></p>
-        <div class="play"><button id="live" type="button" hidden>Back to live</button><button id="play" type="button">Replay</button></div>
-        <div id="bar" class="bar">
-          <div id="months" aria-hidden="true"></div>
-          <input id="scrub" type="range" min="0" step="0.05" aria-label="Day of the season">
-          <span id="handle" class="handle" aria-hidden="true"></span>
-        </div>
-        <p id="count" class="sub"></p>
-        <p id="latest" class="sub"></p>
-      </div>
-      <div id="market" class="market"></div>
-    </section>
 
     <section id="shoppers" aria-labelledby="shoppers-h" hidden></section>
 
