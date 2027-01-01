@@ -111,8 +111,16 @@ function buildMarket(m) {
     const state = h('button', { type: 'button', class: 'said', onclick: () => openOrder(x.id) }), limit = h('span', { class: 'limit' }), where = h('span', { class: 'where' });
     return { id: x.id, state, limit, where, drawn: '', el: h('div', { class: 'order' }, h('span', { class: 'when' }, short(x.from)), h('span', { class: 'need' }, h('b', {}, title(x.goods)), ` for ${x.who}`), where, limit, state) };
   });
+  const more = h('button', { type: 'button', class: 'more' }), label = (all) => { more.textContent = all ? 'Show fewer' : `Show all ${orders.length}`; more.setAttribute('aria-expanded', all); };
+  label($('shoppers').classList.contains('all'));
+  more.addEventListener('click', () => {
+    const at = more.getBoundingClientRect().top, all = $('shoppers').classList.toggle('all');
+    label(all);
+    // Forty rows go from above the button: it stays where it was pressed.
+    if (!all) scrollBy({ top: more.getBoundingClientRect().top - at, behavior: 'instant' });
+  });
   $('shoppers').replaceChildren(h('h2', { id: 'shoppers-h' }, 'Every order'), h('p', {}, 'The day each order came in, and how it ended. Pick one to read what its agent and the stores said.'), h('div', { class: 'orders' }, orders.map((o) => o.el)),
-    h('button', { type: 'button', class: 'more', onclick: (e) => { $('shoppers').classList.add('all'); e.currentTarget.remove(); } }, `Show all ${orders.length}`));
+    more);
   $('sealed').replaceChildren(following && m.state !== 'closed' ? 'Limits, costs and records are sealed until the season ends, as ' : 'Limits, costs and records were sealed before the season opened, as ', h('code', {}, `${m.hash.slice(0, 16)}…`));
   $('shoppers').hidden = false;
   buildTimeline();
