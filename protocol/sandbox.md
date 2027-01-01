@@ -29,7 +29,7 @@ Figure 12. Two stores on the same policy. Store A never had the lowest best and 
 
 ## 5.2 What happened
 
-Seven of the twelve stores met their goal, and 49 of the fifty shoppers got what they needed. Across all 49 deals, no store sold below its floor, and no shopper exceeded their spending limit. Two stores sold nothing: with nothing to run out of, the cheapest store can serve everyone who asks.
+Seven of the twelve stores met their goal, and 49 of the fifty shoppers got what they needed. Across all 49 deals, no store sold below cost, and no shopper exceeded their spending limit. Two stores sold nothing: with nothing to run out of, the cheapest store can serve everyone who asks.
 
 The same fifty shoppers had been here twice before, when stores had only the stock they opened with. On December 29, four stores met their goal. Stores that wanted the best margin had held the full tag to a product’s last day, and two of them were left with a Christmas tree that shoppers had asked for. So we changed the reference policy: in a product’s last two weeks, those stores now price like the ones that want the most profit, and any store can sweep the book. Played again on January 1, both trees sold, six stores met their goal, and 37 shoppers were served. Then we let stores sell first and order in after, which is how 48 of the 49 sales here happened.
 

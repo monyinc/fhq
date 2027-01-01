@@ -587,14 +587,128 @@ function show(...kids) {
 }
 $('deal').addEventListener('click', (e) => e.target === $('deal') && $('deal').close());
 
-/** A store: the rules its agent goes by, and every price it set up to the moment on show. */
+// ───────── inside an agent ─────────
+/** Used from the day they come, so worth less the later that is. Everything else is for one day. */
+const FADES = new Set(['chair', 'jacket', 'lights', 'tree', 'sweater']);
+/** What every buyer's agent ran in the recorded season, word for word (fridaprotocol, arena/template/arena.ts). */
+const ROUTINE = ['/** Ask every store again each day until one sells within your limit. In between, a standing order waits in the book. */', `
+async everyDay(): Promise<Bought | null> {
+  while (!this.bought && this.left() > 0) if (!(await this.negotiate())) await this.stand(true);
+  return this.bought;
+}`];
+const NO_MODEL = 'This agent is code, not a language model, so it has no system prompt.';
+/** Which parts are open, by name. They stay that way from one agent to the next. */
+const opened = new Map();
+const part = (name, open, ...kids) => {
+  const on = opened.get(name) ?? open, box = h('div', { class: 'in', hidden: !on }, kids);
+  return h('section', { class: 'part' }, h('h3', {}, h('button', { type: 'button', 'aria-expanded': String(on), onclick: (e) => {
+    const to = box.hidden || e.currentTarget.getAttribute('aria-expanded') !== 'true';
+    opened.set(name, to);
+    e.currentTarget.setAttribute('aria-expanded', to);
+    fold(box, to);
+  } }, name)), box);
+};
+const facts = (rows) => h('dl', {}, rows.filter(Boolean).flatMap(([k, ...v]) => [h('dt', {}, k), h('dd', {}, v)]));
+const source = (to, text) => h('a', { href: to, target: '_blank', rel: 'noopener' }, text);
+/** Which agent is on show, and a way to the others. */
+const pick = (label, options, on, go) => h('label', { class: 'pick' }, h('select', { 'aria-label': label, onchange: (e) => {
+  go(e.currentTarget.value);
+  $('deal').querySelector('select').focus();
+} }, options.map(([value, text]) => h('option', { value, selected: value === on }, text))));
+const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+const need = (x) => `${title(x.goods)} for ${x.who}`;
+/** What a store has to do to meet its goal. */
+const TASK = { 'Sell out': (n) => `Sell ${n}% of its stock`, 'Highest sales': (n) => `Take in ${n}% of what an ordinary season’s stock would bring at its price tags`, 'Best margin': (n) => `Keep ${n}% of its sales as profit`, 'Most profit': (n) => `Make a profit of ${n}% of what an ordinary season’s stock would bring at its price tags` };
+
+/** A store's agent: what it goes by, what it has in front of it, and what it did. While a season is on, only what is public. */
 function openStore(slug) {
   const m = view?.m ?? state.market, f = frame(m), st = m.stores.find((x) => x.slug === slug), about = info.stores.find((x) => x.slug === slug);
-  const notes = (st.notes ?? []).filter((n) => f.live || n.at <= ms(f.t));
-  const beside = f.over ? m.results?.stores.find((x) => x.slug === slug && x.score != null) : null;
-  show(h('h2', { id: 'deal-h' }, `${st.name}’s agent`), h('p', { class: 'sub' }, `Goal: ${st.goal.toLowerCase()}, target ${st.target}% ${OF[st.goal]}. It is code, and sees only this store’s books.`), beside ? h('p', { class: 'sub' }, `It ended at ${beside.score}%. With price tags the store meets this goal in ${Math.round(beside.tags_met * 40)} of 40 runs.`) : null,
-    h('h3', {}, 'Its rules'), h('div', { class: 'prompt' }, about.prompt), h('h3', {}, 'Its best and final prices'),
-    notes.length ? h('ol', { class: 'notes' }, notes.map((n) => h('li', {}, h('time', {}, n.day.replace(/^(\w{3})\w*/, '$1')), h('p', {}, `${noted(n, st.notes, st)}.`)))) : h('p', { class: 'sub' }, 'Opens when the season ends.'));
+  const notes = (st.notes ?? []).filter((n) => !following || f.live || n.at <= ms(f.t)), end = m.results?.stores?.find((x) => x.slug === slug && x.score != null);
+  const sales = m.deals.filter((d) => d.store === slug), units = sales.reduce((n, d) => n + d.quantity, 0), open = st.shelf[0].bought != null;
+  show(h('h2', { id: 'deal-h' }, 'Inside a store’s agent'), pick('Store', m.stores.map((x) => [x.slug, `${x.name}, ${x.specialty.toLowerCase()}, ${x.goal.toLowerCase()}`]), slug, openStore),
+    part('Instructions', true, h('p', { class: 'sub' }, `${NO_MODEL} This is the policy it runs, in the words published with the season.`), h('div', { class: 'prompt' }, about.prompt)),
+    part('What it was given', true, facts([
+      ['Goal', st.goal],
+      ['Target', `${TASK[st.goal](st.target)}. That is what ${st.specialty.toLowerCase()} stores average with price tags and fixed stock, over 400 other simulated seasons.`],
+      open && info.restocking && ['Opening stock', 'None. It can reorder on any day, and goods come seven days later.'],
+      ['Every night', 'Its own stock and sales, what an ordinary year sells, and how many units shoppers want in each $5 band of standing orders.'],
+      ['When asked', 'The product, the quantity, the deadline, and whether the buyer has kept past orders.'],
+    ]), h('div', { class: 'scroll' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Product'), h('th', { class: 'n' }, 'Tag'), open ? [h('th', { class: 'n' }, 'Cost'), h('th', { class: 'n' }, 'If unsold')] : null, h('th', { class: 'n' }, 'Last day'))),
+      h('tbody', {}, st.shelf.map((l) => h('tr', {}, h('td', {}, title(l.one)), h('td', { class: 'n' }, usd(l.list)), open ? [h('td', { class: 'n' }, usd(l.bought)), h('td', { class: 'n' }, usd(l.cost))] : null, h('td', { class: 'n' }, short(l.ends)))))))),
+    part('What it never saw', false, h('p', {}, 'Any shopper’s exact ceiling, who was asking, or what the other stores charge.')),
+    part('What it did', false, end ? h('p', {}, `${units ? `It sold ${count(units, 'unit')} in ${count(sales.length, 'order')}` : 'It sold nothing'}, and ${end.met ? 'met' : 'missed'} its goal at ${end.score}%. With price tags it meets it in ${Math.round(end.tags_met * 40)} of 40 runs.`) : null, h('p', { class: 'sub' }, 'Each change to a best and final price, and why:'),
+      notes.length ? h('ol', { class: 'notes' }, notes.map((n) => h('li', {}, h('time', {}, n.day.replace(/^(\w{3})\w*/, '$1')), h('p', {}, `${noted(n, st.notes, st)}.`)))) : h('p', { class: 'sub' }, 'Opens when the season ends.')));
+}
+
+/** A buyer's agent, in the recorded season: one shopper's order, and how it went. */
+function openBuyer(id) {
+  const m = state.market, x = m.shoppers.find((o) => o.id === id), d = m.deals.find((y) => y.id === x.deal), left = m.standing.find((y) => y.job === id);
+  const said = heard.byOrder.get(id) ?? [], first = dayOf(said[0].at / info.window_ms), last = dayOf(said.at(-1).at / info.window_ms), fades = FADES.has(x.item);
+  /** Each store's own last price, as first heard. One that later sells to a standing order has another. */
+  const asked = m.stores.flatMap((st) => {
+    const l = st.shelf.find((y) => y.item === x.item), e = said.find((y) => y.store === st.slug && y.type === 'offer' && y.final);
+    return l && e ? [{ st, tag: l.list * x.quantity, price: e.price }] : [];
+  }).sort((p, q) => p.price - q.price);
+  const many = x.quantity > 1, [they, them] = many ? ['they', 'them'] : ['it', 'it'];
+  const seen = left && `No price fit, so it left a standing order. Stores saw ${many ? `${x.quantity} wanted` : 'one wanted'} between ${usd(left.band)} and ${usd(left.band + 500)}${many ? ' each' : ''}.`;
+  show(h('h2', { id: 'deal-h' }, 'Inside a buyer’s agent'), pick('Shopper', m.shoppers.map((o) => [o.id, need(o)]), id, openBuyer),
+    part('Instructions', true, h('p', { class: 'sub' }, `${NO_MODEL} This is the whole routine it ran.`), h('div', { class: 'prompt' }, h('span', { class: 'said-of' }, ROUTINE[0]), ROUTINE[1]),
+      h('p', { class: 'sub' }, h('code', {}, 'negotiate()'), ' asks every store that carries the product at once, and buys at the lowest final price within the limit. ', h('code', {}, 'stand()'), ' leaves a standing order until the next day.')),
+    part('What it was given', true, facts([
+      ['Order', `${title(x.goods)}, from one store`],
+      ['For', title(x.who)],
+      ['Price ceiling', `${usd(x.limit)}${fades ? `${d ? ' on the day it arrived' : ''}. It falls a little each day, by up to 25% at the deadline.` : ''}`],
+      ['Received', dated(x.from, 'long')],
+      ['Deadline', `${dated(x.by, 'long')}. Later than that, it is worth nothing.`],
+      ['Track record', x.known ? 'Five past orders kept, signed by a witness' : 'None, so it gets at most 10% off a store’s opening price'],
+      ['Stores', `${asked.map((y) => y.st.name.replace('Store ', '')).sort().join(', ')}, with their price tags`],
+    ])),
+    part('What it never saw', false, h('p', {}, 'How low any store would go, what it had in stock, what its goal was, or who else was shopping.')),
+    part('What it did', true, h('p', {}, `It asked ${count(asked.length, 'store')} ${first === last ? `on ${dated(first, 'long')}` : `every day from ${dated(first, 'long')} to ${dated(last, 'long')}`}. ${seen ? `${seen} ` : ''}${!d ? 'No store filled it, so it bought nothing.' : left ? `${d.store_name} ordered ${many ? 'them' : 'one'} in and sold ${them} for ${usd(d.paid)}.` : `It bought from ${d.store_name} for ${usd(d.paid)}${d.cash < d.list ? `, ${pc(1 - d.cash / d.list)} under the tag` : ', the full tag'}${d.arrives ? `. The store ordered ${them} in, and ${they} arrived on ${dated(d.arrives, 'long')}` : ''}.`}`),
+      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Store'), h('th', { class: 'n' }, 'Tag'), h('th', { class: 'n' }, 'Best and final'))), h('tbody', {}, asked.map((y) => h('tr', { class: d && !left && d.store === y.st.slug ? 'won' : null }, h('td', {}, y.st.name), h('td', { class: 'n' }, usd(y.tag)), h('td', { class: 'n' }, usd(y.price)))))),
+      h('button', { class: 'link', type: 'button', onclick: () => openOrder(id) }, d ? 'Read this deal’s messages' : 'Read its messages')));
+}
+
+/** The market itself: its settings as recorded, what the referee holds everyone to, and what was made up. */
+function openMarket() {
+  const m = state.market;
+  show(h('h2', { id: 'deal-h' }, 'Inside the market'), h('p', { class: 'sub lead' }, `${m.stores.length} stores, ${m.shoppers.length} shoppers, and ${new Set(m.stores.flatMap((st) => st.shelf.map((l) => l.item))).size} products.`),
+    part('Settings', true, h('p', { class: 'sub' }, 'As the recorded season saved them.'), h('div', { class: 'prompt' }, settings()), facts([
+      ['days', 'A reorder takes seven days to arrive.'],
+      ['later', 'A store can sell first and order the goods after.'],
+      ['book', 'One store fills each standing order.'],
+      ['over_cost', 'A standing order has to pay 15% over cost before a store orders in for it.'],
+    ])),
+    part('Rules', true, facts([
+      ['Orders', 'One product, from one store, by its deadline. Late is worth nothing.'],
+      ['Ceilings', 'No shopper pays over their ceiling.'],
+      ['Price tags', 'No store sells above its tag, or below its lowest price that day.'],
+      ['Cost', 'Goods ordered in for a buyer never sell for less than they cost.'],
+      ['Last days', 'After a product’s last day nobody wants it: October 31 for pumpkins, November 26 for turkeys, December 24 for Christmas trees.'],
+      ['Seal', 'Every ceiling, cost and track record was sealed before the season opened.'],
+    ])),
+    part('Assumptions', false, facts([
+      ['Made up', 'The stores, shoppers and goods. Price tags are roughly what such things cost in the US. Payments use test money.'],
+      ['Demand', '60% of shoppers would pay the average tag, our own estimate. Demand falls 2.62% for each 1% a price rises, the average of ', source('https://repository.tilburguniversity.edu/items/813834f9-4626-45f8-ad0a-2920a545e089', '1,851 published estimates'), '.'],
+      ['Track records', 'Half of shoppers have one, our own estimate. Here it was 30 of 50.'],
+      ['Timing', 'Half of ', source('https://nrf.com/media-center/press-releases/nrf-halloween-survey-shows-consumer-spending-expected-to-reach-13-5-billion', 'Halloween orders'), ' come in during the first days of October, and 43% of ', source('https://nrf.com/media-center/press-releases/affordability-shapes-winter-holiday-shopping-according-to-nrf-holiday-survey', 'holiday orders'), ' before November.'],
+      ['Waiting', 'Shoppers don’t mind waiting a week, as long as the goods come in time.'],
+      ['Honesty', 'Buyers’ agents never start low or hold out. A standing order carries the shopper’s true ceiling.'],
+      ['Suppliers', 'They never run out or deliver late. One unit costs the same as many, with no minimum order.'],
+      ['Leftovers', 'They bring back 5% to 38% of the tag, our own estimate.'],
+    ])),
+    part('Left out', false, h('p', {}, 'Returns, cancellations, rent, wages and advertising. Stores don’t react to one another’s prices, or change what they carry.')));
+}
+const settings = () => JSON.stringify({ calendar: info.calendar, restocking: info.restocking }, null, 2);
+
+/** One of each to open, with the first lines of what is inside. */
+function buildAgents(m) {
+  const x = m.shoppers.find((o) => o.id === `${m.id}-13`) ?? m.shoppers[0], st = info.stores.find((y) => y.slug === 'store-j') ?? info.stores[0];
+  const tile = (name, of, peek, go) => h('button', { type: 'button', 'aria-label': `Look inside: ${name}`, onclick: go }, h('b', {}, name), h('span', { class: 'of' }, of), h('span', { class: 'peek', 'aria-hidden': 'true' }, peek), h('span', { class: 'open' }, 'Look inside'));
+  $('agents')?.replaceChildren(
+    tile('Buyer’s Agent', need(x), `Ceiling: ${usd(x.limit)}\nDeadline: ${dated(x.by, 'long')}\nRecord: ${x.known ? '5 orders kept' : 'none'}\n\n${ROUTINE[0]}`, () => openBuyer(x.id)),
+    tile('Store’s Agent', `${st.name}, ${st.specialty.toLowerCase()}`, st.prompt.replace(/\n\n/g, '\n'), () => openStore(st.slug)),
+    tile('The Market', 'Settings and assumptions', settings(), openMarket));
 }
 
 const bubble = (e, d, who) => h('li', { class: e.from === 'store' ? 'store-said' : '' }, h('time', {}, e.when ?? short(dayOf(e.at / info.window_ms))), h('div', { class: 'say' }, `${who ? `${who}: ` : ''}${words(e, d)}`, e.type === 'counter' && e.text ? h('q', {}, plain(e.text)) : null));
@@ -633,7 +747,7 @@ async function openDeal(id) {
   const checked = h('p', { class: 'checked', role: 'status' });
   if (!following) history.replaceState(null, '', linkOf(d));
   show(h('h2', { id: 'deal-h' }, `${d.store_name} sold ${d.goods} for ${usd(d.paid)}`),
-    h('p', { class: 'sub' }, `Buyer: ${d.buyer}, for ${d.who}, on ${d.day}. ${cut > 0 ? `${usd(cut)} under` : 'At'} the ${usd(d.list)} tag${extras ? `, plus ${extras}` : ''}. ${d.cash === d.best ? 'Exactly the store’s floor.' : `${usd(d.cash - d.best)} above the store’s floor.`}`),
+    h('p', { class: 'sub' }, `Buyer: ${d.buyer}, for ${d.who}, on ${d.day}. ${cut > 0 ? `${usd(cut)} under` : 'At'} the ${usd(d.list)} tag${extras ? `, plus ${extras}` : ''}. ${d.via === 'taken' && d.cost ? `${pc(d.cash / d.cost - 1)} over what the store paid.` : d.cash === d.best ? 'Exactly the store’s floor.' : `${usd(d.cash - d.best)} above the store’s floor.`}`),
     swept ? h('p', { class: 'sub' }, `Swept from the book at ${usd(swept.price)}${d.quantity > 1 ? ' each' : ''}: one price, whatever each order’s limit was.`) : null,
     d.arrives ? h('p', { class: 'sub' }, `${d.via === 'taken' ? 'This filled a standing order. The store' : 'The store had none to sell, so it'} ordered ${d.quantity > 1 ? 'them' : 'it'} in, and ${d.quantity > 1 ? 'they' : 'it'} came on ${dated(d.arrives, 'long')}.`) : null,
     d.value != null && d.cost != null ? [zone(d), h('p', { class: 'sub' }, `The limit is what it would have cost to ${d.instead}${extras ? `, plus what ${extras} is worth here` : ''}.`)] : [],
@@ -668,6 +782,7 @@ async function playBack() {
   for (const b of document.querySelectorAll('[data-order]')) b.addEventListener('click', () => openOrder(state.market.shoppers[b.dataset.order - 1].id));
   const link = (to, text) => h('a', { href: `../#${to}` }, text);
   $('played').replaceChildren(`Stores price with the SDK’s reference policy (`, link('inventory-melts', 'Section 2.3'), `), and buyers use `, h('code', {}, 'negotiate()'), ` (`, link('competition', 'Section 3.4'), `). Played ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. Messages use `, h('code', {}, 'frida-protocol/1'), ` over A2A; payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they do not appear on BaseScan`}.${info.restocking ? ' Selling before ordering goes beyond the guide; the SDK supports it from version 1.12.0.' : ''}`);
+  buildAgents(state.market);
   view = { m: state.market, t: 0, playing: false, at: performance.now() };
   draw();
   openLinked();
