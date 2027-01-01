@@ -653,7 +653,7 @@ function openBuyer(id) {
   const seen = left && `No price fit, so it left a standing order. Stores saw ${many ? `${x.quantity} wanted` : 'one wanted'} between ${usd(left.band)} and ${usd(left.band + 500)}${many ? ' each' : ''}.`;
   show(h('h2', { id: 'deal-h' }, 'Inside a buyer’s agent'), pick('Shopper', m.shoppers.map((o) => [o.id, need(o)]), id, openBuyer),
     part('Instructions', true, h('p', { class: 'sub' }, `${NO_MODEL} This is the whole routine it ran.`), h('div', { class: 'prompt' }, h('span', { class: 'said-of' }, ROUTINE[0]), ROUTINE[1]),
-      h('p', { class: 'sub' }, h('code', {}, 'negotiate()'), ' asks every store that carries the product at once, and buys at the lowest final price within the limit. ', h('code', {}, 'stand()'), ' leaves a standing order until the next day.')),
+      h('p', { class: 'sub' }, h('code', {}, 'negotiate()'), ' asks every store that carries the product at once, and buys at the lowest final price within the limit. A store with the goods in stock comes before one that has to order them in. ', h('code', {}, 'stand()'), ' leaves a standing order until the next day.')),
     part('What it was given', true, facts([
       ['Order', `${title(x.goods)}, from one store`],
       ['For', title(x.who)],
@@ -692,7 +692,7 @@ function openMarket() {
       ['Demand', '60% of shoppers would pay the average tag, our own estimate. Demand falls 2.62% for each 1% a price rises, the average of ', source('https://repository.tilburguniversity.edu/items/813834f9-4626-45f8-ad0a-2920a545e089', '1,851 published estimates'), '.'],
       ['Track records', 'Half of shoppers have one, our own estimate. Here it was 30 of 50.'],
       ['Timing', 'Half of ', source('https://nrf.com/media-center/press-releases/nrf-halloween-survey-shows-consumer-spending-expected-to-reach-13-5-billion', 'Halloween orders'), ' come in during the first days of October, and 43% of ', source('https://nrf.com/media-center/press-releases/affordability-shapes-winter-holiday-shopping-according-to-nrf-holiday-survey', 'holiday orders'), ' before November.'],
-      ['Waiting', 'Shoppers don’t mind waiting a week, as long as the goods come in time.'],
+      ['Waiting', 'Shoppers take goods in stock first, even when ordering in is cheaper. Otherwise they don’t mind waiting a week, as long as the goods come in time.'],
       ['Honesty', 'Buyers’ agents never start low or hold out. A standing order carries the shopper’s true ceiling.'],
       ['Suppliers', 'They never run out or deliver late. One unit costs the same as many, with no minimum order.'],
       ['Leftovers', 'They bring back 5% to 38% of the tag, our own estimate.'],
