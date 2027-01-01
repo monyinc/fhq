@@ -1,6 +1,6 @@
 # A New Paradigm for Agentic Commerce
 
-v1.4.0 · December 29, 2026 · On the web: https://frida.chat/protocol/
+v1.5.0 · January 1, 2027 · On the web: https://frida.chat/protocol/
 
 > Frida Protocol turns agentic commerce into an inventory-aware bilateral negotiation between buyer agent and merchant agent
 

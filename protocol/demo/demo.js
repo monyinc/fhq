@@ -386,15 +386,14 @@ function drawResults(m, f) {
   const each = (what, say, mark) => versus(what, worlds.map(([who, x]) => [who, say(x), mark(x)]));
   const money_ = (what, f) => { const most = Math.max(...worlds.map(([, x]) => f(x))); return each(what, (x) => dollars(f(x)), (x) => amount(f(x), most)); };
   const cents = (x) => `${Math.round((100 * x.cash) / x.tags)}¢`;
-  const by = (a, b) => usd(Math.abs(whole(a) - whole(b)));
   $('results').replaceChildren(head,
-    h('p', { class: 'headline' }, h('span', {}, `Shoppers kept ${by(r.kept, r.people.kept)} ${r.kept >= r.people.kept ? 'more' : 'less'} than people reading price tags.`), ' ',
-      h('span', {}, `Stores made ${by(r.profit, r.people.profit)} ${r.profit >= r.people.profit ? 'more' : 'less'}.`)),
+    h('p', { class: 'headline' }, h('span', {}, `${r.met} of ${stores} stores met their goal.`), ' ',
+      h('span', {}, `${r.served} of ${r.shoppers} shoppers got what they needed.`)),
     h('div', { class: 'pairs' },
-      money_('Stores’ profit', (x) => x.profit), money_('Kept by shoppers (2)', (x) => x.kept), money_('Both together', (x) => whole(x.profit) + whole(x.kept)),
+      each('Goals met', (x) => `${one(x.met)} of ${stores}`, (x) => squares(x.met, stores, stores)),
       each('Shoppers served', (x) => `${one(x.served)} of ${r.shoppers}`, (x) => squares(x.served, r.shoppers, across)),
       each('Paid per $1 on the tag', cents, (x) => part(x.cash / x.tags)),
-      each('Goals met', (x) => `${one(x.met)} of ${stores}`, (x) => squares(x.met, stores, stores))),
+      money_('Stores’ profit', (x) => x.profit), money_('Kept by shoppers (2)', (x) => x.kept), money_('Both together', (x) => whole(x.profit) + whole(x.kept))),
     average ? overMany() : null,
     h('h3', { class: 'finish-h' }, 'How close each store came to its goal (4)'),
     finishLine(m, r));
@@ -404,10 +403,10 @@ let average = null;
 function overMany() {
   const world = (name) => average.worlds.find((w) => w.name === name);
   const rows = [['Frida Protocol', world('Frida Protocol')], ['Agents, price tags', world('Agents reading price tags')], ['People, price tags', world('People reading price tags')]];
-  const cell = (x) => h('td', { class: 'n' }, dollars(x));
+  const cell = (x) => h('td', { class: 'n' }, dollars(x)), count = (x) => h('td', { class: 'n' }, x.toFixed(1));
   return h('div', { class: 'many' }, h('h3', {}, `One season is luck. The averages of ${average.seasons} others (3)`),
-    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ['Stores’ profit', 'Kept by shoppers', 'Both together', 'Served'].map((x) => h('th', { class: 'n' }, x)))),
-      h('tbody', {}, rows.map(([name, w]) => h('tr', {}, h('th', { scope: 'row' }, name), cell(w.profit), cell(w.kept), cell(w.both), h('td', { class: 'n' }, w.served.toFixed(1)))))));
+    h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ['Goals met', 'Served', 'Stores’ profit', 'Kept by shoppers', 'Both together'].map((x) => h('th', { class: 'n' }, x)))),
+      h('tbody', {}, rows.map(([name, w]) => h('tr', {}, h('th', { scope: 'row' }, name), count(w.goals), count(w.served), cell(w.profit), cell(w.kept), cell(w.both))))));
 }
 
 function drawShoppers(m, f) {
@@ -813,7 +812,7 @@ async function playBack() {
     $('ads').replaceChildren(`(3) Worked out by the same rules, without the wire. No world here pays for advertising. Stores break even with price tags once those tags cost ${Math.round(100 * tie)}% of sales in ads. The guide puts ads at 25 to 35% of revenue (`, h('a', { href: '../#what-changes' }, '1.2'), ').');
   }
   const link = (to, text) => h('a', { href: `../#${to}` }, text);
-  $('played').replaceChildren(`(5) Stores price with the SDK’s reference policy (`, link('inventory-melts', '2.3'), `) and buyers use its negotiate() (`, link('competition', '3.4'), `), both unchanged. This season was played once, on ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.`);
+  $('played').replaceChildren(`(5) Stores price with the SDK’s reference policy (`, link('inventory-melts', '2.3'), `) and buyers use its negotiate() (`, link('competition', '3.4'), `). This season was played on ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.`);
   view = { m: state.market, t: 0, playing: false, at: performance.now() };
   draw();
   openRequest();
@@ -832,7 +831,7 @@ async function load() {
   if (!res.ok) throw new Error(`the arena answered ${res.status}`);
   info = await res.json();
   $('market').querySelector('.down')?.remove();
-  $('played').textContent = '(5) This season is being played now. Stores price with the SDK’s reference policy and buyers use its negotiate(), both unchanged.';
+  $('played').textContent = '(5) This season is being played now. Stores price with the SDK’s reference policy and buyers use its negotiate().';
 }
 
 function listen() {

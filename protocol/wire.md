@@ -1,6 +1,6 @@
 # IV. The wire: A2A
 
-Chapter IV of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.4.0, December 29, 2026. On the web: https://frida.chat/protocol/#wire
+Chapter IV of [*A New Paradigm for Agentic Commerce*](https://frida.chat/protocol/index.md), v1.5.0, January 1, 2027. On the web: https://frida.chat/protocol/#wire
 
 ## 4.1 An extension, not a new network
 

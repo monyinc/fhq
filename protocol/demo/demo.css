@@ -233,12 +233,15 @@ section > .sub { margin-top: 4px; }
 
 .many { margin-top: 48px; }
 .many th { vertical-align: bottom; white-space: normal; }
-.many th:first-child { width: 30%; }
-.many th:last-child { width: 14%; }
+.many th:first-child { width: 26%; }
 .many table { table-layout: fixed; margin-top: 4px; }
 .many th[scope] { border-bottom-color: var(--line); color: var(--ink); }
 .many tr + tr :is(th, td) { color: var(--mute); }
 .many tbody tr:first-child td { font-weight: 500; }
+@container (max-width: 500px) {
+  .many th:first-child { width: 20%; }
+  .many thead th { font-size: 11px; letter-spacing: -0.01em; }
+}
 
 /* The finish line: the columns are the same in every row, so one line runs down them all. */
 .finish-h { margin-top: 48px; }
