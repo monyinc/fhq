@@ -30,7 +30,7 @@
 <script type="module" src="demo.js"></script>
 </head>
 <body>
-<!-- The guide's own header and hero, one level down. -->
+<!-- The guide's own header, hero and column, one level down. -->
 <header>
   <div class="brand"><a href="/"><img src="../../assets/frida.svg" alt="frida" width="73" height="32"></a></div>
   <nav>
@@ -45,86 +45,89 @@
     <p class="lede">Twelve general stores send agents to sell, shoppers send agents to buy, and every deal settles in <span class="nowrap">test USDC</span></p>
   </section>
 
-  <div class="wide">
-    <p id="status" class="status" role="status" hidden></p>
-    <div class="season">
-    <!-- Stays in view while the stores and shoppers scroll under it. -->
-    <div id="timeline" class="timeline" hidden>
-      <div><p id="clock" class="clock"></p><p id="count" class="sub"></p></div>
-      <div id="bar" class="bar">
-        <div id="months" aria-hidden="true"></div>
-        <input id="scrub" type="range" min="0" step="0.05" aria-label="Day of the season">
-        <span id="handle" class="handle" aria-hidden="true"></span>
-      </div>
-      <div class="play"><button id="live" type="button" hidden>Back to live</button><button id="jump" type="button">Results</button><button id="play" type="button">Replay</button></div>
+  <!-- The guide's column, at the guide's width. -->
+  <div class="guide">
+    <!-- About the recorded season only: hidden while the page follows one being played. -->
+    <div class="recorded">
+    <p>This is a small made-up market, open from October to December. Each store has stock to sell by a last day, and one goal. Each shopper has one thing to buy, a deadline, and a limit they keep to themselves. Their agents settle every price in private, the way <a href="../">the guide</a> proposes.</p>
+
+    <h2 id="results">Results</h2>
+    <figure>
+      <a href="photos/stores-met-their-goal.png"><img src="photos/stores-met-their-goal.png" width="2160" height="2220" loading="lazy" decoding="async" alt="6 of 12 stores met their goal. Each store had one goal, set at what a store like it averages with price tags. A full bar means it got there. Most profit made $106, needed $65; Best margin kept 50¢ per $1, needed 35¢; Most profit made $106, needed $75; Highest sales took in $141, needed $110; Sell out sold 6 of 7, needed 5; Best margin kept 48¢ per $1, needed 46¢; Highest sales took in $101, needed $103; Highest sales took in $171, needed $219; Sell out sold 2 of 4, needed 3; Most profit made $38, needed $65; Sell out sold 2 of 7, needed 5; Best margin sold nothing."></a>
+      <figcaption>This is the second playing. In the first, on December 29, 4 of 12 stores met their goal: two others held a Christmas tree at the full tag to its last day and threw it away. We then changed the rule, so that stores like those come down in a product’s last two weeks.</figcaption>
+    </figure>
+    <figure>
+      <a href="photos/shoppers-got-what-they-needed.png"><img src="photos/shoppers-got-what-they-needed.png" width="2160" height="2182" loading="lazy" decoding="async" alt="37 of 50 shoppers got what they needed. Each one sent an agent to buy something by a deadline, without going over a private spending limit. 37 bought it, at or under their limit; 6 found every price above their limit; 7 found no store with enough left."></a>
+      <figcaption>In all 37 deals, no store sold below its floor and no shopper paid over their limit.</figcaption>
+    </figure>
+    <figure>
+      <a href="photos/buyers-below-the-price-tag.png"><img src="photos/buyers-below-the-price-tag.png" width="2160" height="2242" loading="lazy" decoding="async" alt="The price tag was too high for 11 of 37 buyers. They still got a deal. Eight were offered a lower price in private. Three left an order waiting, and a store came down to it. Price tag Their limit Paid; 2 turkeys $94 $80 $80; Christmas tree $94 $76 $71; Christmas tree $91 $75 $70; Christmas tree $86 $75 $74; Rain jacket $73 $70 $66; Train set $65 $57 $54; Holiday sweater $50 $46 $45; Turkey $47 $35 $35; Gift basket $41 $38 $38; Party kit $39 $32 $30; String of lights $31 $25 $25."></a>
+      <figcaption>Ordinary stores mark down too, and would win some of these back. The averages below count that.</figcaption>
+    </figure>
+    <figure>
+      <a href="photos/buyers-paid-less-than-their-limit.png"><img src="photos/buyers-paid-less-than-their-limit.png" width="2160" height="1680" loading="lazy" decoding="async" alt="Buyers paid $684 less than they were willing to. Each of the 37 buyers had a private limit. Together the limits came to $2,433. $1,749 paid, delivery included; $684 kept; With ordinary price tags, the same shoppers keep $621 on average.."></a>
+      <figcaption>A limit is what the purchase was worth to its shopper, delivery included. The price tag figure is an average of 40 runs with the same stock and shoppers.</figcaption>
+    </figure>
+
+    <h2 id="seasons">One season is luck, so we ran 200 more</h2>
+    <figure>
+      <a href="photos/which-stores-do-well.png"><img src="photos/which-stores-do-well.png" width="2160" height="1930" loading="lazy" decoding="async" alt="Private prices work for stores that want sales, but not yet for stores that want profit. How often stores met their goal, across 200 more simulated seasons. Private prices, with Frida Protocol Ordinary price tags; Highest sales 55%; 49%; Sell out 53%; 53%; Most profit 45%; 53%; Best margin 41%; 53%."></a>
+      <figcaption>Each goal is what a store like it averages with price tags, so meeting it about half the time is par. The 200 seasons are worked out by the same rules, without sending messages.</figcaption>
+    </figure>
+    <p id="averages-in-words"></p>
+    <div id="averages" class="scroll"></div>
+    <p id="ads" class="under"></p>
+
+    <h2 id="deals">How a deal happens</h2>
+    <figure>
+      <a href="photos/one-tree-four-prices.png"><img src="photos/one-tree-four-prices.png" width="2160" height="1620" loading="lazy" decoding="async" alt="Four stores were asked for a Christmas tree. The lowest price won. A shopper’s agent asked them all at once on November 29. No store saw the shopper’s limit or another store’s price. Store D $56; Store H $71; Store B $86; Store K $91."></a>
+      <figcaption>Every store also has a floor it never goes under. <button type="button" class="link" data-order="42">Read this deal’s messages</button></figcaption>
+    </figure>
+    <figure>
+      <a href="photos/turkey-price-before-thanksgiving.png"><img src="photos/turkey-price-before-thanksgiving.png" width="2160" height="1748" loading="lazy" decoding="async" alt="In the last week before Thanksgiving, a $45 turkey fell to $29. The lowest price one store’s agent would give, day by day. Only a shopper who asked could see it: the tag stayed at $47. $47 tag; $45; $33 on November 20; $29; October 1; November 1; Thanksgiving."></a>
+      <figcaption>Three of this store’s four turkeys sold, all to orders that were waiting: two at $40 on November 8 and one at $35 on November 21.</figcaption>
+    </figure>
+    <figure>
+      <a href="photos/an-order-that-waited.png"><img src="photos/an-order-that-waited.png" width="2160" height="1760" loading="lazy" decoding="async" alt="The tree was too expensive. Three days later, a store came down to the family’s price. When no price fits, an order can wait. Stores see what is wanted and for roughly how much, never by whom. December 8 $86 The lowest price at any store. The family could pay about $75, so its agent left an order waiting.; December 11 $70 Store K lowered its price to fill the order, and the family got its tree.."></a>
+      <figcaption>The guide calls this a standing order (<a href="../#order-book">2.5</a>). Three of the 37 sales came from one. <button type="button" class="link" data-order="46">Read this deal’s messages</button></figcaption>
+    </figure>
     </div>
-    <!-- Appears once the season is over, before the stores. -->
-    <div id="outcome" class="noted" hidden>
-      <section id="results" aria-labelledby="results-h"></section>
-      <aside>
-        <p>(1) The same shelves and shoppers with public tags, marked down as usual: 25% off, then 50%, then 75%. People mostly look in one store. Agents look in all of them, every day. Computed, not played: averages of 40 runs.</p>
-        <p>(2) What a purchase was worth to its shopper, less what they paid.</p>
-        <p id="ads"></p>
-        <p>(4) Every store has its own target: what a store of its kind averages with price tags. A bar shows how much of it the store reached, and one that runs left is a loss. Pick a store for its rules and prices.</p>
-        <p>These shelves and shoppers were first played on December 29, 2026, when 4 of 12 stores met their goal. Two of the others had held a Christmas tree at the full tag to its last day, and threw it away. So the rule changed: a store that wants the best margin now comes off the tag in a product’s last two weeks, and any store can sweep the book then.</p>
-      </aside>
-    </div>
-    <section aria-labelledby="stores-h">
-      <div id="lead" class="lead" hidden>
-      <h2 id="stores-h">Stores</h2>
-      <p class="key">
-        <span><i class="k ice"></i>Its best and final price, private</span>
-        <span><i class="k list"></i>Price tag</span>
-        <span><i class="k dot"></i>Sale</span>
-        <span><i class="k dot book"></i>Sale from the book</span>
-        <span><i class="k left"></i>For sale</span>
-        <span><i class="k sold"></i>Sold</span>
-        <span><i class="k gone"></i>Left over</span>
-      </p>
+
+    <section aria-labelledby="season-h">
+      <h2 id="season-h">Watch the season</h2>
+      <p>Three months in one minute. A full bar means the store has reached its goal. Pick a store to see its stock and its private prices.</p>
+      <p id="status" class="under" role="status" hidden></p>
+      <!-- Stays in view while the stores scroll under it. -->
+      <div id="timeline" class="timeline" hidden>
+        <p id="clock" class="clock"></p>
+        <div class="play"><button id="live" type="button" hidden>Back to live</button><button id="play" type="button">Replay</button></div>
+        <div id="bar" class="bar">
+          <div id="months" aria-hidden="true"></div>
+          <input id="scrub" type="range" min="0" step="0.05" aria-label="Day of the season">
+          <span id="handle" class="handle" aria-hidden="true"></span>
+        </div>
+        <p id="count" class="sub"></p>
+        <p id="latest" class="sub"></p>
       </div>
       <div id="market" class="market"></div>
     </section>
-    <section id="shoppers" class="shoppers" aria-labelledby="shoppers-h" hidden></section>
-    </div>
 
-    <!-- One shopper’s request at reading speed, with both sides’ private numbers showing. -->
-    <section id="request" class="bargain" aria-labelledby="request-h" hidden></section>
+    <section id="shoppers" aria-labelledby="shoppers-h" hidden></section>
 
-    <div class="split">
-      <section aria-labelledby="tape-h">
-        <h2 id="tape-h">The tape</h2>
-        <p class="sub">What each sale cleared at, as a share of its tag and without delivery. Pick one to open its conversation.</p>
-        <div id="tape-chart" class="tape-chart"></div>
-        <div class="scroll">
-          <table id="tape" class="tape">
-            <thead><tr><th class="day">Day</th><th class="buyer">Buyer</th><th class="bought">Bought</th><th>Store</th><th class="n">Paid</th><th class="n">Tag</th><th class="n">Of tag</th></tr></thead>
-            <tbody></tbody>
-          </table>
-        </div>
-        <button id="all" type="button" class="all" hidden></button>
-      </section>
-      <section aria-labelledby="board-h">
-        <h2 id="board-h">The book</h2>
-        <p class="sub">Orders left standing when no store’s last price fit, or none had enough. Stores see how many are wanted in each $5 band, never by whom. A limit can fall by the day: this is the last band.</p>
-        <table id="book" class="book"><thead><tr><th class="day">Left</th><th>Wanted</th><th class="n">Band, each</th><th class="end">Outcome</th></tr></thead><tbody></tbody></table>
-      </section>
-    </div>
-
-    <div class="noted">
-      <section aria-labelledby="blind-h">
-        <h2 id="blind-h">What each side knows</h2>
-        <p class="sub">Both sides are code, and neither is told the other’s numbers (5).</p>
-        <table class="knows">
-          <thead><tr><th></th><th>A store’s agent</th><th>A buyer’s agent</th></tr></thead>
-          <tbody>
-            <tr><th scope="row">Told</th><td>Its goal, stock, costs, sales and the date. Whether a buyer has a record of orders kept. How many standing orders sit in each $5 band</td><td>The order, the date, the limit, and what each store answers</td></tr>
-            <tr><th scope="row">Never told</th><td>What anyone would pay, who is asking, what other stores do</td><td>How low a store would go, its stock or goal, who else is shopping</td></tr>
-            <tr><th scope="row">Decides</th><td>Its best and final from its stock and the calendar, and when to sweep the book</td><td>The lowest last price within the limit, or a standing order when none fits</td></tr>
-          </tbody>
-        </table>
-      </section>
-      <aside><p id="played"></p></aside>
-    </div>
+    <section aria-labelledby="blind-h">
+      <h2 id="blind-h">What each side knows</h2>
+      <p>Both sides are code, and neither is told the other’s numbers.</p>
+      <div class="scroll"><table class="knows">
+        <thead><tr><th></th><th>A store’s agent</th><th>A buyer’s agent</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Told</th><td>Its goal, stock, costs, sales and the date. Whether a buyer has a record of orders kept. How many standing orders sit in each $5 band</td><td>The order, the date, the limit, and what each store answers</td></tr>
+          <tr><th scope="row">Never told</th><td>What anyone would pay, who is asking, what other stores do</td><td>How low a store would go, its stock or goal, who else is shopping</td></tr>
+          <tr><th scope="row">Decides</th><td>Its best and final from its stock and the calendar, and when to fill standing orders</td><td>The lowest best and final within the limit, or a standing order when none fits</td></tr>
+        </tbody>
+      </table></div>
+      <p id="played" class="under"></p>
+      <p id="sealed" class="under"></p>
+    </section>
   </div>
 </main>
 <footer>

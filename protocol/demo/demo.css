@@ -70,118 +70,111 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
   footer a:hover { color: #e0e0e0; }
 }
 
-/* ── the arena ── */
-/* One grid for the whole page: three columns, two on a tablet, one on a phone. Everything starts at the left edge of one of them. */
-.wide { --gap: 36px; max-width: 96rem; margin: 0 auto; padding: 0 clamp(16px, 4vw, 2.5rem) 5rem; }
-.wide h2, dialog h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; font-variation-settings: "opsz" 20; letter-spacing: -0.01em; line-height: 1.2; }
-.wide a, dialog a { color: var(--blue); text-decoration: none; }
-.wide a:hover, dialog a:hover { text-decoration: underline; }
-.sub { color: var(--mute); font-size: 13px; }
-.status { margin-bottom: 10px; color: var(--mute); font-size: 13px; text-align: right; }
-section > .sub { margin-top: 4px; }
+/* ── the guide's column ── */
+.guide { box-sizing: content-box; max-width: 46rem; margin: 0 auto; padding: 0 16px 5rem; font-size: 1.0625rem; line-height: 1.6; }
+.guide h2, dialog h2 { font-family: var(--serif); font-size: 1.5rem; font-weight: 400; font-variation-settings: "opsz" 20; letter-spacing: -0.01em; line-height: 1.2; }
+.guide h2 { margin: 4.5rem 0 0.75rem; font-size: clamp(1.75rem, 1.4rem + 1.4vw, 2.375rem); letter-spacing: -0.02em; text-wrap: balance; }
+.guide p { text-wrap: pretty; }
+.guide p + p { margin-top: 1rem; }
+.guide a, dialog a, .link { color: var(--blue); text-decoration: none; }
+.guide a:hover, dialog a:hover, .link:hover { text-decoration: underline; }
+.link { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+.guide figure { margin: 2.5rem 0; }
+.guide figcaption, .guide .under { margin-top: 0.75rem; color: var(--mute); font-size: 0.875rem; line-height: 1.5; }
+/* Each picture is whole without the page: its own title, and white whatever the page is. */
+figure > a { display: block; }
+figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #fff; }
+.sub { color: var(--mute); font-size: 13px; line-height: 1.5; }
+.scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 12px 8px 0; border-bottom: 1px solid var(--line); font-weight: 400; text-align: left; vertical-align: top; }
+th:last-child, td:last-child { padding-right: 0; }
+thead th { border-bottom-color: var(--line-2); color: var(--mute); vertical-align: bottom; }
+th.n, td.n { text-align: right; }
+#averages { margin-top: 1.5rem; }
+#averages tbody tr:first-child { font-weight: 500; }
+#averages tbody tr:first-child th { font-weight: 500; }
+#averages tr + tr :is(th, td) { color: var(--mute); }
+.knows { margin-top: 1rem; }
+.knows th[scope] { width: 6.5rem; color: var(--mute); }
+.knows td { width: 50%; }
+#sealed code { font: 0.8125rem var(--mono); }
 
-/* A block with its numbered note in the third column, its first line level with the heading. */
-.more, .unfold { display: none; }
-#outcome { margin: 32px 0 56px; scroll-margin-top: 90px; }
-.noted, .split { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--gap); margin-top: 72px; }
-.noted > section, .split > section { container-type: inline-size; }
-.noted > section, .split > :first-child { grid-column: span 2; }
-.noted aside { padding-top: 9px; color: var(--mute); font: 12px/1.55 var(--mono); }
-
-/* ── one request ── */
-.bargain { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px var(--gap); margin-top: 72px; }
-.bargain .sub { margin-top: 8px; font-size: 14px; }
-.stage { grid-column: span 2; min-width: 0; }
-.acts { display: flex; gap: 8px; margin-top: 16px; }
-.acts button, .more, .all { height: 28px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg); font-size: 13px; white-space: nowrap; cursor: pointer; }
-.acts button:hover, .more:hover, .all:hover { background: var(--soft); }
-/* Drawn like the guide's Figures 6 and 7. */
-.range svg { display: block; width: 100%; height: 122px; overflow: visible; }
-.range .came { stroke: var(--ink); stroke-width: 1.5; }
-.range .came.quiet { stroke: var(--line-2); }
-.range text { font: 12px var(--sans); font-variant-numeric: tabular-nums; }
-.range .name { fill: var(--ink); font-weight: 500; }
-.range .over { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
-.range .who { fill: var(--mute); }
-.range .axis { stroke: var(--line-2); }
-.range .own { stroke: var(--blue); stroke-width: 1.5; }
-.range .public { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 1.5 2.5; }
-.range .between { stroke: var(--blue); stroke-dasharray: 4 3; }
-.stage .end { min-height: 44px; margin-top: 12px; font-size: 14px; }
-.stage .key { margin-top: 4px; }
-
-/* ── the market ── */
-.market { min-height: 200px; }
-.clock { font-family: var(--serif); font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.25rem); font-variation-settings: "opsz" 20; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.timeline { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px var(--gap); align-items: center; padding: 10px 0 12px; border-bottom: 1px solid var(--line); background: var(--bg); }
-.timeline .sub { min-height: 20px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.play { grid-column: 3; grid-row: 1; display: flex; justify-content: flex-end; gap: 8px; }
-.play button { height: 28px; padding: 0 12px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg); font-size: 13px; white-space: nowrap; cursor: pointer; }
-.play button:hover { background: var(--soft); }
-/* Drawn like the stores' strips: solid for days gone by, dashed for days to come, a tick at each month and a line on the day. */
+/* ── the timeline ── */
+.timeline { position: sticky; top: 0; z-index: 5; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 16px; align-items: center; margin-top: 1.25rem; padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.guide .timeline p { margin: 0; }
+.clock { font-family: var(--serif); font-size: 1.75rem; font-variation-settings: "opsz" 20; line-height: 1.1; letter-spacing: -0.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.timeline .sub { min-height: 20px; line-height: 20px; font-variant-numeric: tabular-nums; }
+#latest { text-align: right; }
+.play { display: flex; justify-content: flex-end; gap: 8px; }
+.play button, .more { height: 32px; padding: 0 14px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--bg); font-size: 14px; white-space: nowrap; cursor: pointer; }
+.play button:hover, .more:hover { background: var(--soft); }
+/* Solid for days gone by, dashed for days to come, a tick at each month and a line on the day. */
 /* The thumb hangs 10px over each end, so the line itself starts where the column does. */
-.bar { grid-column: 2 / 4; grid-row: 1; position: relative; height: 52px; margin: 0 186px 0 -10px; padding: 0 10px; }
-.following .bar { margin-right: 280px; }
+.bar { grid-column: 1 / -1; position: relative; height: 52px; margin: 0 -10px; padding: 0 10px; }
 #months { position: relative; height: 100%; pointer-events: none; }
-#months .ahead { position: absolute; left: 0; right: 0; top: 28px; border-top: 1px dashed var(--line-2); }
-#months i { position: absolute; left: 0; top: 28px; height: 2px; background: var(--ink); transition: width 200ms linear; }
-.month { position: absolute; top: 29px; padding-top: 8px; color: var(--mute); font-size: 12px; line-height: 14px; }
+#months .ahead { position: absolute; left: 0; right: 0; top: 24px; border-top: 1px dashed var(--line-2); }
+#months i { position: absolute; left: 0; top: 24px; height: 2px; background: var(--ink); transition: width 200ms linear; }
+.month { position: absolute; top: 25px; padding-top: 8px; color: var(--mute); font-size: 12px; line-height: 14px; }
 .month::before { content: ""; position: absolute; top: 0; left: 0; width: 1px; height: 6px; background: var(--line-2); }
 .month.on { color: var(--ink); }
-.handle { position: absolute; top: 12px; left: calc(10px + (100% - 20px) * var(--t, 0)); width: 2px; height: 24px; margin-left: -1px; background: var(--ink); pointer-events: none; transition: left 200ms linear; }
+.handle { position: absolute; top: 10px; left: calc(10px + (100% - 20px) * var(--t, 0)); width: 2px; height: 22px; margin-left: -1px; background: var(--ink); pointer-events: none; transition: left 200ms linear; }
 .drag .handle, .drag #months i { transition: none; }
 #scrub { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; appearance: none; -webkit-appearance: none; touch-action: pan-y; }
 #scrub::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 52px; }
 #scrub::-moz-range-thumb { width: 20px; height: 52px; border: 0; }
 #scrub:focus-visible + .handle { outline: 2px solid var(--blue); outline-offset: 3px; }
-/* The heading in the first column, what the marks mean from the second. */
-.lead { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px var(--gap); align-items: baseline; margin: 28px 0 14px; }
-.lead .key { grid-column: span 2; }
-.stores { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 var(--gap); }
-.store { container-type: inline-size; min-width: 0; padding: 18px 0 12px; border-top: 1px solid var(--line); }
-.store-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+
+/* ── the stores ── */
+.market { min-height: 200px; }
+.stores { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 36px; align-items: start; }
+/* A store is its name, its goal and how far it is. Opening it shows the rest. */
+.store { position: relative; padding: 14px 0; border-bottom: 1px solid var(--line); line-height: 1.5; }
+.store-head { display: flex; align-items: baseline; gap: 10px; }
 .store-head h3 { font-family: var(--serif); font-size: 1.1875rem; font-weight: 400; font-variation-settings: "opsz" 20; letter-spacing: -0.01em; line-height: 1.2; }
-.store-head span { color: var(--mute); font-size: 12px; }
-.goal { display: flex; justify-content: space-between; gap: 8px; margin-top: 2px; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
-.goal .met, .goal .missed { color: var(--ink); font-weight: 500; }
-/* How far a store is toward its goal, and where the goal is. */
-.track { position: relative; height: 5px; margin-top: 6px; border-bottom: 1px dashed var(--line-2); }
-.track i { position: absolute; left: 0; bottom: -1px; height: 2px; background: var(--ink); transition: width 200ms linear; }
-.track b { position: absolute; bottom: -4px; width: 1px; height: 9px; background: var(--ink); }
+.store-head span { color: var(--mute); font-size: 13px; }
+.goal { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--mute); font-size: 13px; font-variant-numeric: tabular-nums; }
+.goal span:last-child { text-align: right; }
+.goal .met, .goal .missed { color: var(--ink); }
+/* As in the pictures: full and blue is a goal met. */
+.track { height: 8px; margin-top: 8px; background: var(--soft); }
+.track i { display: block; width: 0; height: 100%; background: var(--line-2); transition: width 200ms linear; }
+.track .there { background: var(--blue); }
+.store:not(.open) > :is(.shelf, .axis, .key, .note, .talk) { display: none; }
+.unfold { position: absolute; inset: 0 0 auto 0; height: 74px; padding: 0; border: 0; background: none; cursor: pointer; }
+.unfold::after { content: ""; position: absolute; top: 19px; right: 3px; width: 7px; height: 7px; border: solid var(--mute); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.unfold:hover::after { border-color: var(--ink); }
+.unfold[aria-expanded="true"]::after { top: 23px; transform: rotate(225deg); }
 /* A product is a line of words and, under it, a lane for its price. The lanes share the months at the foot. */
-.shelf { list-style: none; margin: 6px 0 0; padding: 0; }
+.shelf { list-style: none; margin: 10px 0 0; padding: 0; }
 .shelf svg, .axis { display: block; width: 100%; overflow: visible; }
 .shelf svg { grid-column: 1 / -1; height: 22px; touch-action: pan-y; }
 .shelf svg.on { cursor: pointer; }
 .axis { height: 18px; }
 .axis text { fill: var(--mute); font: 11px var(--sans); }
-.shelf li { display: grid; grid-template-columns: minmax(0, 1fr) 60px 57px 82px 52px; gap: 0 12px; align-items: baseline; padding-top: 6px; font-size: 13px; line-height: 20px; }
-.shelf li > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.shelf .until { color: var(--mute); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.shelf li { display: grid; grid-template-columns: 57px minmax(0, 1fr) auto; gap: 0 12px; align-items: baseline; padding-top: 8px; font-size: 13px; line-height: 20px; }
+.shelf li > span:first-child { grid-column: 1 / 3; }
+.shelf .tag { grid-column: 3; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
+.shelf .units { grid-column: 1; grid-row: 2; display: flex; gap: 3px; align-self: center; }
+.shelf .left { grid-column: 2; grid-row: 2; color: var(--mute); font-size: 12px; font-variant-numeric: tabular-nums; }
+.shelf .until { grid-column: 3; grid-row: 2; color: var(--mute); font-size: 12px; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .shelf .over > span:first-child, .shelf .over .tag { color: var(--mute); }
-.shelf .tag { text-align: right; font-variant-numeric: tabular-nums; }
-/* In a narrow card: the name and the price, then the stock under them. */
-@container (max-width: 400px) {
-  .shelf li { grid-template-columns: 57px minmax(0, 1fr) auto; }
-  .shelf li > span:first-child { grid-column: 1 / 3; }
-  .shelf .tag { grid-column: 3; grid-row: 1; }
-  .shelf .units { grid-column: 1; grid-row: 2; }
-  .shelf .left { grid-column: 2; grid-row: 2; }
-  .shelf .until { grid-column: 3; grid-row: 2; text-align: right; }
-}
-.units { display: flex; gap: 3px; align-self: center; }
 .unit { position: relative; width: 12px; height: 12px; border: 1px solid var(--blue); overflow: hidden; }
 .unit i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--ice); border-top: 1px solid var(--blue); }
 .unit.sold { background: var(--ink); border-color: var(--ink); }
 .unit.held { border-color: var(--ink); background: linear-gradient(135deg, var(--ink) 50%, var(--bg) 50%); }
 .unit.gone { border-color: var(--line-2); border-style: dashed; }
-.left { color: var(--mute); font-size: 12px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.note { display: -webkit-box; width: 100%; height: 36px; margin-top: 6px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 12px; line-height: 18px; text-align: left; cursor: pointer; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; }
+.guide .store p { margin-top: 4px; }
+.guide .store.open .key { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; color: var(--mute); font-size: 12px; }
+.key span { display: inline-flex; align-items: center; gap: 7px; }
+.k { display: inline-block; flex: none; width: 14px; height: 10px; }
+.k.ice { background: var(--ice); border-top: 2px solid var(--blue); }
+.k.list { height: 1.5px; background: repeating-linear-gradient(90deg, var(--mute) 0 1.5px, transparent 1.5px 4px); }
+.k.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
+.k.dot.book { border: 1.5px solid var(--ink); background: var(--bg); }
+.note { display: block; width: 100%; margin-top: 10px; padding: 0; border: 0; background: none; color: var(--ink-2); font-size: 13px; line-height: 18px; text-align: left; cursor: pointer; }
 .note:hover { text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 3px; }
-.talk { height: 18px; color: var(--mute); font-size: 12px; line-height: 18px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-variant-numeric: tabular-nums; }
-@container (max-width: 400px) {
-  .note { height: 54px; -webkit-line-clamp: 3; }
-}
+.talk { color: var(--mute); font-size: 12px; line-height: 18px; font-variant-numeric: tabular-nums; }
 
 .base { stroke: var(--line); }
 .tagline { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 1.5 2.5; }
@@ -190,162 +183,30 @@ section > .sub { margin-top: 4px; }
 .now { stroke: var(--ink); }
 .dot { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
 .dot.shut, .dot.book { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
-.dot.quiet { fill: var(--line-2); }
-.hit { fill: transparent; cursor: pointer; }
 
-/* Read down each column, in the order the orders come in. */
-.shoppers { margin-top: 72px; }
-/* Down each column in the order the orders come in, with the rows level across the columns. */
-.orders { display: grid; grid-auto-flow: column; grid-template: repeat(var(--thirds), auto) / repeat(3, minmax(0, 1fr)); column-gap: var(--gap); margin-top: 14px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.order { display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; grid-template-rows: auto 1fr; gap: 0 12px; align-items: baseline; padding: 7px 0; border-top: 1px solid var(--line); }
-.order .when, .order .by, .order .limit { color: var(--mute); font-size: 12px; line-height: 20px; }
-.order .when { grid-column: 1; white-space: nowrap; }
-.order .need { line-height: 20px; }
+/* ── every order ── */
+.orders { margin-top: 1.25rem; border-top: 1px solid var(--line-2); font-size: 14px; line-height: 20px; font-variant-numeric: tabular-nums; }
+.order { display: grid; grid-template-columns: 48px minmax(0, 1fr) 60px 104px 112px; gap: 0 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
 .order .need b { font-weight: 500; }
-.order .by { grid-column: 2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.order .said, .order .limit { grid-column: 3; text-align: right; white-space: nowrap; }
-.order .said { min-height: 20px; padding: 0; border: 0; background: none; line-height: 20px; cursor: pointer; }
+.order :is(.when, .where, .limit) { color: var(--mute); font-size: 13px; white-space: nowrap; }
+.order .limit { text-align: right; }
+.order .said { padding: 0; border: 0; background: none; line-height: 20px; text-align: right; white-space: nowrap; cursor: pointer; }
 .order .said:hover { text-decoration: underline; text-underline-offset: 3px; }
 .order.won .said { font-weight: 500; }
 .order.over .said, .order.soon, .order.soon .need b { color: var(--mute); font-weight: 400; }
+#shoppers:not(.all) .order:nth-child(n + 11) { display: none; }
+.more { margin-top: 16px; }
 
-/* ── results ── */
-#results .headline span { display: block; }
-#results .headline { margin-top: 12px; font-family: var(--serif); font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2.125rem); font-variation-settings: "opsz" 20; line-height: 1.2; letter-spacing: -0.02em; }
-#results { container-type: inline-size; --ref: #8e8e93; }
-#results h3 { font-size: 13px; font-weight: 500; line-height: 20px; }
-/* The proposal in ink, both kinds of price tags in grey, on the same scale. */
-.pairs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px var(--gap); margin-top: 32px; }
-.side { margin-top: 10px; }
-.side p { display: flex; align-items: baseline; justify-content: space-between; color: var(--mute); font-size: 12px; line-height: 20px; }
-.side b { color: var(--ink); font-size: 15px; font-weight: 500; font-variant-numeric: tabular-nums; }
-.side.tags b { color: var(--mute); font-weight: 400; }
-.mark { height: 16px; margin-top: 4px; }
-.mark i { display: block; height: 100%; background: var(--ink); }
-.tags .mark i { background: var(--ref); }
-.squares { display: grid; grid-template-columns: repeat(var(--across), 1fr); gap: 2px; }
-.squares span { aspect-ratio: 1; border: 1px solid var(--ref); }
-.squares .full { border-color: var(--ink); background: var(--ink); }
-.tags .squares .full { border-color: var(--ref); background: var(--ref); }
-.part { height: 16px; border: 1px solid var(--ink); }
-.tags .part { border-color: var(--ref); }
-.amount { height: 16px; }
-
-.many { margin-top: 48px; }
-.many th { vertical-align: bottom; white-space: normal; }
-.many th:first-child { width: 26%; }
-.many table { table-layout: fixed; margin-top: 4px; }
-.many th[scope] { border-bottom-color: var(--line); color: var(--ink); }
-.many tr + tr :is(th, td) { color: var(--mute); }
-.many tbody tr:first-child td { font-weight: 500; }
-@container (max-width: 500px) {
-  .many th:first-child { width: 20%; }
-  .many thead th { font-size: 11px; letter-spacing: -0.01em; }
-}
-
-/* The finish line: the columns are the same in every row, so one line runs down them all. */
-.finish-h { margin-top: 48px; }
-.finish { --head: calc(25cqw + var(--gap) / 4); --who: 60px; --ends: 170px; position: relative; margin-top: 4px; padding-top: 26px; font-size: 13px; font-variant-numeric: tabular-nums; }
-.cols { position: absolute; top: 0; right: 56px; color: var(--mute); font-size: 12px; line-height: 20px; }
-.cols span { display: inline-block; width: 52px; text-align: right; }
-.course { position: absolute; top: 0; bottom: 0; left: calc(var(--head) + var(--who)); right: var(--ends); pointer-events: none; }
-.course i { position: absolute; top: 24px; bottom: 0; width: 1px; }
-.course .zero { left: calc(var(--zero) * 100%); background: var(--line-2); }
-.course .line { left: calc(var(--target) * 100%); width: 2px; margin-left: -1px; background: var(--ink); box-shadow: 0 0 0 2px var(--bg); z-index: 1; }
-.course span { position: absolute; left: calc(var(--target) * 100%); transform: translateX(-50%); font-size: 12px; line-height: 20px; }
-.heat { display: grid; grid-template-columns: var(--head) minmax(0, 1fr); padding: 12px 0; border-top: 1px solid var(--line); }
-.heat:last-child { border-bottom: 1px solid var(--line); }
-.heat h4 { margin: 0; font-size: 13px; font-weight: 500; line-height: 26px; }
-.heat p { color: var(--mute); font-size: 12px; line-height: 18px; }
-.heat ul { list-style: none; padding: 0; }
-.run { display: grid; grid-template-columns: var(--who) minmax(0, 1fr) 62px 52px 56px; align-items: center; width: 100%; height: 26px; padding: 0; border: 0; background: none; text-align: right; cursor: pointer; }
-.run:hover .who { text-decoration: underline; text-underline-offset: 3px; }
-.run .who { text-align: left; }
-.run .aim, .run .verdict { color: var(--mute); font-size: 12px; }
-.run .got, .run.met .verdict { font-weight: 500; color: var(--ink); }
-.lane { position: relative; height: 14px; }
-.lane i { position: absolute; }
-/* As with the squares: filled is met, outlined is not. */
-.ran { top: 0; bottom: 0; border: 1px solid var(--ink); background: var(--bg); }
-.met .ran { background: var(--ink); }
-.ran.cut { border-inline-style: dashed; }
-.short { top: 6px; border-top: 1px dashed var(--mute); }
-@container (max-width: 600px) {
-  .finish { --head: 0px; --who: 56px; --ends: 134px; }
-  .cols { right: 46px; }
-  .cols span { width: 44px; }
-  .course .line { box-shadow: 0 0 0 1px var(--bg); }
-  .heat { grid-template-columns: minmax(0, 1fr); }
-  .heat-head { position: relative; z-index: 2; display: flex; background: var(--bg); align-items: baseline; gap: 8px; }
-  .heat-head .count { margin-left: auto; }
-  .run { grid-template-columns: var(--who) minmax(0, 1fr) 44px 44px 46px; }
-}
-@container (max-width: 700px) {
-  .pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container (max-width: 500px) {
-  .pairs { grid-template-columns: minmax(0, 1fr); }
-  .mark { height: auto; }
-}
-.noted aside p + p { margin-top: 12px; }
-/* Tables two columns wide change halves where the page's second column starts. */
-.knows { table-layout: fixed; margin-top: 10px; }
-.knows th, .knows td { white-space: normal; vertical-align: top; }
-.knows th[scope] { border-bottom-color: var(--line); }
-.knows th:nth-child(1) { width: 96px; }
-.knows th:nth-child(2) { width: calc(50cqw + var(--gap) / 2 - 96px); }
-
-.sealed-note { margin-top: 10px; color: var(--mute); font-size: 12px; }
-.sealed-note code { font-family: var(--mono); font-size: 11px; }
-
-.key { display: flex; flex-wrap: wrap; gap: 4px 22px; color: var(--mute); font-size: 12px; }
-.key span { display: inline-flex; align-items: center; gap: 7px; }
-.k { display: inline-block; flex: none; width: 14px; height: 10px; }
-.k.ice { background: var(--ice); border-top: 2px solid var(--blue); }
-.k.list { height: 1.5px; background: repeating-linear-gradient(90deg, var(--mute) 0 1.5px, transparent 1.5px 4px); }
-.k.dot { width: 9px; height: 9px; border-radius: 50%; background: var(--ink); }
-.k.dot.book { border: 1.5px solid var(--ink); background: var(--bg); }
-.k.floor { width: 2px; height: 12px; background: var(--blue); }
-.k.tick { width: 0; height: 12px; border-left: 1.5px dotted var(--mute); }
-.k.sold { width: 10px; background: var(--ink); }
-.k.left { width: 10px; border: 1px solid var(--blue); background: linear-gradient(to top, var(--ice) 60%, transparent 60%); }
-.k.gone { width: 10px; border: 1px dashed var(--line-2); }
-
-/* ── tape and board ── */
-.tape-chart { height: 198px; margin-top: 14px; }
-.tape-chart svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.tape-chart text { fill: var(--mute); font: 12px var(--sans); font-variant-numeric: tabular-nums; }
-.tape-chart .grid { stroke: var(--line); }
-.tape-chart .deal { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
-.tape-chart .book { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
-.tape-chart .shut { stroke: var(--line-2); stroke-width: 2; }
-.scroll { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
-th { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line-2); color: var(--mute); font-weight: 400; text-align: left; white-space: nowrap; }
-td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th.n, td.n { text-align: right; }
-th:last-child, td:last-child { padding-right: 0; }
-#tape { table-layout: fixed; margin-top: 10px; }
-#tape .day { width: 60px; }
-#tape .buyer { width: 84px; }
-#tape .bought { width: calc(50cqw + var(--gap) / 2 - 144px); }
-#tape .n { width: 84px; }
-#tape tbody { display: table-row-group; }
-#tape tr[data-id] { cursor: pointer; }
-#tape tr[data-id]:hover td { background: var(--soft); }
-#tape button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
-.all { margin-top: 12px; }
-.quiet { color: var(--mute); }
-
-#book { table-layout: fixed; margin-top: 10px; }
-#book .day { width: 60px; }
-#book .n { width: 88px; }
-#book .end { width: 128px; padding-left: 12px; }
-#book td { vertical-align: top; }
-#book td:nth-child(2) { white-space: normal; }
-#book button { padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
-#book tbody tr { cursor: pointer; }
-#book tbody tr:hover td { background: var(--soft); }
+/* ── a deal's two numbers, drawn like the guide's Figures 6 and 7 ── */
+.range svg { display: block; width: 100%; height: 122px; overflow: visible; }
+.range text { font: 12px var(--sans); font-variant-numeric: tabular-nums; }
+.range .name { fill: var(--ink); font-weight: 500; }
+.range .over { paint-order: stroke; stroke: var(--bg); stroke-width: 5px; stroke-linejoin: round; }
+.range .who { fill: var(--mute); }
+.range .axis { stroke: var(--line-2); }
+.range .own { stroke: var(--blue); stroke-width: 1.5; }
+.range .public { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 1.5 2.5; }
+.range .between { stroke: var(--blue); stroke-dasharray: 4 3; }
 
 /* ── one deal ── */
 dialog { --left: 64px; width: min(560px, 100vw); height: 100dvh; max-height: none; margin: 0 0 0 auto; padding: 24px 28px 40px; border: 0; border-left: 1px solid var(--line-2); background: var(--bg); color: var(--ink); overflow-y: auto; }
@@ -377,48 +238,18 @@ dialog .range { margin: 20px 0 12px; }
 #tip { position: fixed; z-index: 20; max-width: 240px; padding: 7px 10px; border: 1px solid var(--line-2); border-radius: 4px; background: var(--bg); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08); font-size: 12px; line-height: 1.5; font-variant-numeric: tabular-nums; pointer-events: none; }
 #tip b { font-weight: 600; }
 
-@media (max-width: 1239px) {
-  .timeline, .stores { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .lead { grid-template-columns: minmax(0, 1fr); }
-  .lead .key { grid-column: auto; }
-  .bar { grid-column: 2; }
-  .play { grid-column: 2; }
-  .orders { grid-template: repeat(var(--halves), auto) / repeat(2, minmax(0, 1fr)); }
-  .bargain, .split, .noted { grid-template-columns: minmax(0, 1fr); }
-  .stage { grid-column: auto; }
-  .split { gap: 72px; }
-  .noted > section, .split > :first-child { grid-column: auto; }
-  .noted aside { max-width: 70ch; padding-top: 0; }
-}
-@media (max-width: 760px) {
-  .timeline { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding-top: 12px; }
-  .timeline > :first-child { display: contents; }
-  .timeline .sub { grid-column: 1 / -1; grid-row: 2; }
-  .bar, .following .bar { grid-column: 1 / -1; grid-row: 3; margin: 0 -10px; }
-  #outcome { scroll-margin-top: 140px; }
-  .stores { grid-template-columns: minmax(0, 1fr); }
-  .orders { display: block; }
-  .shoppers:not(.all) .order:nth-child(n + 9) { display: none; }
-  .more { display: block; margin-top: 10px; }
-  /* A store is its name, its goal and how far it is. Opening it shows the rest. */
-  .store { position: relative; padding: 12px 28px 12px 0; }
-  .store.open { padding-right: 0; }
-  .store:not(.open) > :is(.shelf, .axis, .note, .talk) { display: none; }
-  .store.open .store-head span { margin-right: 28px; }
-  .unfold { display: block; position: absolute; inset: 0 0 auto 0; height: 64px; padding: 0; border: 0; background: none; cursor: pointer; }
-  .unfold::after { content: ""; position: absolute; top: 20px; right: 5px; width: 7px; height: 7px; border: solid var(--mute); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
-  .unfold[aria-expanded="true"]::after { top: 24px; transform: rotate(225deg); }
-}
 @media (max-width: 600px) {
-  #tape th:not(:last-child), #tape td:not(:last-child) { padding-right: 8px; }
-  #tape th.buyer, #tape th.n { width: 58px; }
-  #tape th.bought { width: auto; }
-  #tape th:nth-child(4) { width: 58px; }
-  #tape th:last-child { width: 46px; }
-  #tape td:nth-child(3) { white-space: normal; }
-  #tape .extra { display: none; }
-  #tape th:nth-child(1), #tape td:nth-child(1), #tape th:nth-child(6), #tape td:nth-child(6) { display: none; }
-  #book th:first-child, #book td:first-child { display: none; }
-  .knows th:nth-child(1) { width: 72px; }
-  .knows th:nth-child(2) { width: calc(50% - 36px); }
+  .stores { grid-template-columns: minmax(0, 1fr); }
+  .timeline .sub { grid-column: 1 / -1; }
+  #latest { text-align: left; }
+  /* The date and where it was bought go under what was wanted. */
+  .order { grid-template-columns: minmax(0, 1fr) auto; }
+  .order .need { grid-area: 1 / 1; }
+  .order .said { grid-area: 1 / 2; align-self: start; }
+  .order .when { grid-area: 2 / 1; }
+  .order .where { grid-area: 2 / 1; margin-left: 52px; }
+  .order .limit { grid-area: 2 / 2; }
+  #averages table { font-size: 12px; }
+  #averages :is(th, td) { padding-right: 6px; }
+  #averages :is(th, td):last-child { padding-right: 0; }
 }
