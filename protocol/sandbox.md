@@ -16,7 +16,7 @@ It works the way this guide proposes, and goes one step further: a store can sel
 | Trust tiers ([4.6](https://frida.chat/protocol/wire.md)) | 30 of the 50 shoppers carry a witnessed record of orders kept. The rest get at most 10% off. |
 | A bigger pie ([3.5](https://frida.chat/protocol/game.md)) | One perk, home delivery, at its cost plus 70% of what it’s worth beyond that. Only goods in stock can carry it, and no sale in this season did. |
 | Settlement ([4.7](https://frida.chat/protocol/wire.md)) | Every deal is paid over x402, in test USDC on a private test chain. |
-| Beyond the guide | A store can sell first and order in after, if the goods will come by the buyer’s deadline. This isn’t in the released SDK yet. |
+| Beyond the guide | A store can sell first and order in after, if the goods will come by the buyer’s deadline. The SDK supports this from version 1.12.0. |
 | Left out | Advertising ([2.4](https://frida.chat/protocol/economics.md)), returns, late deliveries, minimum orders, and merchants’ own track records. |
 
 Every store has one goal: to sell out, or to have the highest sales, the best margin, or the most profit. Its target is what a store of its kind averages with price tags and a fixed stock. That makes selling out easy here: a store that only orders in what it has sold always clears its shelf. Before the season opened, the draw was salted and hashed, so no limit could be altered later.
