@@ -82,8 +82,11 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 .guide figure { margin: 2.5rem 0; }
 .guide figcaption, .guide .under { margin-top: 0.75rem; color: var(--mute); font-size: 0.875rem; line-height: 1.5; }
 /* Each picture is whole without the page: its own title, and white whatever the page is. */
-figure > a { display: block; }
-figure img { display: block; width: 100%; height: auto; border: 1px solid var(--line); background: #fff; }
+/* A picture carries its own white margin. It hangs out of the column by that much, so what is drawn lines up with the text. */
+figure > a { display: block; margin: -1.25rem calc(-1 * min(4.5%, 16px)) -0.5rem; }
+@media (min-width: 801px) { figure > a { margin-inline: -4.217%; } }
+@media (prefers-color-scheme: dark) { figure > a { margin: 0; } }
+figure img { display: block; width: 100%; height: auto; background: #fff; }
 .sub { color: var(--mute); font-size: 13px; line-height: 1.5; }
 .scroll { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 0.875rem; line-height: 1.4; font-variant-numeric: tabular-nums; }
