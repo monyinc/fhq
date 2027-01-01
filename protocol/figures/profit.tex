@@ -1,45 +1,50 @@
-% Graph: what moves the stores' profit in the sandbox, averaged over 200 seasons. The same stock and shoppers go
-% through one world after another, each changing one thing. Numbers from arena/src/arms.ts in the fridaprotocol repo.
+% Graph: what moves the stores' profit in the sandbox, averaged over 200 seasons. The same shelves and shoppers go
+% through one world after another, each changing one thing. The rules are arena/src/supply.ts in the fridaprotocol repo;
+% the first world is arena/src/arms.ts, and the two steps between posted prices and the book split one of restock.ts.
 \documentclass[border=10pt]{standalone}
 \input{style}
 \begin{document}
-\begin{tikzpicture}[x=0.053cm, y=1cm]
-  % x = dollars - 500; the names stand left of the axis
+\begin{tikzpicture}[x=0.0305cm, y=1cm]
+  % x = dollars - 700; the names stand left of the axis
   \newcommand{\row}[3]{% y, title, subtitle
-    \node[font=\bfseries, text=ink, anchor=base west, inner sep=0pt] at (-172,#1+0.08) {#2};
-    \node[font=\small, text=mute, anchor=base west, inner sep=0pt] at (-172,#1-0.42) {#3};}
-  \newcommand{\link}[3]{\draw[mute, densely dotted, line width=0.7pt] ({#1-500},#2) -- ({#1-500},#3);}
-  \row{0}{People reading price tags}{most look in one store}
-  \row{-1.55}{Agents reading price tags}{the same tags, in every store}
-  \row{-3.1}{The reference policy’s prices}{posted for all to see}
-  \row{-4.65}{The same prices, kept private}{each shopper asks once}
-  \row{-6.2}{Less off for strangers}{at most 10\% without a record}
-  \row{-7.75}{Standing orders}{the private order book}
-  \row{-9.3}{Frida Protocol}{as proposed}
-  \link{736}{0}{-1.55}
-  \link{740}{-1.55}{-3.1}
-  \link{613}{-3.1}{-4.65}
-  \link{513}{-4.65}{-6.2}
-  \link{529}{-6.2}{-7.75}
-  \link{635}{-7.75}{-9.3}
-  \fill[ink] (236,0) circle[radius=4pt];
-  \node[font=\bfseries, text=ink, anchor=west] at (242,0) {\$736};
-  \draw[ink, line width=1.4pt] (236,-1.55) -- (240,-1.55);
-  \node[font=\small, text=mute, anchor=west] at (242,-1.55) {+\$4};
-  \draw[key] (240,-3.1) -- (113,-3.1);
-  \node[font=\small\bfseries, text=ink, anchor=south] at (176.5,-3.05) {-\$127: a discount from day one};
-  \draw[key, line width=1pt] (113,-4.65) -- (13,-4.65);
-  \node[font=\small\bfseries, text=ink, anchor=west] at (118,-4.65) {-\$100: nobody sees a private price fall};
-  \draw[key, line width=1pt] (13,-6.2) -- (29,-6.2);
-  \node[font=\small, text=mute, anchor=west] at (33,-6.2) {+\$16};
-  \draw[key, line width=1pt] (29,-7.75) -- (135,-7.75);
-  \node[font=\small\bfseries, text=ink, anchor=west] at (140,-7.75) {+\$106: waiting orders get filled};
-  \fill[ink] (135,-9.3) circle[radius=4pt];
-  \node[font=\bfseries, text=ink, anchor=west] at (141,-9.3) {\$635};
-  \draw[rim, line width=0.7pt] (0,-10.25) -- (250,-10.25);
-  \foreach \p in {500,550,...,750} {
-    \draw[rim, line width=0.7pt] ({\p-500},-10.25) -- ({\p-500},-10.4);
-    \node[font=\small, text=mute, anchor=north] at ({\p-500},-10.45) {\$\p};}
-  \node[font=\small, text=mute, anchor=north] at (125,-11) {profit of all twelve stores, average of 200 seasons};
+    \node[font=\bfseries, text=ink, anchor=base west, inner sep=0pt] at (-290,#1+0.08) {#2};
+    \node[font=\small, text=mute, anchor=base west, inner sep=0pt] at (-290,#1-0.42) {#3};}
+  \newcommand{\link}[3]{\draw[mute, densely dotted, line width=0.7pt] (#1,#2) -- (#1,#3);}
+  \row{-0.0}{People reading price tags}{fixed stock, most look in one store}
+  \row{-1.55}{Ordering in after a sale}{a store can sell first}
+  \row{-3.1}{Agents reading price tags}{the same tags, in every store}
+  \row{-4.65}{The reference policy’s prices}{posted for all to see}
+  \row{-6.2}{The same prices, kept private}{shown only to agents that ask}
+  \row{-7.75}{Less off for strangers}{at most 10\% without a record}
+  \row{-9.3}{Buying for standing orders}{the private order book}
+  \row{-10.85}{Frida Protocol}{with ordering in}
+  \link{36.0}{-0.0}{-1.55}
+  \link{305.2}{-1.55}{-3.1}
+  \link{403.3}{-3.1}{-4.65}
+  \link{245.7}{-4.65}{-6.2}
+  \link{244.3}{-6.2}{-7.75}
+  \link{276.2}{-7.75}{-9.3}
+  \link{368.4}{-9.3}{-10.85}
+  \fill[ink] (36.0,0) circle[radius=4pt];
+  \node[font=\bfseries, text=ink, anchor=west] at (46.0,0) {\$736};
+  \draw[key] (36.0,-1.55) -- (305.2,-1.55);
+  \node[font=\small\bfseries, text=ink, anchor=south] at (170.6,-1.5) {+\$269: stores stop guessing};
+  \draw[key, line width=1pt] (305.2,-3.1) -- (403.3,-3.1);
+  \node[font=\small, text=mute, anchor=west] at (411.3,-3.1) {+\$98};
+  \draw[key] (403.3,-4.65) -- (245.7,-4.65);
+  \node[font=\small\bfseries, text=ink, anchor=east] at (237.7,-4.65) {-\$158: a discount from day one};
+  \draw[ink, line width=1.4pt] (245.7,-6.2) -- (244.3,-6.2);
+  \node[font=\small, text=mute, anchor=west] at (253.7,-6.2) {-\$1};
+  \draw[ink, line width=1.4pt] (244.3,-7.75) -- (276.2,-7.75);
+  \node[font=\small, text=mute, anchor=west] at (284.2,-7.75) {+\$32};
+  \draw[key, line width=1pt] (276.2,-9.3) -- (368.4,-9.3);
+  \node[font=\small\bfseries, text=ink, anchor=west] at (376.4,-9.3) {+\$92: waiting orders get filled};
+  \fill[ink] (368.4,-10.85) circle[radius=4pt];
+  \node[font=\bfseries, text=ink, anchor=west] at (378.4,-10.85) {\$1,068};
+  \draw[rim, line width=0.7pt] (0,-11.799999999999999) -- (450,-11.799999999999999);
+  \foreach \p/\l in {0/700,100/800,200/900,300/1{,}000,400/1{,}100} {
+    \draw[rim, line width=0.7pt] (\p,-11.799999999999999) -- (\p,-11.95);
+    \node[font=\small, text=mute, anchor=north] at (\p,-11.999999999999998) {\$\l};}
+  \node[font=\small, text=mute, anchor=north] at (225,-12.549999999999999) {profit of all twelve stores, average of 200 seasons};
 \end{tikzpicture}
 \end{document}
