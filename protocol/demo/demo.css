@@ -323,6 +323,7 @@ dialog .range { margin: 20px 0 12px; }
 #tip b { font-weight: 600; }
 
 @media (max-width: 600px) {
+  .hero br { display: none; }
   .stores { grid-template-columns: minmax(0, 1fr); }
   .timeline .sub { grid-column: 1 / -1; }
   #latest { text-align: left; }
