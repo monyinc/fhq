@@ -241,6 +241,7 @@ th.n, td.n { text-align: right; }
 .shelf .tag { grid-column: 3; grid-row: 1; text-align: right; font-variant-numeric: tabular-nums; }
 .shelf .units { grid-column: 1; grid-row: 2; display: flex; gap: 3px; align-self: center; }
 .shelf .left { grid-column: 2; grid-row: 2; color: var(--mute); font-size: var(--small); font-variant-numeric: tabular-nums; }
+.units:empty + .left { grid-column: 1 / 3; }
 .shelf .until { grid-column: 3; grid-row: 2; color: var(--mute); font-size: var(--small); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .shelf .over > span:first-child, .shelf .over .tag { color: var(--mute); }
 .unit { position: relative; width: 12px; height: 12px; border: 1px solid var(--blue); overflow: hidden; }

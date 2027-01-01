@@ -50,11 +50,11 @@
     <!-- The frida mark under each figure. -->
     <svg hidden><symbol id="frida-mark" viewBox="-22.08 -266 634.98 280"><path d="M 161.44 -208 C 166.98 -228.85 170.56 -252 152.98 -252 C 134.36 -252 122.36 -230.41 115.15 -210 C 96.08 -156 77.02 -102 57.95 -48 C 49.79 -24.89 37.03 0 16 0 C -4.39 -0 -14.33 -20.25 -3.88 -40 C 19.39 -83.94 64.85 -117.19 107.59 -111 C 136.21 -106.85 150.85 -79.44 140.13 -50 C 136.71 -40.62 133.06 -31.29 129.18 -22 C 124.35 -10.46 131.76 -0 144 0 C 186.7 -0 207.87 -53.02 224.46 -100 C 217.79 -74 211.14 -48 204.48 -22 C 201.48 -10.3 207.68 -0 219 0 C 251.21 -0 272.75 -35.96 290.32 -68.44 C 302.9 -91.7 327.43 -105.52 348.5 -101.23 C 369.57 -96.93 381.1 -75.75 375.84 -51 C 381.83 -79.17 366.09 -102 340.68 -102 C 315.28 -102 289.83 -79.17 283.84 -51 C 277.85 -22.83 293.59 -0 319 -0 C 344.41 0 369.85 -22.83 375.84 -51 C 386.11 -99.33 396.39 -147.67 406.66 -196 C 410.44 -213.78 416.02 -231.74 426.71 -248 C 416.02 -231.74 410.44 -213.78 406.66 -196 C 394.62 -139.33 382.57 -82.67 370.53 -26 C 367.68 -12.61 372.69 -0 385 0 C 416.82 -0 436.97 -36.35 454.32 -68.44 C 466.9 -91.7 491.43 -105.52 512.5 -101.23 C 533.57 -96.93 545.1 -75.75 539.84 -51 C 545.83 -79.17 530.09 -102 504.68 -102 C 479.28 -102 453.83 -79.17 447.84 -51 C 441.85 -22.83 457.59 -0 483 -0 C 508.41 0 533.85 -22.83 539.84 -51 C 543.31 -67.33 546.78 -83.67 550.26 -100 C 547.14 -85.33 544.02 -70.67 540.9 -56 C 535.13 -28.82 541.33 -5.57 555.62 -0.85 C 569.91 3.87 588.16 -11.31 598.9 -36.85" fill="none" stroke="currentColor" stroke-width="28" stroke-linecap="round" stroke-linejoin="round"/><circle cx="252.71" cy="-168" r="16.8" fill="currentColor"/></symbol></svg>
     <!-- "recorded": about the recorded season only, hidden while the page follows one being played. -->
-    <p class="recorded">This is a small made-up market, open from October to December. Each store has stock to sell by a last day, and one goal. Each shopper has one thing to buy, a deadline, and a limit they keep to themselves. Their agents settle every price in private, the way <a href="../">the guide</a> proposes.</p>
+    <p class="recorded">This is a small made-up market, open from October to December. Each store has one goal, and orders in what it sells, which takes a week. Each shopper has one thing to buy, a deadline, and a limit they keep to themselves. Their agents settle every price in private, the way <a href="../">the guide</a> proposes.</p>
 
     <section aria-labelledby="season-h">
       <h2 id="season-h">Watch the season</h2>
-      <p>Three months in one minute. A full bar means the store has reached its goal. Pick a store to see its stock and its private prices.</p>
+      <p>Three months in one minute. Every store starts with an empty shelf, and a full bar means it has reached its goal. Pick a store to see its stock and its private prices.</p>
       <p id="status" class="under" role="status" hidden></p>
       <!-- Stays in view while the stores scroll under it. -->
       <div id="timeline" class="timeline" hidden>
@@ -73,60 +73,59 @@
 
     <div class="recorded">
     <h2 id="results">Results</h2>
+    <p>The same fifty shoppers were here twice before, when stores had only the stock they opened with. Then 4 of the 12 stores met their goal, and 6 once we had changed one pricing rule (<a href="../#results">5.2</a>). This time stores could sell first and order in after. 48 of the 49 sales happened that way.</p>
     <figure>
       <!-- goals -->
 <div class="pic" id="fig-goals">
-<h3>6 of 12 stores met their goal</h3>
-<p class="about">Each store had one goal, set at what a store like it averages with price tags. A full bar means it got there.</p>
-<div class="drawn"><div class="two"><ul class="goals"><li class="ok"><b>Most profit</b><span class="said">made $106, needed $65</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
-<li class="ok"><b>Best margin</b><span class="said">kept 50¢ per $1, needed 35¢</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
-<li class="ok"><b>Most profit</b><span class="said">made $106, needed $75</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
-<li class="ok"><b>Highest sales</b><span class="said">took in $141, needed $110</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
-<li class="ok"><b>Sell out</b><span class="said">sold 6 of 7, needed 5</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
-<li class="ok"><b>Best margin</b><span class="said">kept 48¢ per $1, needed 46¢</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
-</ul><ul class="goals"><li class=""><b>Highest sales</b><span class="said">took in $101, needed $103</span><svg class="meter" aria-hidden="true"><rect width="98.5%" height="100%"/></svg></li>
-<li class=""><b>Highest sales</b><span class="said">took in $171, needed $219</span><svg class="meter" aria-hidden="true"><rect width="77.6%" height="100%"/></svg></li>
-<li class=""><b>Sell out</b><span class="said">sold 2 of 4, needed 3</span><svg class="meter" aria-hidden="true"><rect width="66.7%" height="100%"/></svg></li>
-<li class=""><b>Most profit</b><span class="said">made $38, needed $65</span><svg class="meter" aria-hidden="true"><rect width="60.0%" height="100%"/></svg></li>
-<li class=""><b>Sell out</b><span class="said">sold 2 of 7, needed 5</span><svg class="meter" aria-hidden="true"><rect width="40.0%" height="100%"/></svg></li>
+<h3>7 of 12 stores met their goal</h3>
+<p class="about">Each store had one goal, set before the season opened. A full bar means it got there.</p>
+<div class="drawn"><div class="two"><ul class="goals"><li class="ok"><b>Most profit</b><span class="said">made $194, needed $65</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
+<li class="ok"><b>Most profit</b><span class="said">made $181, needed $65</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
+<li class="ok"><b>Most profit</b><span class="said">made $123, needed $75</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
+<li class="ok"><b>Sell out</b><span class="said">sold 1 of 1, needed 63%</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
+<li class="ok"><b>Best margin</b><span class="said">kept 51¢ per $1, needed 35¢</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
+<li class="ok"><b>Sell out</b><span class="said">sold 16 of 16, needed 70%</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
+<li class="ok"><b>Best margin</b><span class="said">kept 55¢ per $1, needed 46¢</span><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg></li>
+</ul><ul class="goals"><li class=""><b>Highest sales</b><span class="said">took in $213, needed $219</span><svg class="meter" aria-hidden="true"><rect width="96.6%" height="100%"/></svg></li>
+<li class=""><b>Highest sales</b><span class="said">took in $35, needed $110</span><svg class="meter" aria-hidden="true"><rect width="32.2%" height="100%"/></svg></li>
+<li class=""><b>Highest sales</b><span class="said">took in $30, needed $103</span><svg class="meter" aria-hidden="true"><rect width="28.8%" height="100%"/></svg></li>
+<li class=""><b>Sell out</b><span class="said">sold nothing</span><svg class="meter" aria-hidden="true"><rect width="0.0%" height="100%"/></svg></li>
 <li class=""><b>Best margin</b><span class="said">sold nothing</span><svg class="meter" aria-hidden="true"><rect width="0.0%" height="100%"/></svg></li>
 </ul></div></div>
 <p class="foot"><span>A simulated season: 12 stores and 50 shoppers, each with its own agent</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
       <!-- /goals -->
-      <figcaption>This is the second playing. In the first, on December 29, 4 of 12 stores met their goal: two others held a Christmas tree at the full tag to its last day and threw it away. We then changed the rule, so that stores like those come down in a product’s last two weeks.</figcaption>
+      <figcaption>With people reading price tags, about 8 of these stores meet their goal, since people walk into stores that agents pass over. Goals were set for a fixed stock, so selling out is easy here: a store that only orders what it has sold always does.</figcaption>
     </figure>
     <figure>
       <!-- shoppers -->
 <div class="pic" id="fig-shoppers">
-<h3>37 of 50 shoppers got what they needed</h3>
+<h3>49 of 50 shoppers got what they needed</h3>
 <p class="about">Each square is a shopper whose agent had to buy something by a deadline, without going over a private limit.</p>
-<div class="drawn"><div class="crowd"><div class="squares" aria-hidden="true"><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="dear"></i><i class="dear"></i><i class="dear"></i><i class="dear"></i><i class="dear"></i><i class="dear"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i><i class="none"></i></div>
-<ul class="who"><li><i class="yes"></i><span><b>37</b> bought it, at or under their limit</span></li>
-<li><i class="dear"></i><span><b>6</b> found every price above their limit</span></li>
-<li><i class="none"></i><span><b>7</b> found no store with enough left</span></li>
+<div class="drawn"><div class="crowd"><div class="squares" aria-hidden="true"><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="yes"></i><i class="dear"></i></div>
+<ul class="who"><li><i class="yes"></i><span><b>49</b> bought it, at or under their limit</span></li>
+<li><i class="dear"></i><span><b>1</b> found every price above their limit</span></li>
 </ul></div></div>
 <p class="foot"><span>A simulated season: 12 stores and 50 shoppers, each with its own agent</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
       <!-- /shoppers -->
-      <figcaption>In all 37 deals, no store sold below its floor and no shopper paid over their limit.</figcaption>
+      <figcaption>No store sold below its floor and no shopper paid over their limit. With price tags, this market serves 37 of the 50 on average when people do the looking, and 43 when agents do.</figcaption>
     </figure>
     <figure>
       <!-- below -->
 <div class="pic" id="fig-below">
-<h3>The price tag was too high for 11 of 37 buyers. They still got a deal.</h3>
-<p class="about">Eight were offered a lower price in private. Three left an order waiting, and a store came down to it.</p>
-<div class="drawn"><div class="two"><table><thead><tr><td></td><th>Price tag</th><th>Their limit</th><th>Paid</th></tr></thead><tbody><tr><td>2 turkeys</td><td><s>$94</s></td><td>$80</td><td><b>$80</b></td></tr>
-<tr><td>Christmas tree</td><td><s>$94</s></td><td>$76</td><td><b>$71</b></td></tr>
-<tr><td>Christmas tree</td><td><s>$91</s></td><td>$75</td><td><b>$70</b></td></tr>
-<tr><td>Christmas tree</td><td><s>$86</s></td><td>$75</td><td><b>$74</b></td></tr>
-<tr><td>Rain jacket</td><td><s>$73</s></td><td>$70</td><td><b>$66</b></td></tr>
-<tr><td>Train set</td><td><s>$65</s></td><td>$57</td><td><b>$54</b></td></tr>
-</tbody></table><table><thead><tr><td></td><th>Price tag</th><th>Their limit</th><th>Paid</th></tr></thead><tbody><tr><td>Holiday sweater</td><td><s>$50</s></td><td>$46</td><td><b>$45</b></td></tr>
-<tr><td>Turkey</td><td><s>$47</s></td><td>$35</td><td><b>$35</b></td></tr>
+<h3>Every price tag was too high for 10 of 49 buyers. They still got a deal.</h3>
+<p class="about">Five were offered a lower price in private. Five left an order waiting, and a store filled it.</p>
+<div class="drawn"><div class="two"><table><thead><tr><td></td><th>Lowest tag</th><th>Their limit</th><th>Paid</th></tr></thead><tbody><tr><td>Rain jacket</td><td><s>$73</s></td><td>$67</td><td><b>$66</b></td></tr>
+<tr><td>Rain jacket</td><td><s>$73</s></td><td>$60</td><td><b>$55</b></td></tr>
+<tr><td>Christmas tree</td><td><s>$65</s></td><td>$48</td><td><b>$45</b></td></tr>
+<tr><td>Train set</td><td><s>$43</s></td><td>$33</td><td><b>$30</b></td></tr>
 <tr><td>Gift basket</td><td><s>$41</s></td><td>$38</td><td><b>$38</b></td></tr>
-<tr><td>Party kit</td><td><s>$39</s></td><td>$32</td><td><b>$30</b></td></tr>
-<tr><td>String of lights</td><td><s>$31</s></td><td>$25</td><td><b>$25</b></td></tr>
+</tbody></table><table><thead><tr><td></td><th>Lowest tag</th><th>Their limit</th><th>Paid</th></tr></thead><tbody><tr><td>Holiday sweater</td><td><s>$41</s></td><td>$33</td><td><b>$30</b></td></tr>
+<tr><td>Party kit</td><td><s>$38</s></td><td>$32</td><td><b>$30</b></td></tr>
+<tr><td>Costume</td><td><s>$37</s></td><td>$34</td><td><b>$30</b></td></tr>
+<tr><td>String of lights</td><td><s>$24</s></td><td>$23</td><td><b>$20</b></td></tr>
+<tr><td>String of lights</td><td><s>$24</s></td><td>$20</td><td><b>$18</b></td></tr>
 </tbody></table></div></div>
 <p class="foot"><span>A simulated season: 12 stores and 50 shoppers, each with its own agent</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
@@ -136,32 +135,32 @@
     <figure>
       <!-- kept -->
 <div class="pic" id="fig-kept">
-<h3>Buyers paid $684 less than they were willing to</h3>
-<p class="about">Each of the 37 buyers had a private limit. Together the limits came to $2,433.</p>
-<div class="drawn"><svg class="split" role="img" aria-label="$1,749 paid, delivery included, and $684 kept"><rect width="100%" height="42" class="left"/><rect width="71.9%" height="42"/><line x1="71.9%" x2="71.9%" y2="42"/><text class="big" y="80">$1,749</text><text class="q" y="101">paid, delivery included</text><text class="big left" x="71.9%" y="80">$684</text><text class="q" x="71.9%" y="101">kept</text></svg>
-<p class="beside">With ordinary price tags, the same shoppers keep $621 on average.</p></div>
+<h3>Buyers paid $863 less than they were willing to</h3>
+<p class="about">Each of the 49 buyers had a private limit. Together the limits came to about $3,050.</p>
+<div class="drawn"><svg class="split" role="img" aria-label="$2,186 paid, delivery included, and $863 kept"><rect width="100%" height="42" class="left"/><rect width="71.7%" height="42"/><line x1="71.7%" x2="71.7%" y2="42"/><text class="big" y="80">$2,186</text><text class="q" y="101">paid, delivery included</text><text class="big left" x="71.7%" y="80">$863</text><text class="q" x="71.7%" y="101">kept</text></svg>
+<p class="beside">With ordinary price tags, the same shoppers keep $581 on average when people do the looking, and $804 when agents do.</p></div>
 <p class="foot"><span>A simulated season: 12 stores and 50 shoppers, each with its own agent</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
       <!-- /kept -->
-      <figcaption>A limit is what the purchase was worth to its shopper, delivery included. The price tag figure is an average of 40 runs with the same stock and shoppers.</figcaption>
+      <figcaption>A limit is what the purchase was worth to its shopper. The price tag figures are averages of 40 runs of this market, with the same shoppers.</figcaption>
     </figure>
 
     <h2 id="seasons">One season is luck, so we ran 200 more</h2>
     <figure>
       <!-- many -->
 <div class="pic" id="fig-many">
-<h3>Private prices work for stores that want sales, but not yet for stores that want profit</h3>
+<h3>Private prices help stores that want sales. Price tags still do better on the other goals.</h3>
 <p class="about">How often stores met their goal, across 200 more simulated seasons.</p>
 <div class="drawn"><p class="legend"><span><i class="ours"></i>Private prices, with Frida Protocol</span><span><i></i>Ordinary price tags</span></p>
-<ul class="many"><li><b>Highest sales</b><div><p class="ours"><svg width="74.2%" aria-hidden="true"><rect width="100%" height="100%"/></svg>55%</p><p class="tags"><svg width="66.2%" aria-hidden="true"><rect width="100%" height="100%"/></svg>49%</p></div></li>
-<li><b>Sell out</b><div><p class="ours"><svg width="71.6%" aria-hidden="true"><rect width="100%" height="100%"/></svg>53%</p><p class="tags"><svg width="71.6%" aria-hidden="true"><rect width="100%" height="100%"/></svg>53%</p></div></li>
-<li><b>Most profit</b><div><p class="ours"><svg width="60.8%" aria-hidden="true"><rect width="100%" height="100%"/></svg>45%</p><p class="tags"><svg width="71.6%" aria-hidden="true"><rect width="100%" height="100%"/></svg>53%</p></div></li>
-<li><b>Best margin</b><div><p class="ours"><svg width="55.4%" aria-hidden="true"><rect width="100%" height="100%"/></svg>41%</p><p class="tags"><svg width="71.6%" aria-hidden="true"><rect width="100%" height="100%"/></svg>53%</p></div></li>
+<ul class="many"><li><b>Highest sales</b><div><p class="ours"><svg width="58.6%" aria-hidden="true"><rect width="100%" height="100%"/></svg>69%</p><p class="tags"><svg width="40.8%" aria-hidden="true"><rect width="100%" height="100%"/></svg>48%</p></div></li>
+<li><b>Sell out</b><div><p class="ours"><svg width="74.8%" aria-hidden="true"><rect width="100%" height="100%"/></svg>88%</p><p class="tags"><svg width="80.8%" aria-hidden="true"><rect width="100%" height="100%"/></svg>95%</p></div></li>
+<li><b>Most profit</b><div><p class="ours"><svg width="42.5%" aria-hidden="true"><rect width="100%" height="100%"/></svg>50%</p><p class="tags"><svg width="50.1%" aria-hidden="true"><rect width="100%" height="100%"/></svg>59%</p></div></li>
+<li><b>Best margin</b><div><p class="ours"><svg width="45.0%" aria-hidden="true"><rect width="100%" height="100%"/></svg>53%</p><p class="tags"><svg width="73.1%" aria-hidden="true"><rect width="100%" height="100%"/></svg>86%</p></div></li>
 </ul></div>
 <p class="foot"><span>200 simulated seasons, each with 12 stores and 50 shoppers</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
       <!-- /many -->
-      <figcaption>Each goal is what a store like it averages with price tags, so meeting it about half the time is par. The 200 seasons are worked out by the same rules, without sending messages.</figcaption>
+      <figcaption>Goals are what a store like it averages with price tags and a fixed stock. The 200 seasons are worked out by the same rules, without sending messages.</figcaption>
     </figure>
     <p id="averages-in-words"></p>
     <div id="averages" class="scroll"></div>
@@ -171,9 +170,10 @@
     <figure>
       <!-- ask -->
 <div class="pic" id="fig-ask">
-<h3>Four stores were asked for a Christmas tree. The lowest price won.</h3>
+<h3>Five stores were asked for a Christmas tree. The lowest price won.</h3>
 <p class="about">A shopper’s agent asked them all at once on November 29. No store saw the shopper’s limit or another store’s price.</p>
 <div class="drawn"><ul class="ask"><li class="ok"><b>Store D</b><svg class="meter" aria-hidden="true"><rect width="61.5%" height="100%"/></svg><span class="said">$56</span></li>
+<li class=""><b>Store E</b><svg class="meter" aria-hidden="true"><rect width="67.0%" height="100%"/></svg><span class="said">$61</span></li>
 <li class=""><b>Store H</b><svg class="meter" aria-hidden="true"><rect width="78.0%" height="100%"/></svg><span class="said">$71</span></li>
 <li class=""><b>Store B</b><svg class="meter" aria-hidden="true"><rect width="94.5%" height="100%"/></svg><span class="said">$86</span></li>
 <li class=""><b>Store K</b><svg class="meter" aria-hidden="true"><rect width="100.0%" height="100%"/></svg><span class="said">$91</span></li>
@@ -181,33 +181,33 @@
 <p class="foot"><span>A simulated season: 12 stores and 50 shoppers, each with its own agent</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
       <!-- /ask -->
-      <figcaption>Every store also has a floor it never goes under. <button type="button" class="link" data-order="42">Read this deal’s messages</button></figcaption>
+      <figcaption>None of them had a tree in stock. Store D ordered this one in, and it came on December 6. <button type="button" class="link" data-order="42">Read this deal’s messages</button></figcaption>
     </figure>
     <figure>
       <!-- turkey -->
 <div class="pic" id="fig-turkey">
 <h3>In the last week before Thanksgiving, a $45 turkey fell to $29</h3>
 <p class="about">The lowest price one store’s agent would give, day by day. Only a shopper who asked could see it: the tag stayed at $47.</p>
-<div class="drawn"><svg class="plot" role="img" aria-label="Its lowest price: $45 from October 1, $33 on November 20, $29 at Thanksgiving. The price tag: $47 throughout."><svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" overflow="visible"><path class="area" d="M0 10.0H66.07V14.0H67.86V10.0H89.29V34.0H91.07V36.0H92.86V38.0H96.43V40.0H98.21V42.0H100.0V42.0H100V100H0Z"/><path class="foot-line" d="M0 100H100"/><path class="price" d="M0 10.0H66.07V14.0H67.86V10.0H89.29V34.0H91.07V36.0H92.86V38.0H96.43V40.0H98.21V42.0H100.0V42.0H100"/></svg><line class="tag" x2="100%" y1="6.0%" y2="6.0%"/>
+<div class="drawn"><svg class="plot" role="img" aria-label="Its lowest price: $45 from October 1, $33 on November 20, $29 at Thanksgiving. The price tag: $47 throughout."><svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" overflow="visible"><path class="area" d="M0 10.0H89.29V34.0H92.86V38.0H96.43V40.0H98.21V42.0H100.0V42.0H100V100H0Z"/><path class="foot-line" d="M0 100H100"/><path class="price" d="M0 10.0H89.29V34.0H92.86V38.0H96.43V40.0H98.21V42.0H100.0V42.0H100"/></svg><line class="tag" x2="100%" y1="6.0%" y2="6.0%"/>
 <text class="q" x="100%" dx="9" y="6.0%" dy="5">$47 tag</text><text class="n" dx="9" y="10.0%" dy="24">$45</text><text class="n" x="89.29%" dx="-8" y="34.0%" dy="6" text-anchor="end">$33 on November 20</text><text class="n" x="100%" dx="9" y="42.0%" dy="6">$29</text>
 <text class="q" x="0.0%" y="100%" dy="22" text-anchor="start">October 1</text><text class="q" x="55.36%" y="100%" dy="22" text-anchor="middle">November 1</text><text class="q" x="100.0%" y="100%" dy="22" text-anchor="middle">Thanksgiving</text></svg></div>
 <p class="foot"><span>A simulated season: 12 stores and 50 shoppers, each with its own agent</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
       <!-- /turkey -->
-      <figcaption>Three of this store’s four turkeys sold, all to orders that were waiting: two at $40 on November 8 and one at $35 on November 21.</figcaption>
+      <figcaption>This was the only store to buy ahead. It sold one of its three turkeys, for $45 on November 2. Two were left over, because the last turkey order came in on November 6.</figcaption>
     </figure>
     <figure>
       <!-- waited -->
 <div class="pic" id="fig-waited">
-<h3>The tree was too expensive. Three days later, a store came down to the family’s price.</h3>
+<h3>The tree was too expensive. Later that day, a store filled the order for less.</h3>
 <p class="about">When no price fits, an order can wait. Stores see what is wanted and for roughly how much, never by whom.</p>
-<div class="drawn"><ol class="steps"><li class=""><time>December 8</time><div><strong>$86</strong><span>The lowest price at any store. The family could pay about $75, so its agent left an order waiting.</span></div></li>
-<li class="ok"><time>December 11</time><div><strong>$70</strong><span>Store K lowered its price to fill the order, and the family got its tree.</span></div></li>
+<div class="drawn"><ol class="steps"><li class=""><time>December 5</time><div><strong>$59</strong><span>The lowest price at any store. The shopper could pay about $50, so its agent left an order waiting.</span></div></li>
+<li class="ok"><time>Later that day</time><div><strong>$45</strong><span>Store D filled the order. It ordered a tree in, which came on December 12.</span></div></li>
 </ol></div>
 <p class="foot"><span>A simulated season: 12 stores and 50 shoppers, each with its own agent</span><svg class="mark" aria-label="frida" role="img"><use href="#frida-mark"/></svg></p>
 </div>
       <!-- /waited -->
-      <figcaption>The guide calls this a standing order (<a href="../#order-book">2.5</a>). Three of the 37 sales came from one. <button type="button" class="link" data-order="46">Read this deal’s messages</button></figcaption>
+      <figcaption>The guide calls this a standing order (<a href="../#order-book">2.5</a>). Five of the 49 sales came from one. <button type="button" class="link" data-order="45">Read this deal’s messages</button></figcaption>
     </figure>
     </div>
 
@@ -221,7 +221,7 @@
         <tbody>
           <tr><th scope="row">Told</th><td>Its goal, stock, costs, sales and the date. Whether a buyer has a record of orders kept. How many standing orders sit in each $5 band</td><td>The order, the date, the limit, and what each store answers</td></tr>
           <tr><th scope="row">Never told</th><td>What anyone would pay, who is asking, what other stores do</td><td>How low a store would go, its stock or goal, who else is shopping</td></tr>
-          <tr><th scope="row">Decides</th><td>Its best and final from its stock and the calendar, and when to fill standing orders</td><td>The lowest best and final within the limit, or a standing order when none fits</td></tr>
+          <tr><th scope="row">Decides</th><td>Its best and final from its stock and the calendar, what to order in, and when to fill standing orders</td><td>The lowest best and final within the limit, or a standing order when none fits</td></tr>
         </tbody>
       </table></div>
       <p id="played" class="under"></p>

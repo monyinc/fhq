@@ -215,6 +215,18 @@ function frame(m) {
 }
 const soldBy = (f, st, l) => (f.live ? l.sold : f.deals.filter((d) => d.store === st.slug && d.item === l.item).reduce((n, d) => n + d.quantity, 0));
 
+/** What a store has on its shelf and hasn't sold, by the moment on show. Where stores restock, what it gets in for one order never waits there. */
+function onShelf(f, st, l) {
+  if (!l.purchases) return l.units - soldBy(f, st, l);
+  const today = f.over ? info.calendar.days : dayOf(f.t);
+  const came = l.purchases.filter((p) => p.for === 'shelf' && p.arrives <= today).reduce((n, p) => n + p.quantity, 0);
+  return l.units + came - f.deals.filter((d) => d.store === st.slug && d.item === l.item && (d.via === 'asked' || d.via === 'swept')).reduce((n, d) => n + d.quantity, 0);
+}
+/** Everything a store has had of a product so far, sold or not. */
+const hadOf = (f, st, l) => soldBy(f, st, l) + onShelf(f, st, l);
+/** Whether its stores buy their own stock, and sell what they have yet to get in. */
+const restocks = (st) => st.shelf.some((l) => l.purchases);
+
 function buildTimeline() {
   const starts = months();
   $('scrub').max = info.calendar.days;
@@ -265,9 +277,9 @@ function drawTimeline(m, f) {
   $('handle').style.setProperty('--t', f.t);
   $('months').querySelector('i').style.width = pc(following ? edgeOf(m) : f.t);
   for (const tick of $('months').querySelectorAll('.month')) tick.classList.toggle('on', f.t >= tick.from && f.t < tick.to);
-  const shelves = m.stores.flatMap((st) => st.shelf.map((l) => [soldBy(f, st, l), l.units]));
+  const sold = m.stores.reduce((n, st) => n + st.shelf.reduce((k, l) => k + soldBy(f, st, l), 0), 0), of = m.stores.some(restocks) ? '' : ` of ${m.stores.reduce((n, st) => n + st.shelf.reduce((k, l) => k + l.units, 0), 0)}`;
   const served = m.shoppers.filter((x) => x.t != null && (f.live || x.t <= f.t)).length;
-  $('count').textContent = `${shelves.reduce((n, x) => n + x[0], 0)} of ${shelves.reduce((n, x) => n + x[1], 0)} sold, ${served} of ${m.shoppers.length} shoppers served`;
+  $('count').textContent = `${sold}${of} sold, ${served} of ${m.shoppers.length} shoppers served`;
   const d = [...f.deals].sort((a, b) => a.t - b.t).at(-1);
   $('latest').textContent = f.over ? (m.results ? `${m.results.met} of ${m.stores.length} stores met their goal` : '') : d ? `${d.store_name} sold ${d.goods}${d.paid != null ? ` for ${usd(d.paid)}` : ''}${d.who ? ` to ${d.who}` : ''}` : 'No sales yet';
   $('live').hidden = !following || f.live;
@@ -299,7 +311,7 @@ function drawLane(lane, st, l, f, W) {
   const top = LANE.top, foot = LANE.foot, last = endOf(l.ends);
   const x = (t) => t * W, y = (part) => foot - part * (foot - top);
   const deals = f.deals.filter((d) => d.store === st.slug && d.item === l.item);
-  const gone = soldBy(f, st, l) >= l.units && deals.length;
+  const gone = !l.purchases && soldBy(f, st, l) >= l.units && deals.length;
   const end = (lane.end = Math.min(f.t, last, gone ? Math.max(...deals.map((d) => d.t)) : 1));
   const key = `${W} ${x(end).toFixed(1)} ${deals.length} ${f.over} ${l.trace?.length}`;
   if (lane.drawn === key) return;
@@ -314,7 +326,7 @@ function drawLane(lane, st, l, f, W) {
   if (!f.over && !gone && f.t < last) kids.push(s('line', { class: 'now', x1: x(f.t), x2: x(f.t), y1: top - 3, y2: foot }));
   // A sealed sale has a time but no price: a hollow mark on the baseline.
   lane.hits = deals.map((d) => [x(d.t), d.cash != null ? y(share(d)) : foot, d]);
-  for (const [cx, cy, d] of lane.hits) kids.push(s('circle', { class: d.cash == null ? 'dot shut' : d.via === 'swept' ? 'dot book' : 'dot', cx, cy, r: 4.5 }));
+  for (const [cx, cy, d] of lane.hits) kids.push(s('circle', { class: d.cash == null ? 'dot shut' : d.via === 'swept' || d.via === 'taken' ? 'dot book' : 'dot', cx, cy, r: 4.5 }));
   lane.svg.setAttribute('viewBox', `0 0 ${W} ${LANE.height}`);
   lane.svg.replaceChildren(...kids);
 }
@@ -326,14 +338,14 @@ function drawAxis(row, W) {
   row.axis.replaceChildren(...months().flatMap(([at, name]) => [s('line', { class: 'base', x1: at * W, x2: at * W, y1: 0, y2: 5 }), Object.assign(s('text', { x: at * W, y: 15 }), { textContent: name })]));
 }
 
-/** A square for each one the store began with. What's for sale drains as its last day nears. */
+/** A square for each one the store has had. What's for sale drains as its last day nears. */
 function drawShelf({ shelf, st }, f) {
   for (const l of st.shelf) {
     const { li, units, left } = shelf.get(l.item);
     const time = 1 - f.t / endOf(l.ends);
     const over = time <= 0 || f.over;
     const sold = soldBy(f, st, l), held = f.live ? l.held : 0;
-    const free = l.units - sold - held;
+    const free = onShelf(f, st, l) - held;
     units.replaceChildren(
       ...Array.from({ length: sold }, () => h('span', { class: 'unit sold' })),
       ...Array.from({ length: held }, () => h('span', { class: 'unit held' })),
@@ -343,8 +355,8 @@ function drawShelf({ shelf, st }, f) {
         level.style.height = pc(time);
         return h('span', { class: 'unit' }, level);
       }));
-    left.textContent = !(free + held) ? 'Sold out' : over && !held ? `${free} ${l.leftover}` : `${free + held} left`;
-    li.classList.toggle('over', over || !(free + held));
+    left.textContent = !(free + held) ? (!l.purchases ? 'Sold out' : sold ? `${sold} sold` : over ? 'None sold' : 'None in stock') : over && !held ? `${free} ${l.leftover}` : `${free + held} left`;
+    li.classList.toggle('over', over || (!l.purchases && !(free + held)));
   }
 }
 
@@ -356,7 +368,7 @@ function drawGoal({ goal, st, m }, f) {
   const at = standing(st, f);
   const met = f.over && m.results ? m.results.stores.find((x) => x.slug === st.slug)?.met : null;
   // Selling out is counted in goods, so its bar says what its words do.
-  const far = st.goal === 'Sell out' && st.track ? st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0) / enoughOf(st) : (at ?? 0) / st.target;
+  const far = st.goal === 'Sell out' && st.track && !restocks(st) ? st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0) / enoughOf(st) : (at ?? 0) / st.target;
   goal.fill.style.width = `${Math.min(1, Math.max(0, far)) * 100}%`;
   goal.fill.className = (met ?? far >= 1) ? 'there' : '';
   goal.text.className = met == null ? '' : met ? 'met' : 'missed';
@@ -373,15 +385,17 @@ function profitOf(st, f) {
   const sales = f.deals.filter((d) => d.store === st.slug), today = Math.floor(f.t * info.calendar.days);
   return sales.reduce((n, d) => n + d.paid - (d.extras.length ? tidy(0.06 * (d.list / d.quantity)) : 0), 0) - st.shelf.reduce((n, l) => {
     const sold = soldBy(f, st, l);
-    return n + sold * l.bought + (today >= l.ends || f.over ? (l.units - sold) * (l.bought - l.cost) : 0);
+    return n + sold * l.bought + (today >= l.ends || f.over ? onShelf(f, st, l) * (l.bought - l.cost) : 0);
   }, 0);
 }
 /** Where a store stands, in the units of its goal: "sold 2 of 4, needs 3". */
 function progress(st, f, at) {
   if (!st.track) return `sealed, target ${st.target}%`;
   const needs = f.over ? 'needed' : 'needs', share = st.target / 100;
-  const units = st.shelf.reduce((n, l) => n + l.units, 0), tags = st.shelf.reduce((n, l) => n + l.units * l.list, 0);
+  const units = st.shelf.reduce((n, l) => n + hadOf(f, st, l), 0), tags = st.shelf.reduce((n, l) => n + (l.drawn ?? l.units) * l.list, 0);
   if (st.goal === 'Sell out') {
+    // It can always get more in, so there is no number it has to reach.
+    if (restocks(st)) return at == null ? `no sales, ${needs} ${st.target}%` : `sold ${st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0)} of ${units}, ${needs} ${st.target}%`;
     return `sold ${st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0)} of ${units}, ${needs} ${enoughOf(st)}`;
   }
   if (st.goal === 'Highest sales') return `took in ${dollars(f.deals.filter((d) => d.store === st.slug).reduce((n, d) => n + d.paid, 0))}, ${needs} ${dollars(share * tags)}`;
@@ -395,13 +409,13 @@ function progress(st, f, at) {
 let average = null;
 function overMany() {
   const world = (name) => average.worlds.find((w) => w.name === name), one = (x) => x.toFixed(1);
-  const ours = world('Frida Protocol'), people = world('People reading price tags'), before = world('Frida Protocol, before the last-two-weeks rule');
+  const ours = world('Frida Protocol'), people = world('People reading price tags'), agents = world('Agents reading price tags');
   const by = (k) => { const n = Math.round((ours[k] / people[k] - 1) * 100); return `${Math.abs(n)}% ${n < 0 ? 'less' : 'more'}`; };
-  $('averages-in-words').textContent = `On average ${one(ours.goals)} of 12 stores met their goal, against ${one(people.goals)} with people reading price tags. Changing the rule helped less here than in the season above: it was ${one(before.goals)} before. Shoppers kept ${by('kept')} than with price tags, and stores made ${by('profit')}, before any advertising.`;
+  $('averages-in-words').textContent = `On average ${one(ours.goals)} of 12 stores met their goal, against ${one(people.goals)} with people reading price tags. But ${one(ours.served)} of 50 shoppers were served, against ${one(people.served)}. Shoppers kept ${by('kept')}, and stores made ${by('profit')}, before any advertising.`;
   const rows = [['Frida Protocol', ours], ['Agents, price tags', world('Agents reading price tags')], ['People, price tags', people]];
   $('averages').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ['Goals met', 'Shoppers served', 'Stores’ profit', 'Kept by shoppers', 'Both together'].map((x) => h('th', { class: 'n' }, x)))),
     h('tbody', {}, rows.map(([name, w]) => h('tr', {}, h('th', { scope: 'row' }, name), [one(w.goals), one(w.served), dollars(w.profit), dollars(w.kept), dollars(w.both)].map((x) => h('td', { class: 'n' }, x)))))));
-  $('ads').replaceChildren(`With price tags, people mostly look in one store, and agents look in all of them, every day. Tags are marked down as usual: 25% off, then 50%, then 75%. None of the three pays for advertising. Stores break even with price tags once those tags cost ${Math.round(100 * ours.tie)}% of sales in ads. The guide puts ads at 25 to 35% of revenue (`, h('a', { href: '../#what-changes' }, '1.2'), ').');
+  $('ads').replaceChildren(`With price tags, people mostly look in one store, and agents look in all of them, every day. Tags are marked down as usual: 25% off, then 50%, then 75%. In all three, stores can sell first and order in after. That is the biggest gain over a fixed stock, and it isn’t the protocol’s own. None of them pays for advertising. Stores make ${dollars(agents.profit - ours.profit)} less here than where agents read price tags, until those stores spend ${Math.round((100 * (agents.profit - ours.profit)) / agents.revenue)}% of sales on ads. The guide puts ads at 25 to 35% of revenue (`, h('a', { href: '../#what-changes' }, '1.2'), ').');
 }
 
 /** How each order ended. The list sits far from the playback, so only a season being played now fills it in as it goes. */
@@ -590,11 +604,14 @@ function openOrder(id) {
   const m = view?.m ?? state.market, f = frame(m), x = m.shoppers.find((o) => o.id === id);
   if (x.t != null && x.deal && (!following || f.live || x.t <= f.t)) return openDeal(x.deal);
   if (following) return;
-  const lines = heard.byOrder.get(id) ?? [], left = m.standing?.find((s) => s.job === id);
+  // An agent that asks again every day hears much the same: the first day is shown, and the rest said.
+  const all = heard.byOrder.get(id) ?? [], on = (e) => dayOf(e.at / info.window_ms), lines = all.filter((e) => on(e) === on(all[0])), until = all.length ? on(all.at(-1)) : 0;
+  const left = m.standing?.find((s) => s.job === id);
   const store = (slug) => m.stores.find((st) => st.slug === slug).name;
   show(h('h2', { id: 'deal-h' }, `${title(x.goods)} for ${x.who}`), h('p', { class: 'sub' }, `Buyer: ${x.buyer}, from ${dated(x.from, 'long')} to ${dated(x.by, 'long')}. It bought nothing. The limit was ${usd(x.limit)}.`),
     lines.length ? null : h('p', { class: 'sub' }, `On ${dated(x.from, 'long')} no store had enough left to sell it ${x.goods}.`),
-    left ? h('p', { class: 'sub' }, `It left a standing order on ${dated(dayOf(left.t), 'long')}. Stores saw ${x.quantity > 1 ? `${x.quantity} wanted` : 'one wanted'} between ${usd(left.band)} and ${usd(left.band + 500)}${x.quantity > 1 ? ' each' : ''}${x.limit / x.quantity >= left.band + 500 ? ', once its limit had fallen: the later this comes, the less it is worth' : ''}. None swept at a price that fit.`) : null,
+    left ? h('p', { class: 'sub' }, `It left a standing order on ${dated(dayOf(left.t), 'long')}. Stores saw ${x.quantity > 1 ? `${x.quantity} wanted` : 'one wanted'} between ${usd(left.band)} and ${usd(left.band + 500)}${x.quantity > 1 ? ' each' : ''}${x.limit / x.quantity >= left.band + 500 ? ', once its limit had fallen: the later this comes, the less it is worth' : ''}. ${m.stores.some(restocks) ? 'No store filled it' : 'None swept at a price that fit'}.`) : null,
+    lines.length < all.length ? h('p', { class: 'sub' }, `Its agent asked every day until ${dated(until, 'long')}. The lowest price it heard was ${usd(Math.min(...all.filter((e) => e.type === 'offer').map((e) => e.price)))}. This is what was said on the first day.`) : null,
     lines.length ? h('ol', { class: 'lines' }, lines.map((e) => bubble(e, x, e.from === 'store' ? store(e.store) : `To ${store(e.store)}`))) : null);
 }
 
@@ -618,6 +635,7 @@ async function openDeal(id) {
   show(h('h2', { id: 'deal-h' }, `${d.store_name} sold ${d.goods} for ${usd(d.paid)}`),
     h('p', { class: 'sub' }, `Buyer: ${d.buyer}, for ${d.who}, on ${d.day}. ${cut > 0 ? `${usd(cut)} under` : 'At'} the ${usd(d.list)} tag${extras ? `, plus ${extras}` : ''}. ${d.cash === d.best ? 'Exactly the store’s floor.' : `${usd(d.cash - d.best)} above the store’s floor.`}`),
     swept ? h('p', { class: 'sub' }, `Swept from the book at ${usd(swept.price)}${d.quantity > 1 ? ' each' : ''}: one price, whatever each order’s limit was.`) : null,
+    d.arrives ? h('p', { class: 'sub' }, `${d.via === 'taken' ? 'This filled a standing order. The store' : 'The store had none to sell, so it'} ordered ${d.quantity > 1 ? 'them' : 'it'} in, and ${d.quantity > 1 ? 'they' : 'it'} came on ${dated(d.arrives, 'long')}.`) : null,
     d.value != null && d.cost != null ? [zone(d), h('p', { class: 'sub' }, `The limit is what it would have cost to ${d.instead}${extras ? `, plus what ${extras} is worth here` : ''}.`)] : [],
     h('ol', { class: 'lines' }, lines.map((e) => bubble(info.window_ms ? e : { ...e, when: `${(e.at / 1000).toFixed(1)} s` }, d))),
     h('button', { class: 'check', type: 'button', onclick: async () => {
@@ -649,7 +667,7 @@ async function playBack() {
   // A season played with other stock has other order numbers: a caption’s button opens one of this season’s.
   for (const b of document.querySelectorAll('[data-order]')) b.addEventListener('click', () => openOrder(state.market.shoppers[b.dataset.order - 1].id));
   const link = (to, text) => h('a', { href: `../#${to}` }, text);
-  $('played').replaceChildren(`Stores price with the SDK’s reference policy (`, link('inventory-melts', '2.3'), `) and buyers use its negotiate() (`, link('competition', '3.4'), `). This season was played on ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.`);
+  $('played').replaceChildren(`Stores price with the SDK’s reference policy (`, link('inventory-melts', '2.3'), `) and buyers use its negotiate() (`, link('competition', '3.4'), `). This season was played on ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.${info.restocking ? ' Selling goods a store has yet to order in goes further than the guide, and isn’t in the released SDK yet.' : ''}`);
   view = { m: state.market, t: 0, playing: false, at: performance.now() };
   draw();
   openLinked();
