@@ -76,6 +76,47 @@ const tidy = (c) => (c >= 2000 ? Math.round(c / 100) * 100 : Math.max(10, Math.r
 /** What a store's percent is a percent of. */
 const OF = { 'Sell out': 'of stock sold', 'Highest sales': 'of the tags taken in', 'Best margin': 'of sales kept', 'Most profit': 'of the tags kept' };
 
+// ───────── opening and closing ─────────
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+/** Opens or closes a box by its height, its rows coming in one after another. With `hold`, closing scrolls the page by what goes from above the button, which stays where it was pressed. */
+function fold(box, open, { rows = [], hold = false } = {}) {
+  const root = document.documentElement, from = box.hidden ? 0 : box.offsetHeight, shade = Number(getComputedStyle(box).opacity), moves = [];
+  box.halt?.();
+  box.hidden = false;
+  box.style.height = '';
+  // What opens under the window's edge isn't seen, so no time goes to it.
+  const room = Math.max(0, innerHeight - box.getBoundingClientRect().top), to = open ? Math.min(box.offsetHeight, Math.max(from, room)) : 0;
+  const shift = (y) => hold && !open && y && scrollBy({ top: y, behavior: 'instant' });
+  const settle = () => {
+    box.style.height = box.style.overflow = root.style.overflowAnchor = '';
+    box.hidden = !open;
+    if (!open) for (const a of moves) a.cancel();
+  };
+  if (still.matches || to === from) return shift(to - from), settle();
+  const time = Math.min(620, 340 + Math.abs(to - from) * 0.2), start = performance.now();
+  const inView = open && !from ? rows.filter((x) => x.getBoundingClientRect().top < innerHeight) : [];
+  for (const [i, row] of inView.entries()) moves.push(row.animate({ opacity: [0, 1], transform: ['translateY(-8px)', 'none'] }, { duration: 300, delay: i * 18, easing: 'cubic-bezier(0.2, 0, 0, 1)', fill: 'backwards' }));
+  if (from) moves.push(box.animate({ opacity: [shade, open ? 1 : 0] }, { duration: time * 0.6, easing: 'ease-out', fill: 'forwards' }));
+  // The browser would also move the page to keep its place.
+  root.style.overflowAnchor = 'none';
+  box.style.overflow = 'hidden';
+  box.style.height = `${from}px`;
+  let was = from, frame = 0;
+  const step = (at) => {
+    const t = Math.min(1, Math.max(0, (at - start) / time)), now = Math.round(from + (to - from) * (1 - (1 - t) ** 3));
+    shift(now - was);
+    box.style.height = `${now}px`;
+    was = now;
+    if (t < 1) frame = requestAnimationFrame(step);
+    else settle();
+  };
+  frame = requestAnimationFrame(step);
+  box.halt = () => {
+    cancelAnimationFrame(frame);
+    for (const a of moves) a.cancel();
+  };
+}
+
 function buildMarket(m) {
   const rows = new Map();
   const stores = m.stores.map((st) => {
@@ -84,16 +125,27 @@ function buildMarket(m) {
     const note = h('button', { type: 'button', class: 'note', 'aria-label': `${st.name}: its rules and prices`, onclick: () => openStore(st.slug) });
     const talk = h('p', { class: 'talk' });
     const shelf = new Map(st.shelf.map((x) => [x.item, { li: null, units: h('span', { class: 'units', 'aria-hidden': 'true' }), left: h('span', { class: 'left' }), svg: s('svg', { role: 'img', 'aria-label': `${title(x.label)}: its best and final price over the season, as a share of the tag` }), hits: [], end: 0, drawn: '' }]));
+    const unfold = (button) => {
+      const box = el.querySelector('.inside'), open = button.getAttribute('aria-expanded') !== 'true';
+      button.setAttribute('aria-expanded', open);
+      // Its prices are drawn to its width, so they wait until it has one.
+      if (open && box.hidden) {
+        box.hidden = false;
+        draw();
+        box.hidden = true;
+      }
+      fold(box, open, { rows: [...box.querySelectorAll('li, .axis, .key, .note')] });
+    };
     const el = h('section', { class: 'store', 'aria-label': st.name },
       h('div', { class: 'store-head' }, h('h3', {}, st.name), h('span', {}, st.specialty),
-        h('button', { type: 'button', class: 'unfold', 'aria-expanded': 'false', 'aria-label': `${st.name}: show its stock and prices`, onclick: (e) => { e.currentTarget.setAttribute('aria-expanded', String(el.classList.toggle('open'))), draw(); } })),
+        h('button', { type: 'button', class: 'unfold', 'aria-expanded': 'false', 'aria-label': `${st.name}: show its stock and prices`, onclick: (e) => unfold(e.currentTarget) })),
       h('p', { class: 'goal' }, h('span', {}, `Goal: ${st.goal.toLowerCase()}`), goal.text),
       h('div', { class: 'track', 'aria-hidden': 'true' }, goal.fill),
-      h('ul', { class: 'shelf' }, st.shelf.map((x) => {
+      h('div', { class: 'inside', hidden: true }, h('ul', { class: 'shelf' }, st.shelf.map((x) => {
         const row = shelf.get(x.item);
         return (row.li = h('li', {}, h('span', {}, title(x.label)), h('span', { class: 'until' }, `to ${short(x.ends)}`), row.units, row.left, h('span', { class: 'tag' }, money(x.list)), row.svg));
       })),
-      axis, h('p', { class: 'key' }, h('span', {}, h('i', { class: 'k ice' }), 'Its best and final price, private'), h('span', {}, h('i', { class: 'k list' }), 'Price tag'), h('span', {}, h('i', { class: 'k dot' }), 'Sale'), h('span', {}, h('i', { class: 'k dot book' }), 'Sale to a standing order')), note, talk);
+      axis, h('p', { class: 'key' }, h('span', {}, h('i', { class: 'k ice' }), 'Its best and final price, private'), h('span', {}, h('i', { class: 'k list' }), 'Price tag'), h('span', {}, h('i', { class: 'k dot' }), 'Sale'), h('span', {}, h('i', { class: 'k dot book' }), 'Sale to a standing order')), note, talk));
     const row = { axis, shelf, talk, note, goal, st, m, wide: 0 };
     for (const [item, lane] of shelf) {
       lane.svg.addEventListener('pointermove', (e) => laneTip(e, lane, row.st, row.st.shelf.find((l) => l.item === item), row.m));
@@ -111,15 +163,16 @@ function buildMarket(m) {
     const state = h('button', { type: 'button', class: 'said', onclick: () => openOrder(x.id) }), limit = h('span', { class: 'limit' }), where = h('span', { class: 'where' });
     return { id: x.id, state, limit, where, drawn: '', el: h('div', { class: 'order' }, h('span', { class: 'when' }, short(x.from)), h('span', { class: 'need' }, h('b', {}, title(x.goods)), ` for ${x.who}`), where, limit, state) };
   });
-  const more = h('button', { type: 'button', class: 'more' }), label = (all) => { more.textContent = all ? 'Show fewer' : `Show all ${orders.length}`; more.setAttribute('aria-expanded', all); };
-  label($('shoppers').classList.contains('all'));
+  const all = $('shoppers').classList.contains('all'), rest = h('div', { class: 'rest', hidden: !all }, orders.slice(10).map((o) => o.el));
+  const more = h('button', { type: 'button', class: 'more', 'aria-expanded': String(all) }), label = (open) => (more.textContent = open ? 'Show fewer' : `Show all ${orders.length}`);
+  label(all);
   more.addEventListener('click', () => {
-    const at = more.getBoundingClientRect().top, all = $('shoppers').classList.toggle('all');
-    label(all);
-    // Forty rows go from above the button: it stays where it was pressed.
-    if (!all) scrollBy({ top: more.getBoundingClientRect().top - at, behavior: 'instant' });
+    const open = $('shoppers').classList.toggle('all');
+    more.setAttribute('aria-expanded', open);
+    label(open);
+    fold(rest, open, { rows: [...rest.children], hold: true });
   });
-  $('shoppers').replaceChildren(h('h2', { id: 'shoppers-h' }, 'Every order'), h('p', {}, 'The day each order came in, and how it ended. Pick one to read what its agent and the stores said.'), h('div', { class: 'orders' }, orders.map((o) => o.el)),
+  $('shoppers').replaceChildren(h('h2', { id: 'shoppers-h' }, 'Every order'), h('p', {}, 'The day each order came in, and how it ended. Pick one to read what its agent and the stores said.'), h('div', { class: 'orders' }, orders.slice(0, 10).map((o) => o.el), rest),
     more);
   $('sealed').replaceChildren(following && m.state !== 'closed' ? 'Limits, costs and records are sealed until the season ends, as ' : 'Limits, costs and records were sealed before the season opened, as ', h('code', {}, `${m.hash.slice(0, 16)}…`));
   $('shoppers').hidden = false;
