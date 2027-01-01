@@ -722,4 +722,19 @@ async function start() {
 }
 start();
 setInterval(draw, 100);
+
+/** The button to the guide: in view from the end of the title to the footer. A reader who came from the guide goes back to where they were in it. */
+const back = $('back'), edges = new Map([['.hero', true], ['body > footer', false]].map(([at, seen]) => [document.querySelector(at), seen]));
+back.hidden = false;
+const ends = new IntersectionObserver((changes) => {
+  for (const c of changes) edges.set(c.target, c.isIntersecting);
+  back.classList.toggle('shown', ![...edges.values()].includes(true));
+});
+for (const el of edges.keys()) ends.observe(el);
+back.addEventListener('click', (e) => {
+  const before = window.navigation?.entries()[window.navigation.currentEntry.index - 1]?.url;
+  if (before?.split(/[?#]/)[0] !== back.href || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
+  history.back();
+});
 addEventListener('resize', draw);
