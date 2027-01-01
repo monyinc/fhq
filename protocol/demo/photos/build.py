@@ -227,7 +227,7 @@ def waited():
     step = lambda cls, when, big, text: f'<li class="{cls}"><time>{when}</time><div><strong>{big}</strong><span>{text}</span></div></li>\n'
     body = '<ol class="steps">' + step('', dated(first), usd(low), f'Lowest quote across stores. With a limit near {dollars(round(x["limit"] / 500) * 500)}, the agent posted a standing order.') + step('ok', 'Later that day', usd(deal['paid']), f'{deal["store_name"]} filled the order and reordered a tree, which arrived {dated(deal["arrives"]).replace(" ", chr(160))}.') + '</ol>'
     return ('When no quote fit, a standing order got filled later that day',
-            'When prices miss, an order can wait. Stores see what is wanted and roughly how much—never who is asking.', body, None)
+            'When prices miss, an order can wait. Stores see what is wanted and roughly how much, but never who is asking.', body, None)
 
 
 PHOTOS = {
@@ -257,7 +257,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 # A picture of a figure: on white, with room around it.
-ALONE = '.guide figure { display: block; } .pic { display: block; box-sizing: border-box; width: 800px; margin-left: -32px; padding: 26px 32px 20px; background: #fff; } .foot { display: flex; align-items: flex-end; justify-content: space-between; } .foot span { display: block; } .timeline { position: static !important; }'
+ALONE = '.guide figure { display: block; } .pic { display: block; box-sizing: border-box; width: 800px; margin-left: -32px; padding: 26px 32px 20px; background: #fff; } .foot { display: flex; align-items: flex-end; justify-content: space-between; } .foot span { display: block; } .timeline { position: static !important; } .to-guide { display: none; }'
 
 
 def main():
