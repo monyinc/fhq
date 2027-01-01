@@ -95,7 +95,7 @@ def goals():
             'Each store had one goal, set at what a store like it averages with price tags. A full bar means it got there.', body, None)
 
 
-PERSON = '<svg class="person {0}" viewBox="0 0 40 60"><circle cx="20" cy="13" r="10"/><path d="M4 57V42a16 16 0 0 1 32 0v15z"/></svg>'
+SQUARE = '<i class="square {0}"></i>'
 
 
 def shoppers():
@@ -106,14 +106,14 @@ def shoppers():
     dear = [x for x in without if x['id'] in heard]
     short = len(without) - len(dear)
     assert len(served) == RESULTS['served']
-    people = PERSON.format('yes') * len(served) + PERSON.format('dear') * len(dear) + PERSON.format('none') * short
-    key = ''.join(f'<li>{PERSON.format(c)}<span><b>{n}</b> {t}</span></li>' for c, n, t in [
+    squares = SQUARE.format('yes') * len(served) + SQUARE.format('dear') * len(dear) + SQUARE.format('none') * short
+    key = ''.join(f'<li>{SQUARE.format(c)}<span><b>{n}</b> {t}</span></li>' for c, n, t in [
         ('yes', len(served), 'bought it, at or under their limit'),
         ('dear', len(dear), 'found every price above their limit'),
         ('none', short, 'found no store with enough left')])
     return (f'{len(served)} of {len(SHOPPERS)} shoppers got what they needed',
-            'Each one sent an agent to buy something by a deadline, without going over a private spending limit.',
-            f'<div class="people">{people}</div><ul class="who">{key}</ul>', None)
+            'Each square is a shopper whose agent had to buy something by a deadline, without going over a private limit.',
+            f'<div class="squares">{squares}</div><ul class="who">{key}</ul>', None)
 
 
 def kept():
@@ -237,13 +237,13 @@ b { font-weight: 500; }
 .goals b { white-space: nowrap; }
 .goals .said { color: var(--mute); font-size: 28px; white-space: nowrap; }
 .goals .ok .said { color: var(--ink); }
-.people { display: grid; grid-template-columns: repeat(10, auto); gap: 20px 0; justify-content: space-between; }
-.person { width: 46px; height: 69px; fill: var(--blue); stroke: var(--blue); stroke-width: 2.5; }
-.person.dear { fill: var(--line-2); stroke: var(--line-2); }
-.person.none { fill: #fff; stroke: var(--line-2); }
+.squares { display: grid; grid-template-columns: repeat(10, 1fr); gap: 14px; }
+.square { display: block; box-sizing: border-box; aspect-ratio: 1; background: var(--blue); }
+.square.dear { background: var(--line-2); }
+.square.none { border: 3px solid var(--line-2); background: #fff; }
 .who { margin-top: 48px; }
 .who li { display: flex; align-items: center; gap: 20px; height: 48px; }
-.who .person { width: 24px; height: 36px; }
+.who .square { width: 28px; }
 .split { display: flex; gap: 6px; }
 .split i { display: block; height: 120px; background: var(--ice); }
 .split .paid i { background: var(--blue); }
@@ -290,7 +290,7 @@ td b { color: var(--blue); font-weight: 600; }
 
 def words(body):
     """What a picture shows, as text, for its alt."""
-    text = re.sub(r'<(?:title|style).*?</(?:title|style)>|<svg class="person.*?</svg>', '', body, flags=re.S)
+    text = re.sub(r'<(?:title|style).*?</(?:title|style)>', '', body, flags=re.S)
     text = re.sub(r'</(?:li|tr|p|div|text|thead)>', '; ', text)
     text = re.sub(r'<[^>]+>', ' ', text)
     return re.sub(r'\s+', ' ', re.sub(r'(\s*;\s*)+', '; ', text)).strip(' ;').replace(' ;', ';')
