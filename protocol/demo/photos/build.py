@@ -245,7 +245,7 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
 
 
 # A picture of a figure: on white, with room around it.
-ALONE = '.pic { box-sizing: border-box; width: 800px; margin-left: -32px; padding: 26px 32px 20px; background: #fff; } .timeline { position: static !important; }'
+ALONE = '.guide figure { display: block; } .pic { display: block; box-sizing: border-box; width: 800px; margin-left: -32px; padding: 26px 32px 20px; background: #fff; } .foot { display: flex; align-items: flex-end; justify-content: space-between; } .foot span { display: block; } .timeline { position: static !important; }'
 
 
 def main():

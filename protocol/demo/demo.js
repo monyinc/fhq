@@ -525,7 +525,7 @@ function labels(W, y, marks, cls = 'name') {
   for (let i = row.length - 1, edge = W; i >= 0; edge = row[i].left - gap, i--) row[i].left = Math.max(0, Math.min(row[i].left, edge - row[i].width));
   return row.flatMap((l) => [s('text', { class: cls, x: l.left + l.width / 2, y, 'text-anchor': 'middle' }, l.text), ...(l.under ? [s('text', { class: 'who', x: l.left + l.width / 2, y: y + 16, 'text-anchor': 'middle' }, l.under)] : [])]);
 }
-const wide = (text) => ((pen.font = `500 12px ${getComputedStyle(document.body).fontFamily}`), pen.measureText(text).width);
+const wide = (text) => ((pen.font = `500 13px ${getComputedStyle(document.body).fontFamily}`), pen.measureText(text).width);
 
 const STEPS = [10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 /**
