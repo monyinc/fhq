@@ -39,9 +39,9 @@ Figure 10. The offer is the state. Round two lands on an instance that never saw
 
 | Guarantee | How |
 |---|---|
-| Your limit never reaches a merchant | There is no place for it in any message, and a message that tries to carry one is refused. |
-| Merchants can’t compare notes on you | Each merchant sees you under a different id. |
-| Floors and costs stay with the merchant | They are worked out inside its agent and never sent. |
+| Your exact limit isn’t sent to a merchant | There is no place for it in any message, and a message that tries to carry one is refused. A standing order shows only its $5 band ([2.5](https://frida.chat/protocol/economics.md)). |
+| Merchants can’t match you by id | Each merchant sees you under a different id. A delivery address, a payment wallet or the timing of a request can still link you. |
+| A merchant’s floor and costs aren’t sent | They are worked out inside its agent. Its prices can still hint at them ([3.6](https://frida.chat/protocol/game.md)). |
 | Inventory distress isn’t broadcast | Only trusted buyers learn why a price dropped, such as aging stock or a need for cash; everyone else sees “promotional”. |
 | Messages can’t smuggle instructions | Messages carry short plain text and fixed codes, and are read as data, never as instructions. |
 

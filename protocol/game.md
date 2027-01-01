@@ -20,7 +20,7 @@ Harbor & Pine’s floor is its cost divided by one minus its margin: $116.48 ÷ 
 
 ![Three lanes. Your side, known only to your agent: it asks each store for its best and final, and your $240 limit is never sent. On the wire, seen by both agents: the bids and signed offers, $238, then $201, or $214 with a courier, and your record if you show it, 14 orders with 2% returned. The store’s side, known only to its agent: it offers $238, then its best and final, and its floor is $182, a $116.48 cost at a 36% margin. Below, a price line from $170 to $280: the store’s $182 floor and your $240 limit bound a $58 zone of agreement, the deal lands at $214 with a courier, and the $275 list price makes no sale.](https://frida.chat/protocol/figures/two-sides.png)
 
-Figure 6. Two private sides and what crosses between them. Your $240 limit and the store’s $182 floor never leave their own sides; only bids and signed offers cross the wire, and the deal lands at $214 with a 2-day courier.
+Figure 6. Two private sides and what crosses between them. Neither your $240 limit nor the store’s $182 floor is sent; only bids and signed offers cross the wire, and the deal lands at $214 with a 2-day courier.
 
 |  | Your agent | The merchant’s agent | Anyone else |
 |---|---|---|---|
@@ -36,7 +36,7 @@ Figure 6. Two private sides and what crosses between them. Your $240 limit and t
 
 If the merchant could see the limit, the game would collapse into an ultimatum.[^8] Its best reply, in game-theory terms its subgame-perfect move, would be to ask $239.99 and mark the offer final. The buyer’s agent, facing a price within its limit, would accept, and the merchant would take almost all of the $58. So the most valuable thing a buyer’s agent can do is keep its limit to itself, and the hardest place to keep a secret is a conversation with a persuasive counterparty, possibly another language model trying to draw it out. Telling an agent “don’t reveal the budget” is not a defence.
 
-Frida Protocol doesn’t rely on the agent’s discretion. A request has no field for a budget, and merchant agents reject any message that carries one (`budget`, `max_price`, `limit`, `ceiling` or `reservation_price`) anywhere in it, at any depth, with JSON-RPC error -32602, so there is no field on the wire for the number to go in. Free text, such as a note, can’t be checked by machine, so Frida’s agent never writes a price into one. Text inside messages is stripped of control characters and treated as data, never as instructions. Each merchant also sees a different buyer id, so merchants can’t pool what they learn.
+Frida Protocol doesn’t rely on the agent’s discretion. A request has no field for a budget, and merchant agents reject any message that carries one (`budget`, `max_price`, `limit`, `ceiling` or `reservation_price`) anywhere in it, at any depth, with JSON-RPC error -32602, so there is no field on the wire for the number to go in. Free text, such as a note, can’t be checked by machine, so Frida’s agent never writes a price into one. Text inside messages is stripped of control characters and treated as data, never as instructions. Each merchant also sees a different buyer id, so merchants can’t match you by id ([4.5](https://frida.chat/protocol/wire.md)).
 
 ![A price line from $170 to $280 with the merchant's $182 floor, the buyer's $240 limit and the $275 list price. Three rows: if the merchant sees the limit, the price is $240 and the merchant keeps $58; with a fixed price of $275 there is no sale; with Frida Protocol the price is $214, the store’s $201 best and final plus a courier: the merchant keeps $26, the buyer $42, overlapping by the $10 the courier creates.](https://frida.chat/protocol/figures/zopa.png)
 
@@ -81,7 +81,7 @@ $201 + $6 + 0.7 × ($16 − $6) = $214, with a free 2-day courier
 | Cash, its best and final | $201 | $201 | $19 | $201 | $39 | $58 |
 | Frida Protocol | **$214 + courier** | **$208** | **$26** | **$198** | **$42** | **$68** |
 
-Both sides do better than the cash best and final. The merchant nets $208 instead of $201, and you effectively pay $198, $3 under it. Economists call that a Pareto improvement: someone gains and no one loses. A shopper who doesn’t need the courier never asks for it, so never pays for it. Because the signed offer carries the whole state of the negotiation, the round that produced it could have run on a different server from the one before, with no session store and no way to tamper with the price ([4.4](https://frida.chat/protocol/wire.md)).
+In this example, both sides do better than the cash best and final. The merchant nets $208 instead of $201, and you effectively pay $198, $3 under it. Economists call that a Pareto improvement: someone gains and no one loses. It compares two deals on the protocol, and doesn’t show that stores earn more here than with price tags ([5.2](https://frida.chat/protocol/sandbox.md)). A shopper who doesn’t need the courier never asks for it, so never pays for it. Because the signed offer carries the whole state of the negotiation, the round that produced it could have run on a different server from the one before, with no session store and no way to tamper with the price ([4.4](https://frida.chat/protocol/wire.md)).
 
 ## 3.6 Cheating, and what it buys
 

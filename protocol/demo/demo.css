@@ -142,7 +142,9 @@ th.n, td.n { text-align: right; }
 .meter { display: block; width: 100%; height: 8px; background: var(--soft); }
 .ok .meter rect, .ours rect { fill: var(--blue); }
 .two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 36px; align-items: start; }
-.goals li { display: grid; grid-template-columns: auto auto; justify-content: space-between; gap: 3px 12px; }
+.pic h4 { margin: 0 0 9px; font-size: inherit; font-weight: 400; line-height: 1.4; color: var(--mute); }
+.two section:nth-child(n + 3) { margin-top: 22px; }
+.goals li { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; gap: 3px 12px; }
 .goals li + li { margin-top: 9px; }
 .goals .meter { grid-column: 1 / -1; }
 .goals .said, .ask .said { color: var(--mute); text-align: right; white-space: nowrap; }
@@ -176,6 +178,17 @@ th.n, td.n { text-align: right; }
 .pic .legend { display: flex; flex-wrap: wrap; gap: 2px 22px; margin-bottom: 13px; color: var(--mute); font-size: var(--small); }
 .legend i { display: inline-block; width: 12px; height: 12px; margin-right: 7px; background: var(--line-2); vertical-align: -1px; }
 .legend .ours { background: var(--blue); }
+.same li { display: grid; grid-template-columns: 146px minmax(0, 1fr) 56px 58px; gap: 14px; align-items: center; height: 29px; }
+.same .top { height: auto; margin-bottom: 4px; }
+.same h4 { grid-column: 1 / 3; margin: 0; }
+.same .top span { font-size: var(--small); }
+.same + .same { margin-top: 18px; }
+.same span { color: var(--mute); text-align: right; }
+.same .meter { height: 14px; background: none; }
+.same .left { fill: var(--line); }
+.same line { stroke: var(--bg); stroke-width: 2; }
+.pic .same .ours .left { fill: var(--ice); }
+.same .ours span { color: var(--ink); font-weight: 500; }
 .many li { display: grid; grid-template-columns: 116px minmax(0, 1fr); align-items: center; }
 .many li + li { margin-top: 10px; }
 .many p { display: flex; align-items: center; gap: 8px; height: 18px; color: var(--mute); }
@@ -191,13 +204,13 @@ th.n, td.n { text-align: right; }
 .plot .area { fill: var(--ice); }
 .plot .price { fill: none; stroke: var(--blue); stroke-width: 2.25; stroke-linejoin: round; }
 .plot .foot-line { stroke: var(--line-2); }
+.plot .quiet { stroke: var(--blue); stroke-width: 1.5; stroke-dasharray: 1.5 4; }
 .plot .tag { stroke: var(--mute); stroke-width: 1.5; stroke-dasharray: 1.5 4; }
-.steps { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 36px; }
 .steps li { padding-top: 10px; border-top: 2px solid var(--line-2); }
 .steps .ok { border-color: var(--blue); }
-.steps time { display: block; margin-bottom: 6px; color: var(--mute); }
-.steps div { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 16px; }
-.steps strong { color: var(--mute); font: 400 2rem/1 var(--serif); font-variation-settings: "opsz" 20; letter-spacing: -0.02em; }
+.steps p { color: var(--mute); }
+.steps strong { display: block; margin: 8px 0; color: var(--mute); font: 400 2rem/1 var(--serif); font-variation-settings: "opsz" 20; letter-spacing: -0.02em; }
 .steps .ok strong { color: var(--blue); }
 
 /* ── the timeline ── */
@@ -399,15 +412,16 @@ dialog .range { margin: 20px 0 12px; }
   .order .limit { grid-area: 2 / 2; }
   :root { --title: 1.375rem; }
   .two, .crowd { grid-template-columns: minmax(0, 1fr); }
-  .two .goals + .goals { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .two section + section { margin-top: 20px; }
+  .same li { grid-template-columns: minmax(0, 1fr) 56px 58px; gap: 4px 12px; height: auto; margin-bottom: 11px; }
+  .same h4 { grid-column: 1; }
+  .same .meter { grid-row: 2; grid-column: 1 / -1; }
   .two table + table thead { display: none; }
   .pic .two table:first-child tbody tr:last-child td { border-bottom: 1px solid var(--line); }
   .crowd { gap: 14px; }
   .who li { height: 24px; }
   .many li { grid-template-columns: 106px minmax(0, 1fr); }
-  .steps { gap: 20px; }
-  .steps div { display: block; }
-  .steps strong { display: block; margin-bottom: 8px; }
+  .steps { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   #averages table { font-size: var(--small); }
   #averages :is(th, td) { padding-right: 6px; }
   #averages :is(th, td):last-child { padding-right: 0; }

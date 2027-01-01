@@ -24,7 +24,7 @@ A merchant’s lowest acceptable price, its floor, is not constant. A waterproof
 
 Figure 3. What a fixed price leaves on the table. Illustrative: 60 buyers with limits from $300 down to $150, a $275 list price and a $182 floor today. At $275, ten buy and 37 who would pay more than the floor don’t. A public markdown to $199 wins most of them back, and gives the dashed box to the ten who would have paid list.
 
-Frida Protocol prices each request instead. A trade can clear anywhere between the merchant’s floor and that buyer’s limit, privately, while the list price stays where it is. A buyer whose agent could have paid list can still bargain; what goes away is the public markdown, not the bargain. How much room the merchant gives depends on its stock, and on the buyer’s witnessed record if the buyer chooses to show it ([2.3](https://frida.chat/protocol/economics.md)). It never depends on how much the buyer is willing to pay, because the merchant never learns that.
+Frida Protocol prices each request instead. A trade can clear anywhere between the merchant’s floor and that buyer’s limit, privately, while the list price stays where it is. A buyer whose agent could have paid list can still bargain; what goes away is the public markdown, not the bargain. How much room the merchant gives depends on its stock, and on the buyer’s witnessed record if the buyer chooses to show it ([2.3](https://frida.chat/protocol/economics.md)). When an agent asks for a price, the answer doesn’t depend on how much the buyer is willing to pay, because the merchant isn’t told.
 
 ## 2.3 Inventory melts
 
@@ -50,28 +50,28 @@ Much of digital advertising is a toll on search. It exists because a person can�
 |---|---|---|
 | To reach a buyer, the merchant pays | Ad networks and marketplaces | Nobody: the request comes to its agent |
 | It pays | Before it knows whether anyone will buy | Only in a sale it agreed to |
-| The money goes to | The ad network | The buyer, as a lower price or a perk |
+| The money goes to | The ad network | Nobody else: the merchant keeps it, or gives it to the buyer as a lower price or a perk |
 | The sale goes to | The best ad | The best offer from a merchant whose record checks out |
 
-That claim has two limits. It holds once the buyer’s agent knows which merchants sell the item. Finding them is the discovery layer’s job (Figure 1), and whoever runs a catalog or an index could charge merchants to be included or ranked higher, moving the toll instead of removing it. And it covers winning a shopper who already knows what to buy: search ads, retargeting, clearance promotions. Spending to make people want a brand in the first place stays.
+That claim has three limits. It is untested: no store in our simulated market pays for ads ([5.2](https://frida.chat/protocol/sandbox.md)). It holds once the buyer’s agent knows which merchants sell the item. Finding them is the discovery layer’s job (Figure 1), and whoever runs a catalog or an index could charge merchants to be included or ranked higher, moving the toll instead of removing it. And it covers winning a shopper who already knows what to buy: search ads, retargeting, clearance promotions. Spending to make people want a brand in the first place stays.
 
 ## 2.5 A private order book
 
 Negotiating on the spot suits a buyer in a hurry. Buyers who are not in a rush can leave a standing order, which is a signed AP2 mandate with a deadline to buy if a merchant clears at or below their price limit. Across buyers, those mandates form a private order book of real demand.
 
-The merchant sees the book only in $5 price bands, never who placed an order or their exact limit, and can sweep it at a single private price to clear aging stock. In Figure 5, Harbor & Pine has 18 overcoats left after 75 days in stock, with a $295 list price, a $124 unit cost, and a $193.75 price floor. Sweeping at $225 fills all 18 coats for $4,050 in revenue, which is $1,818 above the $2,232 unit cost for those 18 coats, or a 44.9% gross margin, with zero ad spend. Setting a lower sweep price would not sell more coats because supply is capped at 18, while a higher price would leave coats unsold.
+The merchant sees the book only in $5 price bands. A band tells it roughly what a buyer would pay, but never who placed the order or their exact limit. It can sweep it at a single private price to clear aging stock. In Figure 5, Harbor & Pine has 18 overcoats left after 75 days in stock, with a $295 list price, a $124 unit cost, and a $193.75 price floor. Sweeping at $225 fills all 18 coats for $4,050 in revenue, which is $1,818 above the $2,232 unit cost for those 18 coats, or a 44.9% gross margin, with zero ad spend. Setting a lower sweep price would not sell more coats because supply is capped at 18, while a higher price would leave coats unsold.
 
 ![Bars for sweep prices from $245 down to $200 show standing orders that would fill: 2, 5, 8, 12, 18, 23, 27 and 30. A dashed line marks 18 coats on hand. Revenue labels peak at $4,050 for $225; the floor is $193.75.](https://frida.chat/protocol/figures/book.png)
 
 Figure 5. The book for one coat (18 on hand, floor $193.75). Each bar counts the standing orders that fill if the merchant sweeps at that price; the label is the revenue, capped by the coats it has. $225 clears the most.
 
-Every filled order pays the same $225, whatever its limit, as in the call auctions that open and close stock exchanges. Since what a buyer pays doesn’t depend on its own limit, there is little reason to understate it. Shading a limit only risks missing a fill that would have cost the same, as long as the book is deep enough that no one order decides where the merchant sweeps. In market terms, retail gets a dark pool. Aging stock moves in a block, privately, and the posted $295 never moves.
+In a sweep of stock on hand, every filled order pays the same $225, whatever its limit, as in the call auctions that open and close stock exchanges. Since what a buyer pays there doesn’t depend on its own limit, there is little reason to understate it. Shading a limit only risks missing a fill that would have cost the same, as long as the book is deep enough that no one order decides where the merchant sweeps. In market terms, retail gets a dark pool. Aging stock moves in a block, privately, and the posted $295 never moves. An order that a store buys stock for is different. It is filled alone, at a price that can depend on its band, so a lower limit can mean a lower price ([5.3](https://frida.chat/protocol/sandbox.md)).
 
 A book could teach waiting, as public markdowns do ([2.2](https://frida.chat/protocol/economics.md)). A buyer’s agent that guesses how a merchant’s price falls with age could park a low order and sit. Three things blunt that. Buyers never see the book or when a merchant sweeps it, so there is no sale date to wait for. Waiting carries risk, because the coat can go first to a spot buyer or to a higher order. And however long a buyer waits, the price stops at the merchant’s floor, which its agent won’t cross. A patient buyer can still win by waiting; it just can’t count on it.
 
 ## 2.6 When prices clear at machine speed
 
-Zoom out from one coat to an economy in which buyer and merchant agents agree prices in seconds. The effects reach well past the checkout.
+Zoom out from one coat to an economy in which buyer and merchant agents agree prices in seconds. The effects could reach well past the checkout. This section is a forecast. Our runs don’t test it.
 
 |  | Today | When agents agree prices |
 |---|---|---|
@@ -83,9 +83,9 @@ Zoom out from one coat to an economy in which buyer and merchant agents agree pr
 | Marketplaces | Independent shops rent a marketplace’s search bar, checkout and trust | The buyer’s agent searches, UCP, ACP and AP2 check out, and passports carry trust to any shop |
 | What wins | Persuasion: ads, countdown timers, coupon pop-ups | Fundamentals: landed cost, accurate sizing, fast delivery |
 
-The line between clearing stock and surveillance pricing matters most. Personalised pricing has often meant using what a shopper seems to be (a device, a zip code, an inferred urgency) to charge more. Frida Protocol is built the other way round. Prices answer to the merchant’s operating state, buyer ids are pairwise and can’t be linked, and no merchant ever sees what a buyer would pay. The one buyer signal is the return record a buyer may present, and showing it can only help: it lowers the price and unlocks the merchant’s real curve. Buyers who show nothing are treated as strangers ([4.6](https://frida.chat/protocol/wire.md)), as a defence against probing, not a judgement about them.
+The line between clearing stock and surveillance pricing matters most. Personalised pricing has often meant using what a shopper seems to be (a device, a zip code, an inferred urgency) to charge more. Frida Protocol is built the other way round. Prices answer to the merchant’s operating state, buyer ids are pairwise, so an id alone can’t link you from one store to the next, and no merchant is told exactly what a buyer would pay. The one buyer signal is the return record a buyer may present, and showing it can only help: it lowers the price and unlocks the merchant’s real curve. Buyers who show nothing are treated as strangers ([4.6](https://frida.chat/protocol/wire.md)), as a defence against probing, not a judgement about them.
 
-The same machinery unbundles the big marketplaces. Their hold on independent shops rests on three conveniences for tired people: one search bar, one checkout and one guarantee of trust. When a buyer’s agent does the searching, open protocols do the checkout and witnessed passports carry trust between sites, an independent bootmaker with a 99% on-time record competes on equal footing inside every assistant, without paying for a marketplace listing or an ad auction.
+The same machinery could unbundle the big marketplaces. Their hold on independent shops rests on three conveniences for tired people: one search bar, one checkout and one guarantee of trust. When a buyer’s agent does the searching, open protocols do the checkout and witnessed passports carry trust between sites, an independent bootmaker with a 99% on-time record could compete on equal footing inside every assistant, without paying for a marketplace listing or an ad auction.
 
 ## Notes
 
