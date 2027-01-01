@@ -51,6 +51,10 @@ def dated(n):
     return f'{d:%B} {d.day}'
 
 
+def brief(n):
+    return dated(n).replace('October', 'Oct').replace('November', 'Nov')
+
+
 def store(slug):
     return next(s for s in STORES if s['slug'] == slug)
 
@@ -81,15 +85,15 @@ def goals():
         need = st['target'] / 100
         far = r['score'] / r['target']
         if not sold:
-            said = 'sold nothing'
+            said = 'No sales'
         elif st['goal'] == 'Sell out':
-            said = f"sold {sold} of {had}, needed {st['target']}%"
+            said = f"Sold {sold} of {had} (target: {st['target']}%)"
         elif st['goal'] == 'Highest sales':
-            said = f"took in {dollars(r['revenue'])}, needed {dollars(need * tags)}"
+            said = f"Revenue {dollars(r['revenue'])} (target: {dollars(need * tags)})"
         elif st['goal'] == 'Best margin':
-            said = f"kept {r['score']}¢ per $1, needed {st['target']}¢"
+            said = f"Kept {r['score']}¢ per $1 (target: {st['target']}¢)"
         else:
-            said = f"made {dollars(r['profit'])}, needed {dollars(need * tags)}"
+            said = f"Made {dollars(r['profit'])} (target: {dollars(need * tags)})"
         rows.append((r['met'], far, st['goal'], said))
     rows.sort(key=lambda x: (-x[0], -x[1]))
     met = sum(x[0] for x in rows)
@@ -99,7 +103,7 @@ def goals():
         return f'<li class="{"ok" if ok else ""}"><b>{goal}</b><span class="said">{said}</span>{bar(far)}</li>\n'
     body = f'<div class="two"><ul class="goals">{"".join(line(x) for x in rows[:met])}</ul><ul class="goals">{"".join(line(x) for x in rows[met:])}</ul></div>'
     return (f'{met} of {len(rows)} stores met their goal',
-            'Each store had one goal, set before the season opened. A full bar means it got there.', body, None)
+            'Each store had one goal set before opening. A full bar means it hit that mark.', body, None)
 
 
 SQUARE = '<i class="{0}"></i>'
@@ -115,12 +119,12 @@ def shoppers():
     assert len(served) == RESULTS['served']
     squares = SQUARE.format('yes') * len(served) + SQUARE.format('dear') * len(dear) + SQUARE.format('none') * short
     key = ''.join(f'<li>{SQUARE.format(c)}<span><b>{n}</b> {t}</span></li>\n' for c, n, t in [
-        ('yes', len(served), 'bought it, at or under their limit'),
+        ('yes', len(served), 'bought at or below their limit'),
         ('dear', len(dear), 'found every price above their limit'),
         ('none', short, 'found no store with enough left')] if n)
     assert DEALS and all(d['paid'] <= d['value'] + .5 and d['cash'] >= d['best'] - .5 for d in DEALS.values()), 'the caption says nobody broke a limit or a floor'
     return (f'{len(served)} of {len(SHOPPERS)} shoppers got what they needed',
-            'Each square is a shopper whose agent had to buy something by a deadline, without going over a private limit.',
+            'Each square represents a shopper whose agent had to buy before a deadline without exceeding a private limit.',
             f'<div class="crowd"><div class="squares" aria-hidden="true">{squares}</div>\n<ul class="who">{key}</ul></div>', None)
 
 
@@ -131,10 +135,10 @@ def kept():
     assert abs(limit - paid - left) < 1
     at = f'{100 * paid / limit:.1f}%'
     svg = (f'<svg class="split" role="img" aria-label="{dollars(paid)} paid, delivery included, and {dollars(left)} kept"><rect width="100%" height="42" class="left"/><rect width="{at}" height="42"/><line x1="{at}" x2="{at}" y2="42"/>'
-           f'<text class="big" y="80">{dollars(paid)}</text><text class="q" y="101">paid, delivery included</text><text class="big left" x="{at}" y="80">{dollars(left)}</text><text class="q" x="{at}" y="101">kept</text></svg>')
-    return (f'Buyers paid {dollars(left)} less than they were willing to',
-            f'Each of the {len(sold)} buyers had a private limit. Together the limits came to about {dollars(round(limit / 1000) * 1000)}.',
-            f'{svg}\n<p class="beside">With ordinary price tags, the same shoppers keep {dollars(RESULTS["people"]["kept"])} on average when people do the looking, and {dollars(RESULTS["agents"]["kept"])} when agents do.</p>', None)
+           f'<text class="big" y="80">{dollars(paid)}</text><text class="q" y="101">paid (delivery included)</text><text class="big left" x="{at}" y="80">{dollars(left)}</text><text class="q" x="{at}" y="101">kept</text></svg>')
+    return (f'Buyers paid {dollars(left)} less than their combined limits',
+            f'Across the {len(sold)} buyers, total limits came to roughly {dollars(round(limit / 1000) * 1000)}.',
+            f'{svg}\n<p class="beside">{dollars(left)} kept, vs. {dollars(RESULTS["people"]["kept"])} on average with human shoppers on price tags, and {dollars(RESULTS["agents"]["kept"])} with buying agents.</p>', None)
 
 
 def below():
@@ -146,12 +150,12 @@ def below():
     waited = sum(1 for u in under if u[4] == 'taken')
     assert all(u[4] in ('taken', 'later', 'asked') for u in under)
     name = lambda g: re.sub(r'^1 ', '', g)[0].upper() + re.sub(r'^1 ', '', g)[1:]
-    head = '<thead><tr><td></td><th>Lowest tag</th><th>Their limit</th><th>Paid</th></tr></thead>'
+    head = '<thead><tr><td></td><th>Lowest Tag</th><th>Buyer’s Limit</th><th>Paid</th></tr></thead>'
     rows = [f'<tr><td>{name(g)}</td><td><s>{dollars(t)}</s></td><td>{dollars(l)}</td><td><b>{dollars(p)}</b></td></tr>\n' for t, l, p, g, _ in under]
     half = (len(rows) + 1) // 2
     body = '<div class="two">' + ''.join(f'<table>{head}<tbody>{"".join(part)}</tbody></table>' for part in (rows[:half], rows[half:])) + '</div>'
-    return (f'Every price tag was too high for {len(under)} of {len(sold)} buyers. They still got a deal.',
-            f'{count[len(under) - waited]} were offered a lower price in private. {count[waited]} left an order waiting, and a store filled it.', body, None)
+    return (f'{len(under)} of {len(sold)} buyers beat a prohibitive price tag',
+            f'{count[len(under) - waited]} received a lower private quote. {count[waited]} left a standing order that a store later filled.', body, None)
 
 
 def many():
@@ -167,9 +171,9 @@ def many():
         a, b = (round(100 * w['by_goal'][k] / of[goal]) for w in (ours, tags))
         one = lambda cls, n: f'<p class="{cls}"><svg width="{n * 0.85:.1f}%" aria-hidden="true"><rect width="100%" height="100%"/></svg>{n}%</p>'
         return f'<li><b>{goal}</b><div>{one("ours", a)}{one("tags", b)}</div></li>\n'
-    return ('Private prices help stores that want sales. Price tags still do better on the other goals.',
-            f'How often stores met their goal, across {AVERAGE["seasons"]} more simulated seasons.',
-            '<p class="legend"><span><i class="ours"></i>Private prices, with Frida Protocol</span><span><i></i>Ordinary price tags</span></p>\n<ul class="many">' + ''.join(pair(*r) for r in rows) + '</ul>',
+    return ('Private pricing helps revenue goals, while price tags still lead elsewhere',
+            f'Share of stores meeting their goal across {AVERAGE["seasons"]} simulated seasons.',
+            '<p class="legend"><span><i class="ours"></i>Frida Protocol</span><span><i></i>Fixed Price Tags</span></p>\n<ul class="many">' + ''.join(pair(*r) for r in rows) + '</ul>',
             f'{AVERAGE["seasons"]} simulated seasons, each with {len(STORES)} stores and {len(SHOPPERS)} shoppers')
 
 
@@ -183,8 +187,8 @@ def ask():
     rows = ''.join(f'<li class="{"ok" if s == deal["store"] else ""}"><b>{store(s)["name"]}</b>{bar(p / top)}<span class="said">{usd(p)}</span></li>\n' for s, p in heard)
     words = {3: 'three', 4: 'four', 5: 'five'}[len(heard)]
     assert deal['paid'] == heard[0][1]
-    return (f'{words.capitalize()} stores were asked for a Christmas tree. The lowest price won.',
-            f'A shopper’s agent asked them all at once on {dated(at)}. No store saw the shopper’s limit or another store’s price.',
+    return (f'{words.capitalize()} stores quoted a Christmas tree; the lowest won',
+            f'On {dated(at)}, a shopper’s agent queried {words} stores at once. None saw the shopper’s limit or rival quotes.',
             f'<ul class="ask">{rows}</ul>', None)
 
 
@@ -205,11 +209,11 @@ def turkey():
     svg = (f'<svg class="plot" role="img" aria-label="Its lowest price: {first} from October 1, {usd(drop[1])} on {dated(drop[0])}, {low} at Thanksgiving. The price tag: {tag} throughout.">'
            f'<svg viewBox="0 0 100 100" preserveAspectRatio="none" width="100%" height="100%" overflow="visible"><path class="area" d="{path}V100H0Z"/><path class="foot-line" d="M0 100H100"/><path class="price" d="{path}"/></svg>'
            f'<line class="tag" x2="100%" y1="{y(l["list"])}%" y2="{y(l["list"])}%"/>\n'
-           f'<text class="q" x="100%" dx="9" y="{y(l["list"])}%" dy="5">{tag} tag</text><text class="n" dx="9" y="{y(pts[0][1])}%" dy="24">{first}</text>'
-           f'<text class="n" x="{x(drop[0])}%" dx="-8" y="{y(drop[1])}%" dy="6" text-anchor="end">{usd(drop[1])} on {dated(drop[0])}</text><text class="n" x="100%" dx="9" y="{y(pts[-1][1])}%" dy="6">{low}</text>\n'
-           + ''.join(f'<text class="q" x="{x(d)}%" y="100%" dy="22" text-anchor="{a}">{t}</text>' for d, t, a in [(1, 'October 1', 'start'), (32, 'November 1', 'middle'), (last, 'Thanksgiving', 'middle')]) + '</svg>')
-    return (f'In the last week before Thanksgiving, a {usd(pts[0][1])} turkey fell to {usd(pts[-1][1])}',
-            f'The lowest price one store’s agent would give, day by day. Only a shopper who asked could see it: the tag stayed at {usd(l["list"])}.', svg, None)
+           f'<text class="q" y="{y(l["list"])}%" dy="-9">Public tag: {tag}</text><text class="n" dx="9" y="{y(pts[0][1])}%" dy="24">Oct 1 to {brief(drop[0] - 1)}: {first}</text>'
+           f'<text class="n" x="{x(drop[0])}%" dx="-8" y="{y(drop[1])}%" dy="6" text-anchor="end">{brief(drop[0])}: {usd(drop[1])}</text><text class="n" x="100%" dx="9" y="{y(pts[-1][1])}%" dy="6">{low}</text>\n'
+           + ''.join(f'<text class="q" x="{x(d)}%" y="100%" dy="22" text-anchor="{a}">{t}</text>' for d, t, a in [(1, 'Oct 1', 'start'), (32, 'Nov 1', 'middle'), (last, 'Thanksgiving', 'end')]) + '</svg>')
+    return (f'Before Thanksgiving, one store’s turkey quote fell from {usd(pts[0][1])} to {usd(pts[-1][1])}',
+            f'Daily minimum quotes visible only to inquiring shoppers; the public tag stayed at {usd(l["list"])}.', svg, None)
 
 
 def waited():
@@ -221,9 +225,9 @@ def waited():
     low = min(e['price'] for e in SEASON['feed'] if e['job'] == x['id'] and e['type'] == 'offer' and e.get('final') and e['at'] / SEASON['window_ms'] <= left['t'])
     assert deal['via'] == 'taken' and first == then and low > x['limit'] > deal['paid']
     step = lambda cls, when, big, text: f'<li class="{cls}"><time>{when}</time><div><strong>{big}</strong><span>{text}</span></div></li>\n'
-    body = '<ol class="steps">' + step('', dated(first), usd(low), f'The lowest price at any store. The shopper could pay about {dollars(round(x["limit"] / 500) * 500)}, so its agent left an order waiting.') + step('ok', 'Later that day', usd(deal['paid']), f'{deal["store_name"]} filled the order. It ordered a tree in, which came on {dated(deal["arrives"])}.') + '</ol>'
-    return ('The tree was too expensive. Later that day, a store filled the order for less.',
-            'When no price fits, an order can wait. Stores see what is wanted and for roughly how much, never by whom.', body, None)
+    body = '<ol class="steps">' + step('', dated(first), usd(low), f'Lowest quote across stores. With a limit near {dollars(round(x["limit"] / 500) * 500)}, the agent posted a standing order.') + step('ok', 'Later that day', usd(deal['paid']), f'{deal["store_name"]} filled the order and reordered a tree, which arrived {dated(deal["arrives"]).replace(" ", chr(160))}.') + '</ol>'
+    return ('When no quote fit, a standing order got filled later that day',
+            'When prices miss, an order can wait. Stores see what is wanted and roughly how much—never who is asking.', body, None)
 
 
 PHOTOS = {

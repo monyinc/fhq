@@ -105,7 +105,7 @@ th.n, td.n { text-align: right; }
 .knows { margin-top: 1rem; }
 .knows th[scope] { width: 6.5rem; color: var(--mute); }
 .knows td { width: 50%; }
-#sealed code { font: var(--small) var(--mono); }
+:is(#played, #sealed) code { font: var(--small) var(--mono); }
 
 /* ── the figures ── written into the page by photos/build.py. Each is whole without the page: its own title, and a frida mark. */
 /* On the page a figure's mark sits beside its caption. Where it came from is said only in the picture of it, which has no page around it. */
@@ -151,7 +151,10 @@ th.n, td.n { text-align: right; }
 .pic table { table-layout: fixed; font-size: inherit; }
 .pic :is(th, td) { padding: 4px 0; text-align: right; white-space: nowrap; }
 .pic tbody tr:last-child td { border-bottom: 0; }
-.pic td:first-child { width: 38%; text-align: left; }
+.pic td:first-child { width: 34%; text-align: left; }
+.pic :is(th, td):nth-child(2) { width: 23%; }
+.pic :is(th, td):nth-child(3) { width: 27%; }
+.pic th { padding-left: 9px; white-space: normal; vertical-align: bottom; }
 .pic thead td { border-bottom-color: var(--line-2); }
 .pic s { color: var(--faint); }
 .pic td b { color: var(--blue); font-weight: 600; }
@@ -167,7 +170,7 @@ th.n, td.n { text-align: right; }
 .ask .meter { height: 19px; background: none; }
 .ask .said { text-align: left; }
 .ask .ok .said { color: var(--blue); font-weight: 600; }
-.plot { display: block; width: calc(100% - 66px); height: 140px; margin-bottom: 28px; }
+.plot { display: block; width: calc(100% - 44px); height: 140px; margin: 40px 0 28px; }
 .plot .n { font-weight: 500; }
 .plot path { vector-effect: non-scaling-stroke; }
 .plot .area { fill: var(--ice); }
@@ -215,8 +218,8 @@ th.n, td.n { text-align: right; }
 .store-head { display: flex; align-items: baseline; gap: 10px; }
 .store-head h3 { font-family: var(--serif); font-size: var(--name); font-weight: 400; font-variation-settings: "opsz" 20; letter-spacing: -0.01em; line-height: 1.2; }
 .store-head span { color: var(--mute); font-size: var(--small); }
-.goal { display: flex; justify-content: space-between; gap: 12px; margin-top: 4px; color: var(--mute); font-size: var(--small); font-variant-numeric: tabular-nums; }
-.goal span:last-child { text-align: right; }
+.goal { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; margin-top: 4px; color: var(--mute); font-size: var(--small); font-variant-numeric: tabular-nums; }
+.goal span { white-space: nowrap; }
 .goal .met, .goal .missed { color: var(--ink); }
 /* As in the pictures: full and blue is a goal met. */
 .track { height: 8px; margin-top: 8px; background: var(--soft); }

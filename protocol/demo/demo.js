@@ -161,7 +161,7 @@ function buildMarket(m) {
 
   const orders = m.shoppers.map((x) => {
     const state = h('button', { type: 'button', class: 'said', onclick: () => openOrder(x.id) }), limit = h('span', { class: 'limit' }), where = h('span', { class: 'where' });
-    return { id: x.id, state, limit, where, drawn: '', el: h('div', { class: 'order' }, h('span', { class: 'when' }, short(x.from)), h('span', { class: 'need' }, h('b', {}, title(x.goods)), ` for ${x.who}`), where, limit, state) };
+    return { id: x.id, state, limit, where, drawn: '', el: h('div', { class: 'order' }, h('span', { class: 'when' }, short(x.from)), h('span', { class: 'need' }, h('b', {}, title(x.goods)), ` (${x.who.replace(/^(an?|the) /, '')})`), where, limit, state) };
   });
   const all = $('shoppers').classList.contains('all'), rest = h('div', { class: 'rest', hidden: !all }, orders.slice(10).map((o) => o.el));
   const more = h('button', { type: 'button', class: 'more', 'aria-expanded': String(all) }), label = (open) => (more.textContent = open ? 'Show fewer' : `Show all ${orders.length}`);
@@ -172,9 +172,9 @@ function buildMarket(m) {
     label(open);
     fold(rest, open, { rows: [...rest.children], hold: true });
   });
-  $('shoppers').replaceChildren(h('h2', { id: 'shoppers-h' }, 'Every order'), h('p', {}, 'The day each order came in, and how it ended. Pick one to read what its agent and the stores said.'), h('div', { class: 'orders' }, orders.slice(0, 10).map((o) => o.el), rest),
+  $('shoppers').replaceChildren(h('h2', { id: 'shoppers-h' }, 'Every Order'), h('p', {}, 'When each order arrived and how it resolved. Pick one to inspect the agent and store messages.'), h('div', { class: 'orders' }, orders.slice(0, 10).map((o) => o.el), rest),
     more);
-  $('sealed').replaceChildren(following && m.state !== 'closed' ? 'Limits, costs and records are sealed until the season ends, as ' : 'Limits, costs and records were sealed before the season opened, as ', h('code', {}, `${m.hash.slice(0, 16)}…`));
+  $('sealed').replaceChildren(following && m.state !== 'closed' ? 'Limits, costs and records are sealed until the season ends, as ' : 'Limits, costs, and records were sealed before open as ', h('code', {}, `${m.hash.slice(0, 16)}…`));
   $('shoppers').hidden = false;
   buildTimeline();
   return { hash: m.hash, rows, orders };
@@ -281,7 +281,7 @@ function drawTimeline(m, f) {
   const served = m.shoppers.filter((x) => x.t != null && (f.live || x.t <= f.t)).length;
   $('count').textContent = `${sold}${of} sold, ${served} of ${m.shoppers.length} shoppers served`;
   const d = [...f.deals].sort((a, b) => a.t - b.t).at(-1);
-  $('latest').textContent = f.over ? (m.results ? `${m.results.met} of ${m.stores.length} stores met their goal` : '') : d ? `${d.store_name} sold ${d.goods}${d.paid != null ? ` for ${usd(d.paid)}` : ''}${d.who ? ` to ${d.who}` : ''}` : 'No sales yet';
+  $('latest').textContent = f.over ? (m.results ? `${m.results.met} of ${m.stores.length} stores met their goal` : '') : d ? `Latest deal: ${d.store_name} sold ${d.goods}${d.paid != null ? ` for ${usd(d.paid)}` : ''}${d.who ? ` to ${d.who}` : ''}` : 'No sales yet';
   $('live').hidden = !following || f.live;
   $('play').textContent = f.live ? 'Replay' : view.playing ? 'Pause' : view.t >= 1 ? 'Play again' : 'Play';
 }
@@ -388,21 +388,21 @@ function profitOf(st, f) {
     return n + sold * l.bought + (today >= l.ends || f.over ? onShelf(f, st, l) * (l.bought - l.cost) : 0);
   }, 0);
 }
-/** Where a store stands, in the units of its goal: "sold 2 of 4, needs 3". */
+/** Where a store stands, in the units of its goal: "sold 2 of 4 (target: 3)". */
 function progress(st, f, at) {
-  if (!st.track) return `sealed, target ${st.target}%`;
-  const needs = f.over ? 'needed' : 'needs', share = st.target / 100;
+  if (!st.track) return `sealed (target: ${st.target}%)`;
+  const share = st.target / 100, of = (target) => ` (target: ${target})`;
   const units = st.shelf.reduce((n, l) => n + hadOf(f, st, l), 0), tags = st.shelf.reduce((n, l) => n + (l.drawn ?? l.units) * l.list, 0);
   if (st.goal === 'Sell out') {
     // It can always get more in, so there is no number it has to reach.
-    if (restocks(st)) return at == null ? `no sales, ${needs} ${st.target}%` : `sold ${st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0)} of ${units}, ${needs} ${st.target}%`;
-    return `sold ${st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0)} of ${units}, ${needs} ${enoughOf(st)}`;
+    if (restocks(st)) return at == null ? `no sales${of(`${st.target}%`)}` : `sold ${st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0)} of ${units}${of(`${st.target}%`)}`;
+    return `sold ${st.shelf.reduce((n, l) => n + soldBy(f, st, l), 0)} of ${units}${of(enoughOf(st))}`;
   }
-  if (st.goal === 'Highest sales') return `took in ${dollars(f.deals.filter((d) => d.store === st.slug).reduce((n, d) => n + d.paid, 0))}, ${needs} ${dollars(share * tags)}`;
-  if (st.goal === 'Best margin') return at == null ? `no sales, ${needs} ${st.target}¢ per $1` : `${at < 0 ? `lost ${-at}¢` : `kept ${at}¢`} per $1, ${needs} ${st.target}¢`;
-  if (st.shelf[0].bought == null) return `${at == null ? 'no sales' : `made ${at}% of its tags`}, ${needs} ${st.target}%`;
+  if (st.goal === 'Highest sales') return `revenue ${dollars(f.deals.filter((d) => d.store === st.slug).reduce((n, d) => n + d.paid, 0))}${of(dollars(share * tags))}`;
+  if (st.goal === 'Best margin') return at == null ? `no sales${of(`${st.target}¢ per $1`)}` : `${at < 0 ? `lost ${-at}¢` : `kept ${at}¢`} per $1${of(`${st.target}¢`)}`;
+  if (st.shelf[0].bought == null) return `${at == null ? 'no sales' : `profit ${at}% of its tags`}${of(`${st.target}%`)}`;
   const made = at == null && !f.over ? 0 : profitOf(st, f);
-  return `${made < 0 ? `lost ${dollars(-made)}` : `made ${dollars(made)}`}, ${needs} ${dollars(share * tags)}`;
+  return `${made < 0 ? `loss ${dollars(-made)}` : `profit ${dollars(made)}`}${of(dollars(share * tags))}`;
 }
 
 /** The averages of many other seasons, worked out by the same rules: one season is mostly luck. */
@@ -411,11 +411,11 @@ function overMany() {
   const world = (name) => average.worlds.find((w) => w.name === name), one = (x) => x.toFixed(1);
   const ours = world('Frida Protocol'), people = world('People reading price tags'), agents = world('Agents reading price tags');
   const by = (k) => { const n = Math.round((ours[k] / people[k] - 1) * 100); return `${Math.abs(n)}% ${n < 0 ? 'less' : 'more'}`; };
-  $('averages-in-words').textContent = `On average ${one(ours.goals)} of 12 stores met their goal, against ${one(people.goals)} with people reading price tags. But ${one(ours.served)} of 50 shoppers were served, against ${one(people.served)}. Shoppers kept ${by('kept')}, and stores made ${by('profit')}, before any advertising.`;
+  $('averages-in-words').textContent = `On average, ${one(ours.goals)} of 12 stores met their goal under Frida Protocol, compared with ${one(people.goals)} when people read price tags—yet ${one(ours.served)} of 50 shoppers were served versus ${one(people.served)}. Before advertising, shoppers kept ${by('kept')}, and stores earned ${by('profit')}.`;
   const rows = [['Frida Protocol', ours], ['Agents, price tags', world('Agents reading price tags')], ['People, price tags', people]];
-  $('averages').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ['Goals met', 'Shoppers served', 'Stores’ profit', 'Kept by shoppers', 'Both together'].map((x) => h('th', { class: 'n' }, x)))),
+  $('averages').replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'Scenario'), ['Goals Met', 'Shoppers Served', 'Store Profit', 'Kept by Shoppers', 'Combined'].map((x) => h('th', { class: 'n' }, x)))),
     h('tbody', {}, rows.map(([name, w]) => h('tr', {}, h('th', { scope: 'row' }, name), [one(w.goals), one(w.served), dollars(w.profit), dollars(w.kept), dollars(w.both)].map((x) => h('td', { class: 'n' }, x)))))));
-  $('ads').replaceChildren(`With price tags, people mostly look in one store, and agents look in all of them, every day. Tags are marked down as usual: 25% off, then 50%, then 75%. In all three, stores can sell first and order in after. That is the biggest gain over a fixed stock, and it isn’t the protocol’s own. None of them pays for advertising. Stores make ${dollars(agents.profit - ours.profit)} less here than where agents read price tags, until those stores spend ${Math.round((100 * (agents.profit - ours.profit)) / agents.revenue)}% of sales on ads. The guide puts ads at 25 to 35% of revenue (`, h('a', { href: '../#what-changes' }, '1.2'), ').');
+  $('ads').replaceChildren(`Under fixed price tags, people mostly check one store, while agents check all of them daily. Markdowns step down in standard tiers: 25%, 50%, then 75%. All three scenarios allow sell-first-reorder-after—the biggest lift over fixed stock, and not unique to the protocol—with no ad spend. Stores earn ${dollars(agents.profit - ours.profit)} less here than where agents read price tags until those stores spend ${Math.round((100 * (agents.profit - ours.profit)) / agents.revenue)}% of sales on ads; the guide puts typical ad spend at 25% to 35% of revenue (`, h('a', { href: '../#what-changes' }, 'Section 1.2'), ').');
 }
 
 /** How each order ended. The list sits far from the playback, so only a season being played now fills it in as it goes. */
@@ -667,7 +667,7 @@ async function playBack() {
   // A season played with other stock has other order numbers: a caption’s button opens one of this season’s.
   for (const b of document.querySelectorAll('[data-order]')) b.addEventListener('click', () => openOrder(state.market.shoppers[b.dataset.order - 1].id));
   const link = (to, text) => h('a', { href: `../#${to}` }, text);
-  $('played').replaceChildren(`Stores price with the SDK’s reference policy (`, link('inventory-melts', '2.3'), `) and buyers use its negotiate() (`, link('competition', '3.4'), `). This season was played on ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. The messages are frida-protocol/1 over A2A, and the payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they aren’t on basescan`}.${info.restocking ? ' Selling goods a store has yet to order in goes further than the guide, and isn’t in the released SDK yet.' : ''}`);
+  $('played').replaceChildren(`Stores price with the SDK’s reference policy (`, link('inventory-melts', 'Section 2.3'), `), and buyers use `, h('code', {}, 'negotiate()'), ` (`, link('competition', 'Section 3.4'), `). Played ${new Date(`${info.played.on}T00:00:00Z`).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC' })}. Messages use `, h('code', {}, 'frida-protocol/1'), ` over A2A; payments are USDC transfers on ${info.explorer ? info.label : `${info.label}, so they do not appear on BaseScan`}.${info.restocking ? ' Selling before ordering goes beyond the guide and is not yet in the released SDK.' : ''}`);
   view = { m: state.market, t: 0, playing: false, at: performance.now() };
   draw();
   openLinked();
