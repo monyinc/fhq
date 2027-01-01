@@ -1,11 +1,14 @@
 // The chapters on the left: shown once the reader is past the contents, with the chapter and
-// section in view marked. Without this script they are always shown, as plain links.
+// section in view marked. The button to the sandbox comes with them, and goes at the end of the
+// article. Without this script they are always shown, as plain links.
 (() => {
   'use strict';
   const aside = document.querySelector('.chapters');
   if (!aside) return;
   document.documentElement.classList.add('chapters-js');
   const toc = document.querySelector('.toc');
+  const article = document.querySelector('.guide');
+  const demo = document.querySelector('.to-demo');
   const links = Array.from(aside.querySelectorAll('a[href^="#"]'));
   const targets = links.map((a) => document.getElementById(a.getAttribute('href').slice(1)));
   let current = null;
@@ -13,7 +16,9 @@
 
   function update() {
     queued = false;
-    aside.classList.toggle('shown', !toc || toc.getBoundingClientRect().bottom < 0);
+    const reading = !toc || toc.getBoundingClientRect().bottom < 0;
+    aside.classList.toggle('shown', reading);
+    if (demo) demo.classList.toggle('shown', reading && article.getBoundingClientRect().bottom > window.innerHeight);
     const line = window.innerHeight * 0.3;
     let at = -1;
     targets.forEach((t, i) => { if (t && t.getBoundingClientRect().top <= line) at = i; });

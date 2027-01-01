@@ -222,6 +222,19 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
   .chapters a:hover, .chapters li.open > a, .chapters a[aria-current] { color: #f5f5f7; }
   .chapters li li a[aria-current] { border-left-color: #f5f5f7; }
 }
+/* The way to the sandbox: at the foot of the window, centred on the article, from the end of the
+   contents to the end of the article. */
+.to-demo { position: fixed; z-index: 1; bottom: 1.5rem; left: 50%; transform: translateX(-50%); padding: 0.5rem 0.75rem; border-radius: 7px; background: #ededf0; box-shadow: 0 0 10px 6px #fff; font-size: 1rem; line-height: 1.25; letter-spacing: -0.01em; white-space: nowrap; color: #636368; text-decoration: none; transition: opacity 200ms ease, transform 200ms ease, visibility 200ms, color 160ms ease, background-color 160ms ease; }
+.to-demo::after { content: ""; position: absolute; inset: -6px; }
+.to-demo:hover { background: #e3e3e7; color: #1d1d1f; }
+.chapters-js .to-demo:not(.shown) { opacity: 0; visibility: hidden; transform: translate(-50%, 0.5rem); }
+@media (min-width: 80rem) { .to-demo { left: calc(max(23rem, 50vw - 23rem) + 24rem); } }
+@media (prefers-color-scheme: dark) {
+  .to-demo { background: #262626; box-shadow: 0 0 10px 6px #0a0a0a; color: #a5a5a5; }
+  .to-demo:hover { background: #303030; color: #f5f5f7; }
+}
+@media (prefers-reduced-motion: reduce) { .to-demo { transition: none; } }
+@media print { .to-demo { display: none; } }
 /* Contents: the parts stacked, each a serif title over its sections, numbers on the right. */
 .toc { margin: 0; }
 .toc-title { margin: 0 0 2rem; font-size: 1.5rem; }
@@ -854,6 +867,7 @@ footer .company { text-decoration: underline dashed 1px; text-underline-offset: 
 </ol>
 
 </article>
+<a class="to-demo" href="demo/">Watch the simulation</a>
 </main>
 <footer>
   <div>
