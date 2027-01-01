@@ -108,7 +108,9 @@ th.n, td.n { text-align: right; }
 .differ { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.75rem 2rem; margin-top: 1.5rem; }
 .differ > div { padding-top: 14px; border-top: 1px solid var(--line-2); }
 .differ h3 { font-family: var(--serif); font-size: var(--name); font-weight: 400; font-variation-settings: "opsz" 20; letter-spacing: -0.01em; line-height: 1.2; }
-.differ p { margin-top: 6px; color: var(--ink-2); font-size: var(--detail); line-height: 1.5; text-wrap: pretty; }
+.differ p { margin-top: 6px; color: var(--ink-2); font-size: var(--detail); line-height: 1.5; }
+/* Two columns only at the full width, where each text is three lines. */
+@media (max-width: 767px) { .differ { grid-template-columns: minmax(0, 1fr); } }
 :is(#played, #sealed) code { font: var(--small) var(--mono); }
 
 /* ── the agents ── a peek at what each was given. Pressed, it opens at the side. */
@@ -383,7 +385,7 @@ dialog .range { margin: 20px 0 12px; }
 
 @media (max-width: 600px) {
   .hero br { display: none; }
-  .agents, .differ { grid-template-columns: minmax(0, 1fr); }
+  .agents { grid-template-columns: minmax(0, 1fr); }
   .agents button { height: 190px; }
   .stores { grid-template-columns: minmax(0, 1fr); }
   .timeline .sub { grid-column: 1 / -1; }
